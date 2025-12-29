@@ -77,6 +77,17 @@ export class DeliveryCustomerViewComponent implements OnInit {
  finaladdrshow:boolean = false;
  noAddressFound: boolean = false;
  showcontentfornewaddress = "";
+ 
+ // Delivery Progress Bar Properties
+ deliveryProgress: number = 0; // Progress percentage (0-100)
+ private progressInterval: any;
+ private dummyDistanceData = {
+   totalDuration: 3600, // Total journey time in seconds (1 hour)
+   duration: 3600, // Current remaining duration in seconds
+   totalDistance: 10000, // Total distance in meters (10 km)
+   distance: 10000 // Current remaining distance in meters
+ };
+ 
  constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
    private apiService?:ApiService,
     private formBuilder?: FormBuilder,
@@ -142,7 +153,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
     }
   ); 
 
-  
+  // Initialize delivery progress
+  this.initializeDeliveryProgress();
+  // this.startDummyProgressSimulation();
 
   document.addEventListener('visibilitychange', this.handleVisibilityChange);
    this.mobileFormVal();
@@ -817,6 +830,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
 //   } 
 // },30000)
    
+   // Initialize delivery progress tracking
+   this.initializeDeliveryProgress();
+  //  this.startDummyProgressSimulation();
  }
 
    //near by locations
@@ -1706,9 +1722,99 @@ if (inputElement) {
 
  ngOnDestroy() {
   document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+  // Clean up progress interval
+  if (this.progressInterval) {
+    clearInterval(this.progressInterval);
+  }
 }
 
+// Delivery Progress Methods
+initializeDeliveryProgress() {
+  // Initialize with distanceData or dummy data
+  const data = this.distanceData || this.dummyDistanceData;
+  this.calculateDeliveryProgress(data);
+}
 
+calculateDeliveryProgress(data?: any) {
+  const progressData = data || this.distanceData || this.dummyDistanceData;
+  
+  if (progressData.totalDuration && progressData.duration !== undefined) {
+    // Calculate progress based on time elapsed
+    const timeElapsed = progressData.totalDuration - progressData.duration;
+    const progressPercentage = (timeElapsed / progressData.totalDuration) * 100;
+    this.deliveryProgress = Math.max(0, Math.min(100, progressPercentage));
+  } else if (progressData.totalDistance && progressData.distance !== undefined) {
+    // Fallback to distance-based calculation
+    const distanceElapsed = progressData.totalDistance - progressData.distance;
+    const progressPercentage = (distanceElapsed / progressData.totalDistance) * 100;
+    this.deliveryProgress = Math.max(0, Math.min(100, progressPercentage));
+  }
+}
+
+// Dummy function to simulate progress (remove this later)
+startDummyProgressSimulation() {
+  // Clear any existing interval
+  if (this.progressInterval) {
+    clearInterval(this.progressInterval);
+  }
+  
+  // Simulate progress every 1 second
+  this.progressInterval = setInterval(() => {
+    // Simulate decreasing duration (delivery getting closer)
+    if (this.dummyDistanceData.duration > 0) {
+      this.dummyDistanceData.duration -= 10; // Decrease by 10 seconds
+      this.dummyDistanceData.distance = Math.max(0, this.dummyDistanceData.distance - 25); // Decrease distance
+      
+      // Update distanceData for display
+      this.distanceData = {
+        ...this.distanceData,
+        Duration: this.formatDuration(this.dummyDistanceData.duration),
+        Distance: this.formatDistance(this.dummyDistanceData.distance)
+      };
+      
+      // Recalculate progress
+      this.calculateDeliveryProgress(this.dummyDistanceData);
+      
+      // Stop when delivery is complete
+      if (this.dummyDistanceData.duration <= 0) {
+        this.deliveryProgress = 100;
+        clearInterval(this.progressInterval);
+      }
+    }
+  }, 1000);
+}
+
+// Helper method to format duration
+formatDuration(seconds: number): string {
+  if (seconds <= 0) return '0m';
+  
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  } else {
+    return `${minutes}m`;
+  }
+}
+
+// Helper method to format distance
+formatDistance(meters: number): string {
+  if (meters <= 0) return '0m';
+  
+  if (meters < 1000) {
+    return `${Math.round(meters)}m`;
+  } else {
+    const km = (meters / 1000).toFixed(1);
+    return `${km}km`;
+  }
+}
+
+// Method to update progress with real data
+updateDeliveryProgress(newDistanceData: any) {
+  this.distanceData = newDistanceData;
+  this.calculateDeliveryProgress(newDistanceData);
+}
 }
 
 
