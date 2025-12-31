@@ -29,8 +29,8 @@
             <div class="row">
               <div class="col-12 ccol-sm-12 col-md-12 col-lg-12 col-xl-12">
                 <div class="row">
-                 <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-                  <div class="example-form">
+                 <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+                  <div class="example-form autocomplete-wrapper">
                     <label class="ms-1">E-mail</label>
                       <input  placeholder="Enter E-mail"  formControlName="email" class="assign-task-input-fields">
                       <div *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched" class="email_error_message" style="color: red">
@@ -38,8 +38,8 @@
                       </div>
                    </div>
               </div>
-            <div  class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-              <div class="example-form">
+            <div  class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+              <div class="example-form autocomplete-wrapper">
                   <!-- <mat-form-field class="example-full-width"> -->
                     <!-- <mat-label>Phone</mat-label> -->
                     <label class="ms-1">Phone Number</label>
@@ -49,62 +49,104 @@
                     </div>
                 </div>
           </div>
-          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-            <div class="example-form">
+          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form autocomplete-wrapper">
                 <!-- <mat-form-field class="example-full-width"> -->
                   <!-- <mat-label>Address</mat-label> -->
                   <label class="ms-1">Address</label>
                   <!-- <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> -->
                   <!-- <label class="ms-1">Address</label> -->
-                  <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
-              ngx-google-places-autocomplete
-              #placesRef="ngx-places" 
-              [options]="autocompleteOptions"
-              (paste)="onPaste($event,placesRef)"
-              (focus)="triggerDropdown()"
-              (onAddressChange)="handleAddressChange($event)"
-              (input)="handleInputChange($event,placesRef);"
-               formControlName="address" class="assign-task-input-fields">
-              <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
-                <p class="validation-text">Please Enter Address</p>
-              </div>
-              <div *ngIf="noAddressFound" class="no-address">
-                No matching address found.
-              </div>
-              <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow" class="no-address">
-                please select from list 
-              </div>
+                  <input placeholder="Address" #addressInput ngx-google-places-autocomplete
+                  #placesRef="ngx-places" [options]="autocompleteOptions"
+                  (paste)="onPaste($event,placesRef)" (focus)="triggerDropdown()"
+                  (onAddressChange)="handleAddressChange($event)"
+                  (input)="handleInputChange($event,placesRef);" formControlName="address"
+                  class="assign-task-input-fields">
+                <div
+                  *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched"
+                  class="email_error_message">
+                  <p class="validation-text">Please Enter Address</p>
+                </div>
+                <div *ngIf="noAddressFound" class="no-address">
+                  <p class="validation-text">No matching address found.</p>
+                </div>
+                <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow"
+                  class="no-address">
+                  <p class="validation-text">Please choose a address from the suggestions.</p>
+                </div>
               </div>
           </div>
 
-          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r  mb-3 assign-task-fields">
-            <div  class="example-form autocomplete-wrapper" >
-              
-              <mat-form-field class="example-form">
-                <label class="">Pickup address</label>
-                <!-- <mat-label></mat-label> -->
-                <mat-select [(value)]="_appContext.selectedpickupaddressValue"   name="pickAddr">
-                  <mat-option value="Current Location" (click)="pickupCurrentLoc()">Current location</mat-option>
-                  <mat-option *ngIf="taskAssignupdateShow && selectedfinalpickupaddressValue?.length == 0" [value]="pickupCurrentLocation" >{{pickupCurrentLocation?.address}}</mat-option>
-                    <!-- <mat-option *ngFor="let item of foods" [value]="item.value">{{item.viewValue}}</mat-option> -->
-                    <mat-option *ngFor="let item of _appContext?.configAddress" [value]="item">
-                      <div class="option-wrapper">
-                        <span>
-                          {{item.address}}
-                        </span>
-                        <span *ngIf="item.isAlive" class="checkmark"></span>
-                      </div>
-                    </mat-option>
-                </mat-select>
-              </mat-form-field>
-    
+        
+          <div #predefinedDropdown
+          class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3  assign-task-fields">
+          <div class="example-form autocomplete-wrapper">
+            <!-- <mat-form-field>
+            
+              <mat-select [(value)]="_appContext.selectedpickupaddressValue"
+                placeholder="pickup location" name="pickAddr">
+                <mat-option value="Current Location" (click)="pickupCurrentLoc()">Current location</mat-option>
+                <mat-option *ngIf="taskAssignupdateShow && selectedfinalpickupaddressValue?.length == 0" [value]="pickupCurrentLocation" >{{pickupCurrentLocation?.address}}</mat-option>
+               
+                <mat-option *ngFor="let item of _appContext?.configAddress" [value]="item">
+                  <div class="option-wrapper">
+                    <span>
+                      {{item.address}}
+                    </span>
+                    <span *ngIf="item.isAlive" class="checkmark"></span>
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field> -->
+            <label class="ms-1">Pickup Address</label>
+            <input placeholder="Pickup Address" ngx-google-places-autocomplete #pickupInput
+              #placesRef1="ngx-places" [options]="autocompleteOptions"
+              (focus)="triggerDropdownpickup()" (paste)="onPastepickup($event,placesRef1)"
+              (input)="handleInputChangepickup($event, placesRef1)"
+              (onAddressChange)="handleAddressChangepickup($event)" (click)="clickpickup()"
+              formControlName="pickupaddress" class="assign-task-input-fields">
+
+            <!-- Predefined Address List (only on click) -->
+            <div *ngIf="showPredefined" #predefinedDropdown class="google-dropdown">
+              <div class="google-item" (click)="pickupCurrentLoc()">
+                <span class="google-text">Current location</span>
+              </div>
+              <div class="google-item" *ngFor="let item of _appContext?.configAddress"
+                (click)="selectPredefined(item)">
+                <span class="google-icon"></span>
+
+                <span class="google-text">{{ item.address }}</span>
+
+              </div>
+              <div class="google-footer">
+
+              </div>
             </div>
+
+            <div
+              *ngIf="!assignTaskForm.controls['pickupaddress'].valid && assignTaskForm.controls['pickupaddress'].touched"
+              class="email_error_message">
+              <p class="validation-text">Please enter a pickup address.</p>
+            </div>
+            <!-- Google validation as before -->
+            <div *ngIf="noAddressFoundpickup" class="no-address">
+              <p class="validation-text">No matching address found.</p>
+            </div>
+
+            <div *ngIf="
+              assignTaskForm.controls['pickupaddress'].valid &&
+              finaladdrshowpickup &&
+              !noAddressFoundpickup" class="no-address">
+              <p class="validation-text">Please choose a pickup address from the suggestions.</p>
+            </div>
+
           </div>
+        </div>
 
 
 
-           <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-            <div class="example-form">
+           <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form autocomplete-wrapper">
               <label class="ms-1">Order ID</label>
                 <input  placeholder="Enter Order ID"  formControlName="orderId" class="assign-task-input-fields">
                 <div *ngIf="!assignTaskForm.controls['orderId'].valid && assignTaskForm.controls['orderId'].touched" class="email_error_message" style="color: red">
@@ -112,8 +154,8 @@
                 </div>
              </div>
           </div>
-          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-            <div class="example-form">
+          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form autocomplete-wrapper">
               <label class="ms-1">Customer Name</label>
                 <input  placeholder="Enter Customer Name"  formControlName="custName" class="assign-task-input-fields">
                 <div *ngIf="!assignTaskForm.controls['custName'].valid && assignTaskForm.controls['custName'].touched" class="email_error_message" style="color: red">
@@ -121,8 +163,8 @@
                 </div>
              </div>
           </div>
-          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-            <div class="example-form">
+          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form autocomplete-wrapper">
               <label class="ms-1">Description</label>
                 <input  placeholder="Enter Description"  formControlName="description" class="assign-task-input-fields">
                 <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
@@ -130,8 +172,8 @@
                 </div>
              </div>
           </div>
-          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-            <div class="example-form">
+          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form autocomplete-wrapper">
               <mat-form-field class="example-form  mt-3">
                 <mat-select  placeholder="Select Group" 
                 formControlName="selectGroup"    
@@ -146,8 +188,8 @@
              </div>
           </div>
 
-          <div *ngIf="!taskAssignupdateShow" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-            <div class="example-form">
+          <div *ngIf="!taskAssignupdateShow" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form autocomplete-wrapper">
               <!-- <label class="ms-1">Assign To</label> -->
               <mat-form-field class="example-form mt-3">
                 <!-- [disabled]="taskAssignupdateShow" -->
@@ -164,8 +206,8 @@
              </div>
           </div>
 
-          <div *ngIf="assignTaskForm.controls['taskType'].value === 'manual' && !taskAssignupdateShow" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-            <div class="example-form">
+          <div *ngIf="assignTaskForm.controls['taskType'].value === 'manual' && !taskAssignupdateShow" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form autocomplete-wrapper">
               <!-- <label class="ms-1">Assign To</label> -->
               <mat-form-field class="example-form mt-3">
                 <!-- [disabled]="taskAssignupdateShow" -->
@@ -180,8 +222,8 @@
                 </div>
              </div>
           </div>
-          <div *ngIf="taskAssignupdateShow" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
-            <div class="example-form">
+          <div *ngIf="taskAssignupdateShow" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form autocomplete-wrapper">
               <!-- <label class="ms-1">Assign To</label> -->
               <mat-form-field class="example-form mt-3">
                 <!-- [disabled]="taskAssignupdateShow" -->
@@ -200,8 +242,8 @@
             <div class="assign-task-btn assign-task-btn-div">
               <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
               <button mat-button class="submit-btn cancel" (click)="cancelTask()" >Cancel</button>
-              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow" (click)="addTaskAssign()" >Submit</button>
-              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow" (click)="updateTaskAssign()">Update</button>
+              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup" (click)="addTaskAssign()" >Submit</button>
+              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup" (click)="updateTaskAssign()">Update</button>
            </div>
            </div>
         </div>

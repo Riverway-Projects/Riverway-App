@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit,QueryList,ViewChild, ViewChildren } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit,QueryList,ViewChild, ViewChildren } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../service/api.service';
@@ -30,6 +30,7 @@ export class TaskManagementComponent implements OnInit {
   assignTaskForm: FormGroup;
   selectedTaskForm: FormGroup;
   currentAddres ={addr:null,lat:null,lon:null};
+  currentAddrespickup = {addr:null,lat:null,lon:null};
   currentTaskId;
   currentIndex;
   emailForm: FormGroup;
@@ -86,6 +87,14 @@ export class TaskManagementComponent implements OnInit {
   currentTabIndex:number = 0;
   auditCountData:any =[];
   pickupCurrentLocation;
+  showPredefined: boolean;
+  finaladdrshowpickup: boolean;
+  noAddressFoundpickup: boolean;
+  autocompleteDisabled: boolean;
+  @ViewChild('placesRef') placesRef!: any;
+  @ViewChild('placesRef1') placesRef1!: any;
+  @ViewChild('addressInput') addressInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('pickupInput') pickupInput!: ElementRef<HTMLInputElement>;
   @ViewChildren('tabLabel') tabLabels!: QueryList<ElementRef>;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
@@ -160,6 +169,26 @@ export class TaskManagementComponent implements OnInit {
       
   
       // })
+      //get nearest places with user allowed or denied location
+this.mapsAPILoader.load().then(() => {
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        // ✅ User allowed location
+        this.initializeLocation(position.coords.latitude, position.coords.longitude);
+       
+       
+      },
+      (error) => {
+        console.warn("User denied location — getting IP-based location...");
+        this.getLocationFromIP(''); // 🧠 Dynamic fallback
+      },
+      { timeout: 7000 }
+    );
+  } else {
+    this.getLocationFromIP('');
+  }
+});
     
       this.filteredOptions = this.myControl.valueChanges
       .pipe(
@@ -234,7 +263,77 @@ export class TaskManagementComponent implements OnInit {
     this.onTabChange(0);
   }
 
+ 
+
+
+   //near by locations
+   initializeLocation(lat: number, lng: number) {
+    const OFFSET = 0.1;
+    const bounds = new google.maps.LatLngBounds(
+      new google.maps.LatLng(lat - OFFSET, lng - OFFSET),
+      new google.maps.LatLng(lat + OFFSET, lng + OFFSET)
+    );
+
+    this.autocompleteOptions = {
+      location: new google.maps.LatLng(lat, lng),
+      radius: 60000, // 60km bias
+      bounds: bounds,
+      strictBounds: false,
+    };
+
+    console.log("✅ Using location:", lat, lng);
+    
+  }
+
+  getLocationFromIP(type) {
+    // 🌐 Use a free IP geolocation API (dynamic)
+    this.http.get("https://ipapi.co/json/").subscribe({
+      next: (res: any) => {
+        console.log(res,"res location")
+        if (res && res.latitude && res.longitude) {
+          if(type === 'pickup'){
+            this.mapService.getGeoLocation({ lat: res.latitude, lng: res.longitude })
+            .pipe(catchError(() => of('')))
+            .subscribe(address => {
+             console.log(address,"address checking")
+             this.pickupCurrentLocation = {
+              lat:res.latitude,
+              lon:res.longitude,
+              address:address
+            }
+            this.currentAddrespickup = {
+              lat:res.latitude,
+              lon:res.longitude,
+              addr:address
+            }
+            console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
+            this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
+            this.showPredefined = false;
+            this.noAddressFoundpickup = false;
+            this.finaladdrshowpickup = false;
+
+            });
+          
+          }else{
+
+         
+          // this.lat = res.latitude;
+          // this.lng = res.longitude;
+          // this.zoom =10;
+          this.initializeLocation(res.latitude, res.longitude);
+        }
+        } else {
+          console.warn("IP location not available");
+        }
+      },
+      error: (err) => {
+        console.error("Failed to get IP location:", err);
+      }
+    });
+  }
+ 
   pickupCurrentLoc(){
+
     console.log(this._appContext.selectedpickupaddressValue,"_appContext.selectedpickupaddressValue")
     //get nearest places with user allowed or denied location
 this.mapsAPILoader.load().then(() => {
@@ -254,6 +353,12 @@ this.mapsAPILoader.load().then(() => {
           address:address
         }
         console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
+        this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
+        this.showPredefined = false;
+        this.noAddressFoundpickup = false;
+        this.finaladdrshowpickup = false;
+    // this.assignTaskForm.get('pickAddr.lat')?.setValue(selectedValue?.lat);
+    // this.assignTaskForm.get('pickAddr.lon')?.setValue(selectedValue?.lon);
         });
         
       
@@ -268,58 +373,6 @@ this.mapsAPILoader.load().then(() => {
     this.getLocationFromIP('pickup');
   }
 });
-  }
- //near by locations
- initializeLocation(lat: number, lng: number) {
-  const OFFSET = 0.1;
-  const bounds = new google.maps.LatLngBounds(
-    new google.maps.LatLng(lat - OFFSET, lng - OFFSET),
-    new google.maps.LatLng(lat + OFFSET, lng + OFFSET)
-  );
-
-  this.autocompleteOptions = {
-    location: new google.maps.LatLng(lat, lng),
-    radius: 60000, // 60km bias
-    bounds: bounds,
-    strictBounds: false,
-  };
-
-  console.log("✅ Using location:", lat, lng);
-  
-}
-  getLocationFromIP(type) {
-    // 🌐 Use a free IP geolocation API (dynamic)
-    this.http.get("https://ipapi.co/json/").subscribe({
-      next: (res: any) => {
-        console.log(res,"res location")
-        if (res && res.latitude && res.longitude) {
-          if(type === 'pickup'){
-            this.mapService.getGeoLocation({ lat: res.latitude, lng: res.longitude })
-            .pipe(catchError(() => of('')))
-            .subscribe(address => {
-             console.log(address,"address checking")
-             this.pickupCurrentLocation = {
-              lat:res.latitude,
-              lon:res.longitude,
-              address:address
-            }
-            console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
-            });
-          
-          }else{
-
-         
-          
-          this.initializeLocation(res.latitude, res.longitude);
-        }
-        } else {
-          console.warn("IP location not available");
-        }
-      },
-      error: (err) => {
-        console.error("Failed to get IP location:", err);
-      }
-    });
   }
   
 //company config address start
@@ -918,6 +971,7 @@ getaddressdetails(){
         email:task?.custEmail,
         mobile:task?.custMob,
         address:task?.custAddr,
+        pickupaddress:task?.pickAddr,
         assignToRider:data,
         description:task?.description,
         // selectGroup:this._appContext.eventData.eventData
@@ -935,31 +989,36 @@ getaddressdetails(){
     this.assignTaskForm.get('selectGroup')?.disable();
     this.assignTaskForm.get('assignToRider')?.disable();
     this.currentIndex = index;
-    this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.address == task?.pickAddr); 
+    this.currentAddrespickup = {
+      addr:task?.pickAddr,
+      lat:task?.pickAddrLat,
+      lon:task?.pickAddrLon
+    }
+    // this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.address == task?.pickAddr); 
     // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
     
-    console.log(this._appContext.selectedpickupaddressValue, this.selectedfinalpickupaddressValue,"this.selectedpickupaddressValue");
-    if(this.selectedfinalpickupaddressValue?.length == 0){
-     let addr = {
-            "addressId": "",
-            "userUUID": "",
-            "lon": task?.pickAddrLon,
+    // console.log(this._appContext.selectedpickupaddressValue, this.selectedfinalpickupaddressValue,"this.selectedpickupaddressValue");
+    // if(this.selectedfinalpickupaddressValue?.length == 0){
+    //  let addr = {
+    //         "addressId": "",
+    //         "userUUID": "",
+    //         "lon": task?.pickAddrLon,
             
            
-            "address": task?.pickAddr,
-            "eventUUID": "",
-            "lat": task?.pickAddrLat
-        }
-        this.pickupCurrentLocation = {
-          address:task?.pickAddr,
-          lat:task?.pickAddrLat,
-          lon:task?.pickAddrLon
-        }
-        this._appContext.selectedpickupaddressValue = this.pickupCurrentLocation;
+    //         "address": task?.pickAddr,
+    //         "eventUUID": "",
+    //         "lat": task?.pickAddrLat
+    //     }
+    //     this.pickupCurrentLocation = {
+    //       address:task?.pickAddr,
+    //       lat:task?.pickAddrLat,
+    //       lon:task?.pickAddrLon
+    //     }
+    //     this._appContext.selectedpickupaddressValue = this.pickupCurrentLocation;
        
-    }else{
-      this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
-    }
+    // }else{
+    //   this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+    // }
   }
   updateTaskAssign(){
     console.log(this.updatetaskdata,this.currentAddres,"this.currentAddres");
@@ -1039,12 +1098,17 @@ getaddressdetails(){
     this.toastr.info("No changes detected. Task details remain the same.");
   }
   console.log(this._appContext.selectedpickupaddressValue,"this._appContext.selectedpickupaddressValue")
-if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata?.pickAddr){
+if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
   let updatepickaddreqr = {
+    // "pickAddr": {
+    //   "addr": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.address  :this._appContext.selectedpickupaddressValue?.address,
+    //   "lat": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lat :this._appContext.selectedpickupaddressValue?.lat,
+    //   "lon": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lon : this._appContext.selectedpickupaddressValue?.lon
+    // },
     "pickAddr": {
-      "addr": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.address  :this._appContext.selectedpickupaddressValue?.address,
-      "lat": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lat :this._appContext.selectedpickupaddressValue?.lat,
-      "lon": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lon : this._appContext.selectedpickupaddressValue?.lon
+      "addr": this.currentAddrespickup?.addr,
+      "lat": this.currentAddrespickup?.lat,
+      "lon": this.currentAddrespickup?.lon
     },
     "taskId": this.updatetaskdata?.taskId
   }
@@ -1055,8 +1119,8 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
     this._logger.info("UI","task-management updateTaskPickupAddrDetailsFromAdmin response",res);
     console.log(res,"res checking for updating task details in task management")
     this.toastr.info("pickup address updated Successfully");
-    this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
-    this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+    // this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
+    // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
   // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
     // this.assignTaskForm.reset();
     // this.taskAssignupdateShow = false;
@@ -1070,8 +1134,8 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
   })
 
 }else{
-  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
-  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+  // this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
+  // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
 
 
@@ -1201,6 +1265,7 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
       'email':       [null,[Validators.required, Validators.pattern(emailregex)]],
       'mobile':      [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
       'address':     [null, [Validators.required]],
+      'pickupaddress':     [null, [Validators.required]],
       'orderId':     [null, [Validators.required]],
       'custName':    [null, [Validators.required]],
       'description': [null, [Validators.required]],
@@ -1248,9 +1313,9 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
         // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
         "description" : this.assignTaskForm.value.description,
         "pickAddr": {
-          "addr": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.address :this._appContext.selectedpickupaddressValue?.address,
-          "lat": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lat :this._appContext.selectedpickupaddressValue?.lat,
-          "lon": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lon : this._appContext.selectedpickupaddressValue?.lon
+          "addr": this.currentAddrespickup?.addr,
+          "lat": this.currentAddrespickup?.lat,
+          "lon": this.currentAddrespickup?.lon
       }
     },
     "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,
@@ -1335,19 +1400,91 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
   //     this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
   //    '';
   // }
-  handleAddressChange(address: any) {
-    console.log(address,"address")
-    this.noAddressFound = false;
-    this.finaladdrshow = false;
-    let addr = address?.name ? address?.name +',':'';
-    let final = addr + address.formatted_address;
-    this.currentAddres.addr = final;
-    this.currentAddres.lat = address.geometry.location.lat();
-    this.currentAddres.lon = address.geometry.location.lng();
-    this.assignTaskForm.controls['address'].setValue(final);
-    // placesRef.reset();
-  }
+//   handleAddressChange(address: any) {
+//     console.log(address,"address")
+//     this.noAddressFound = false;
+//     this.finaladdrshow = false;
+//     let addr = address?.name ? address?.name +',':'';
+//     let final = addr + address.formatted_address;
+//     this.currentAddres.addr = final;
+//     this.currentAddres.lat = address.geometry.location.lat();
+//     this.currentAddres.lon = address.geometry.location.lng();
+//     this.assignTaskForm.controls['address'].setValue(final);
+//     // placesRef.reset();
+//   }
 
+// handleInputChange(input: any,placesRef: any): void {
+//   this.finaladdrshow = true;
+//   this.query = input.target.value;
+//   if(placesRef?.place != undefined){
+//   }
+
+//   if(this.currentAddres.addr == this.assignTaskForm.value.address){
+//     this.finaladdrshow = false;
+//   }else{
+//       if (input.isTrusted) {
+//       this.triggerDropdown();
+//       }
+    
+//   }
+  
+// }
+
+// // Trigger the dropdown manually after paste
+// onPaste(event: ClipboardEvent,placesRef): void {
+//   this.noAddressFound = true;
+//   this.finaladdrshow = true;
+//   const inputElement = event.target as HTMLInputElement
+//   const autocomplete = new google.maps.places.Autocomplete(inputElement);
+//   google.maps.event.addListener(autocomplete, 'place_changed', () => {
+//     const place = autocomplete.getPlace();
+//     // this.invokeEvent(place);
+//     this.handleAddressChange(place);
+//   });
+// }
+ 
+// // Manually trigger dropdown display
+// triggerDropdown(): void {
+//   if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
+//     this.finaladdrshow = true;
+//   }
+ 
+//   const inputElement = document.querySelector(
+//     'input[ngx-google-places-autocomplete]'
+//   ) as HTMLInputElement;
+//   if (inputElement) {
+//     const event = new Event('input', { bubbles: true });
+//     inputElement.dispatchEvent(event);
+//   }
+// }
+
+//auto complete for address and pickup start
+handleAddressChange(address: any) {
+  console.log(address,"address")
+  this.noAddressFound = false;
+  this.finaladdrshow = false;
+  let addr = address?.name ? address?.name +',':'';
+  let final = addr + address.formatted_address;
+  this.currentAddres.addr = final;
+  this.currentAddres.lat = address.geometry.location.lat();
+  this.currentAddres.lon = address.geometry.location.lng();
+  this.assignTaskForm.controls['address'].setValue(final);
+  // placesRef.reset();
+}
+handleAddressChangepickup(address: any) {
+  console.log(address,"address")
+  this.noAddressFoundpickup = false;
+  this.finaladdrshowpickup = false;
+  let addr = address?.name ? address?.name +',':'';
+  let final = addr + address.formatted_address;
+  this.currentAddrespickup.addr = final;
+  this.currentAddrespickup.lat = address.geometry.location.lat();
+  this.currentAddrespickup.lon = address.geometry.location.lng();
+  this.assignTaskForm.controls['pickupaddress'].setValue(final);
+  // placesRef.reset();
+}
+// query: string = '';
+// finaladdrshow:boolean = false;
 handleInputChange(input: any,placesRef: any): void {
   this.finaladdrshow = true;
   this.query = input.target.value;
@@ -1364,6 +1501,52 @@ handleInputChange(input: any,placesRef: any): void {
   }
   
 }
+querypickup: string = '';
+clickpickup(){
+  if (this.placesRef) {
+    this.placesRef.reset(); 
+  }
+  this.showPredefined = true;
+  console.log(this.currentAddrespickup?.addr?.length,"this.currentAddrespickup?.addr?.length")
+  if(this.assignTaskForm.value.pickupaddress.length > 0){
+    this.showPredefined = false;
+  }else{
+    this.showPredefined = true;
+  }
+}
+@ViewChild('predefinedDropdown') dropdownRef!: ElementRef;
+
+@HostListener('document:click', ['$event'])
+onDocumentClick(event: Event) {
+  if (!this.dropdownRef) return;
+
+  if (this.showPredefined && 
+      !this.dropdownRef.nativeElement.contains(event.target)) {
+
+    this.showPredefined = false;
+  }
+}
+handleInputChangepickup(input: any,placesRef: any): void {
+  this.showPredefined = false;
+  this.finaladdrshowpickup = true;
+  this.querypickup = input.target.value;
+  if(placesRef?.place != undefined){
+  }
+
+
+  if(this.currentAddrespickup.addr == this.assignTaskForm.value.pickupaddress){
+    this.finaladdrshowpickup = false;
+  }else{
+      if (input.isTrusted && this.currentAddrespickup.addr != this.assignTaskForm.value.pickupaddress) {
+      this.triggerDropdownpickup();
+      }
+    
+  }
+  if(this.querypickup?.length == 0){
+    this.showPredefined = true;
+  }
+  
+}
 
 // Trigger the dropdown manually after paste
 onPaste(event: ClipboardEvent,placesRef): void {
@@ -1377,21 +1560,78 @@ onPaste(event: ClipboardEvent,placesRef): void {
     this.handleAddressChange(place);
   });
 }
+onPastepickup(event: ClipboardEvent,placesRef): void {
+  this.noAddressFoundpickup = true;
+  this.finaladdrshowpickup = true;
+  const inputElement = event.target as HTMLInputElement
+  const autocomplete = new google.maps.places.Autocomplete(inputElement);
+  google.maps.event.addListener(autocomplete, 'place_changed', () => {
+    const place = autocomplete.getPlace();
+    // this.invokeEvent(place);
+    this.handleAddressChangepickup(place);
+  });
+}
  
 // Manually trigger dropdown display
 triggerDropdown(): void {
+  if (this.placesRef1) {
+    this.placesRef1.reset();
+  }
   if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
     this.finaladdrshow = true;
+    
   }
  
-  const inputElement = document.querySelector(
-    'input[ngx-google-places-autocomplete]'
-  ) as HTMLInputElement;
-  if (inputElement) {
+  // const inputElement = document.querySelector(
+  //   'input[ngx-google-places-autocomplete]'
+  // ) as HTMLInputElement;
+  const el = this.addressInput.nativeElement;
+  if (el) {
     const event = new Event('input', { bubbles: true });
-    inputElement.dispatchEvent(event);
+    el.dispatchEvent(event);
   }
 }
+ 
+onChange(ev){
+}
+//  //for pickup
+//  handlepickupInputChange(event: any, placesRef: any) {
+// console.log(event,placesRef)
+//   this.showPredefined = false;  // hide predefined
+//   this.finaladdrshowpickup = true;
+//   this.autocompleteDisabled = false;
+//   if (event.isTrusted && !this.currentAddrespickup?.addr) {
+//     this.triggerDropdownpickup(); // Google autocomplete
+//   }
+// }
+triggerDropdownpickup(): void {
+  this.showPredefined = false;
+  if(this.currentAddrespickup?.addr == null || this.currentAddrespickup?.addr == undefined || this.currentAddrespickup?.addr == ""){
+    this.finaladdrshowpickup = true;
+  }
+ 
+  // const inputElement = document.querySelector(
+  //   'input[ngx-google-places-autocomplete]'
+  // ) as HTMLInputElement;
+  const el = this.pickupInput.nativeElement;
+  if (el) {
+    const event = new Event('input', { bubbles: true });
+    el.dispatchEvent(event);
+  }
+}
+selectPredefined(item: any) {
+  this.showPredefined = false;
+  this.finaladdrshowpickup = false;
+  this.autocompleteDisabled = true; 
+  this.currentAddrespickup.addr = item?.address;
+  this.currentAddrespickup.lat = item.lat;
+  this.currentAddrespickup.lon = item.lon;
+
+  this.assignTaskForm.controls['pickupaddress'].setValue(item.address);
+}
+
+
+//auto complete for address and pickup end
   //Create Task show & Hide funcation start//
   showCreatetask(){
     this.createTaskShow = true;

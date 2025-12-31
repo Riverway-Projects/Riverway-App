@@ -2685,8 +2685,8 @@ this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res
   this.loading = false;
   console.log(res,"res checking for updating task details")
   this.toastr.info("pickup address updated Successfully");
-  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
-  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+  // this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
+  // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
   // this.assignTaskForm.reset();
   // this.taskAssignupdateShow = false;
@@ -2700,8 +2700,8 @@ this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res
 })
 
 }else{
-  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
-  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+  // this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
+  // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
 //new single endpoint imp stop here
 //   let desc = {

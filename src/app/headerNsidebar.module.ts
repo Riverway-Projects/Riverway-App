@@ -29,7 +29,6 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 
 import { SidebarComponent } from './sidebar/sidebar.component';
-import { HeaderComponent,CompanyDetailsPopup } from './header/header.component';
 import {
   SocialLoginModule,
   SocialAuthServiceConfig,
@@ -37,6 +36,8 @@ import {
   FacebookLoginProvider
 } from '@abacritt/angularx-social-login';
 import { environment } from 'src/environments/environment';
+import { HeaderComponent,CompanyDetailsPopup, DeliveryNotificationModal } from './header/header.component';
+
 @NgModule({
   imports: [
     FormsModule,
