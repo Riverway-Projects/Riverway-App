@@ -21,8 +21,12 @@
          <div class="task-accept-div">
            <div class="rider-info text-center current-loc-pc">
             
-            <p *ngIf="showcontentfornewaddress !=''" class="rider-name "><i class="bi bi-hand-index"></i><mat-icon class="blink-me">arrow_forward</mat-icon>{{showcontentfornewaddress}} </p>
-            <p class="rider-name">{{showData}} </p>
+            <p *ngIf="showcontentfornewaddress !=''" class="rider-name ">
+              <!-- <i class="bi bi-hand-index"></i> -->
+              <mat-icon class="blink-me">arrow_forward</mat-icon>{{showcontentfornewaddress}} </p>
+            <p class="rider-name">
+              <!-- <i *ngIf="showcontentfornewaddress !=''" class="bi bi-hand-index"></i> -->
+              <mat-icon *ngIf="showcontentfornewaddress !=''" class="blink-me">arrow_forward</mat-icon>{{showData}} </p>
              <!-- <p *ngIf="showsocket" class="rider-name">event socket - {{eventstatus}} </p>
              <p *ngIf="showsocket" class="rider-name">location socket - {{locstatus}} </p> -->
                <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
@@ -39,9 +43,15 @@
  <!--marker center in mobile html start-->
        <div class="current-loc-mbl">
          <div class="mbl-order-details">
-           <p class="rider-name m-0">{{showData}}
+           <!-- <p class="rider-name m-0">{{showData}} -->
              <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
-           </p>
+           <!-- </p> -->
+           <p *ngIf="showcontentfornewaddress !=''" class="rider-name ">
+            <!-- <i class="bi bi-hand-index"></i> -->
+            <mat-icon class="blink-me">arrow_forward</mat-icon>{{showcontentfornewaddress}} </p>
+          <p class="rider-name">
+            <!-- <i *ngIf="showcontentfornewaddress !=''" class="bi bi-hand-index"></i> -->
+            <mat-icon *ngIf="showcontentfornewaddress !=''" class="blink-me">arrow_forward</mat-icon>{{showData}} </p>
          </div>
          <div class="task-accept-div" *ngIf="mapmove">
            <button *ngIf="mapmove" (click)="disableMapmove()" class="current-loc-mbl bg-transparent">
