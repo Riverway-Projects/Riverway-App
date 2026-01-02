@@ -67,7 +67,7 @@ import { HeaderComponent,CompanyDetailsPopup, DeliveryNotificationModal } from '
     NzModalModule,
     SocialLoginModule
   ],
-  declarations: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
+  declarations: [HeaderComponent, SidebarComponent,CompanyDetailsPopup,DeliveryNotificationModal],
   providers:[
     {
       provide: 'SocialAuthServiceConfig',
