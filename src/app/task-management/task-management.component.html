@@ -53,10 +53,10 @@
             <div class="example-form autocomplete-wrapper">
                 <!-- <mat-form-field class="example-full-width"> -->
                   <!-- <mat-label>Address</mat-label> -->
-                  <label class="ms-1">Address</label>
+                  <label class="ms-1">Customer Address</label>
                   <!-- <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> -->
                   <!-- <label class="ms-1">Address</label> -->
-                  <input placeholder="Address" #addressInput ngx-google-places-autocomplete
+                  <input placeholder="Customer Address" #addressInput ngx-google-places-autocomplete
                   #placesRef="ngx-places" [options]="autocompleteOptions"
                   (paste)="onPaste($event,placesRef)" (focus)="triggerDropdown()"
                   (onAddressChange)="handleAddressChange($event)"
