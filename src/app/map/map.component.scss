@@ -5298,6 +5298,12 @@ input::placeholder {
   font-size: calc(0.70em + 1vmin);
   // padding: 5px 15px;
   padding: 3px 15px;
+  .custom-lable{
+    font-size: 12px;
+    float: left;
+    position: relative;
+    top: 7px;
+  }
 }
 .mt-15{
   margin-top: 15px;
