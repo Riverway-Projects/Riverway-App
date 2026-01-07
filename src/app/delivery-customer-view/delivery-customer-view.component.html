@@ -408,7 +408,8 @@
                    <!-- *ngIf="addressInputShow" -->
                    <div class="form-group address-input-div" >
                      <!-- <input  ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" [(ngModel)]="customerAddressModel" class="mobile-input-email-otp form-control email_edit_input" placeholder="Change Destination" /> -->
-                     <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
+                   <!--below code commented for restructure-->
+                     <!-- <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
                      ngx-google-places-autocomplete
                      #placesRef="ngx-places" 
                      [options]="autocompleteOptions"
@@ -430,7 +431,27 @@
                      <div class="btn_close_send">
                        <button [disabled]="!customerAddressModel || noAddressFound || finaladdrshow" (click)="submitUpdateLocation(item,i)" class="email_submit btn btn-secondary"><i class="fa fa-check"></i></button>
                        <button [disabled]="!customerAddressModel" (click)="closeAddress()" class="email_cancel btn btn-secondary" ><i class="fa fa-times"></i></button>
-                     </div>
+                     </div> -->
+                     <!--Below code is restructured for above commented code-->
+                      <input *ngIf="autocompleteOptions != undefined" ngx-google-places-autocomplete #placesRef="ngx-places"
+                        [options]="autocompleteOptions" (paste)="onPaste($event,placesRef)" (focus)="triggerDropdown()"
+                        (onAddressChange)="handleAddressChange($event)" (input)="handleInputChange($event,placesRef)"
+                        [(ngModel)]="customerAddressModel" class="form-control email_edit_input" placeholder="Change Destination">
+                      
+                      <div class="btn_close_send">
+                        <button [disabled]="!customerAddressModel || noAddressFound || finaladdrshow" (click)="submitUpdateLocation(item,i)"
+                          class="btn btn-secondary"><i class="fa fa-check"></i></button>
+                        <button [disabled]="!customerAddressModel" (click)="closeAddress()" class="btn btn-secondary">
+                          <i class="fa fa-times"></i></button>
+                      </div>
+                      
+                      <!-- message below -->
+                      <div class="address-message">
+                        <div *ngIf="noAddressFound" class="no-address">No matching address found.</div>
+                        <div *ngIf="customerAddressModel && !noAddressFound && finaladdrshow" class="no-address">
+                          please select from list
+                        </div>
+                      </div>
                    </div>
                    <!-- <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched" class="email_error_message" style="color: red">
                      <p>{{getErrorEmail()}}</p>

@@ -832,6 +832,37 @@ agm-map {
      }
      .address-input-div{
       padding: 0px 5px 0px 5px;
+        position: relative;
+// .address-input-div {
+//   position: relative;
+// }
+
+.email_edit_input {
+  width: calc(100% - 80px) !important; /* reserve space for buttons */
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.btn_close_send {
+  width: 80px;
+  display: inline-flex;
+  justify-content: space-between;
+  vertical-align: middle;
+}
+
+.address-message {
+  clear: both;
+  min-height: 18px;
+}
+
+.no-address {
+  font-size: 12px;
+  color: red;
+  // margin-top: 4px;
+  padding-top: 8px;
+}
+
+
      }
  }
 
@@ -1896,12 +1927,12 @@ agm-map {
     position: relative;
     top: 5px;
   }
-  .btn_close_send {
-  float: right;
-  position: absolute;
-  bottom: 0px;
-  right: 0px;
-  }
+  // .btn_close_send {
+  // float: right;
+  // position: absolute;
+  // bottom: 0px;
+  // right: 0px;
+  // }
   .btn_close_send-map-device{
     float: right;
       position: relative;
@@ -1916,9 +1947,9 @@ agm-map {
   // width: 75% !important;
   width: 100%;
   }
-  input.email_edit_input {
-  padding-right: 75px;
-  }
+  // input.email_edit_input {
+  // padding-right: 75px;
+  // }
   /* .microphone_icon{
   position: absolute;
     bottom: 35px;
