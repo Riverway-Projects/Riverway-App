@@ -829,7 +829,7 @@
                           <div
                             class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
                             <div class="example-form">
-
+                              <label  class="custom-lable">E-mail:</label>
                               <input placeholder="E-mail" formControlName="email" class="assign-task-input-fields"
                                 autocomplete="off" />
                               <div
@@ -844,6 +844,7 @@
                             <div class="example-form">
                               <!-- <mat-form-field class="example-full-width"> -->
                               <!-- <mat-label>Phone</mat-label> -->
+                              <label class="custom-lable">Mobile:</label>
                               <input placeholder="Phone" formControlName="mobile" class="assign-task-input-fields"
                                 autocomplete="off" />
                               <div
@@ -865,7 +866,8 @@
                (focus)="triggerDropdown()"
               -->
                               <!-- *ngIf="autocompleteOptions != undefined" -->
-                              <input placeholder="Address" #addressInput ngx-google-places-autocomplete
+                               <label class="custom-lable">Customer Address:</label>
+                              <input placeholder="Customer Address" #addressInput ngx-google-places-autocomplete
                                 #placesRef="ngx-places" [options]="autocompleteOptions"
                                 (paste)="onPaste($event,placesRef)" (focus)="triggerDropdown()"
                                 (onAddressChange)="handleAddressChange($event)"
@@ -907,7 +909,7 @@
                                   </mat-option>
                                 </mat-select>
                               </mat-form-field> -->
-
+                              <label class="custom-lable">Pickup Address:</label>
                               <input placeholder="Pickup Address" ngx-google-places-autocomplete #pickupInput
                                 #placesRef1="ngx-places" [options]="autocompleteOptions"
                                 (focus)="triggerDropdownpickup()" (paste)="onPastepickup($event,placesRef1)"
@@ -956,6 +958,7 @@
                           <div
                             class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
                             <div class="example-form">
+                              <label class="custom-lable">Order ID:</label>
                               <input placeholder="Order ID" formControlName="orderId" class="assign-task-input-fields"
                                 autocomplete="off" />
                               <div
@@ -968,6 +971,7 @@
                           <div
                             class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
                             <div class="example-form">
+                               <label class="custom-lable">Customer Name:</label>
                               <input placeholder="Customer Name" formControlName="custName"
                                 class="assign-task-input-fields" autocomplete="off" />
                               <div
@@ -980,7 +984,7 @@
                           <div
                             class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
                             <div class="example-form">
-
+                              <label class="custom-lable">Description:</label>
                               <input placeholder="Description" formControlName="description"
                                 class="assign-task-input-fields" autocomplete="off" />
                               <div
