@@ -156,7 +156,7 @@ export class MapComponent {
   //map new start
  
   username = "";
-  markerCurrentUser;
+  markerCurrentUser = null;
   public mcar =
   "https://maps.google.com/mapfiles/kml/shapes/parking_lot_maps.png";
   public agmMarkers = [
@@ -353,7 +353,8 @@ circleListenersInitialized = false;
   @ViewChild('placesRef1') placesRef1!: any;
   @ViewChild('addressInput') addressInput!: ElementRef<HTMLInputElement>;
   @ViewChild('pickupInput') pickupInput!: ElementRef<HTMLInputElement>;
-
+ 
+  mapProjection!: google.maps.Projection;
   // ngOnDestroy() {
   //   this.subs.forEach(s => s.unsubscribe());
   // }
@@ -854,6 +855,9 @@ this.mapsAPILoader.load().then(() => {
           for(let i = 0; i < this.userListData?.length;i++){
             let riderUUID = this.userListData[i]?.userUUID.split(':')[1];
             if(riderUUID == res?.taskerId){
+              if (!Array.isArray(this.userListData[i].taskAssignList)) {
+                this.userListData[i].taskAssignList = [];
+              }
               this.userListData[i]['taskAssignList'].push(res);
             }
           }
@@ -1561,9 +1565,109 @@ companyaddressPopupFun(){
           this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
          }
       }
+      if(this.markerCurrentUser?.userUUID === location.userUUID){
+        this.ensureInfoWindowVisible(location);
+      }
     });
     
 }
+
+// ensureInfoWindowVisible(rider) {
+//   if (!this.map || !this.mapProjection) return;
+
+//   const bounds = this.map.getBounds();
+//   if (!bounds) return;
+//    const loc = JSON.parse(rider?.lastLoc);
+
+//   const lat = Number(loc.lat);
+//   const lng = Number(loc.lng);
+//   const riderLatLng = new google.maps.LatLng(lat, lng);
+
+//   // If marker already well inside bounds → do nothing
+//   if (bounds.contains(riderLatLng)) {
+//     return;
+//   }
+
+//   // Convert LatLng → pixel
+//   const scale = Math.pow(2, this.map.getZoom());
+//   const worldPoint = this.mapProjection.fromLatLngToPoint(riderLatLng);
+
+//   // OFFSET in pixels (info window height)
+//   const offsetY = 180; // adjust if needed
+
+//   const shiftedPoint = new google.maps.Point(
+//     worldPoint.x,
+//     worldPoint.y - offsetY / scale
+//   );
+
+//   const shiftedLatLng = this.mapProjection.fromPointToLatLng(shiftedPoint);
+
+//   this.map.panTo(shiftedLatLng);
+// }
+
+ensureInfoWindowVisible(rider: any) {
+  if (!this.map || !this.mapProjection || !rider?.lastLoc) return;
+
+  const loc = JSON.parse(rider.lastLoc);
+  const lat = Number(loc.lat);
+  const lng = Number(loc.lng);
+
+  if (isNaN(lat) || isNaN(lng)) return;
+
+  const riderLatLng = new google.maps.LatLng(lat, lng);
+
+  const bounds = this.map.getBounds();
+  if (!bounds) return;
+
+  const zoom = this.map.getZoom()!;
+  const scale = Math.pow(2, zoom);
+
+  // Map bounds
+  const ne = bounds.getNorthEast();
+  const sw = bounds.getSouthWest();
+
+  // Convert to world points
+  const worldNE = this.mapProjection.fromLatLngToPoint(ne);
+  const worldSW = this.mapProjection.fromLatLngToPoint(sw);
+  const worldPoint = this.mapProjection.fromLatLngToPoint(riderLatLng);
+
+  // Convert to pixel space
+  const pixelX = (worldPoint.x - worldSW.x) * scale;
+  const pixelY = (worldNE.y - worldPoint.y) * scale;
+
+  // ---- INFO WINDOW SAFE PADDING (tweak if needed) ----
+  const paddingTop = 240;     // InfoWindow height
+  const paddingBottom = 90;
+  const paddingSide = 70;
+
+  const mapDiv = this.map.getDiv() as HTMLElement;
+
+  const mapWidth = mapDiv.offsetWidth;
+  const mapHeight = mapDiv.offsetHeight;
+  // Check if info window will go outside
+  const isOutside =
+    pixelX < paddingSide ||
+    pixelX > mapWidth - paddingSide ||
+    pixelY < paddingTop ||
+    pixelY > mapHeight - paddingBottom;
+
+  if (!isOutside) return;
+
+  // ---- SHIFT MAP UP (NOT CENTER) ----
+  const offsetY = paddingTop / scale;
+
+  const shiftedPoint = new google.maps.Point(
+    worldPoint.x,
+    worldPoint.y - offsetY
+  );
+
+  const shiftedLatLng = this.mapProjection.fromPointToLatLng(shiftedPoint);
+
+  this.map.panTo(shiftedLatLng);
+}
+
+
+
   getUserUUId(id){
     let userUUID = id?.split(':')[1];
     return userUUID;
@@ -1673,6 +1777,9 @@ companyaddressPopupFun(){
     // alert("map ready")
     this.map = map;
     this.mapInstance = map;
+    google.maps.event.addListenerOnce(map, 'projection_changed', () => {
+      this.mapProjection = map.getProjection();
+    });
     // setTimeout(()=>{
     //   this.isMapReady = true;
     //   alert("ready")
@@ -1905,7 +2012,6 @@ onFocusOutEventForUsername(ev,i){
   }
  
   centerChanged(ev){
-    console.log(ev,"Map center changed:");
     this.lat = null;
     this.lng = null;
     this.fitboundShow = false;
@@ -1952,7 +2058,9 @@ onFocusOutEventForUsername(ev,i){
           this.toastr.error("No location")
         }
       }
+      this.userListData[i].infoSelected = false;
     }
+    this.markerCurrentUser = null;
   }
  
   // private setCurrentLocation() {
@@ -2345,11 +2453,13 @@ getLat(data){
         this.userListData[i].visible = false;
         this.userListData[i].infoSelected = true;
         this._api.userControl = true;
-        let loc = JSON.parse(m.lastLoc);
+        // let loc = JSON.parse(m.lastLoc);
         setTimeout(() => {
           this.userListData[i].visible = true;
         },0);
  
+       }else{
+        this.userListData[i].infoSelected = false;
        }
      }
       this.markerCurrentUser = m;
@@ -2414,6 +2524,11 @@ getLat(data){
       this._api.userControl = true;
      }else{
       this._api.userControl = false;
+     }
+     console.log(i,this.userListData[i],"agm close");
+     console.log(this.markerCurrentUser,"this.markerCurrentUser")
+     if(this.markerCurrentUser?.userUUID === this.userListData[i]?.userUUID){
+        this.markerCurrentUser = null;
      }
     }
     getTimeGap(i){
