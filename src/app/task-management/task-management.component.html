@@ -18,6 +18,34 @@
       <div class="tracker-handles full-width pos-abs">
        <!-- task management start -->
       <div class="custom-container">
+        <!--Rejected Task Notification Alerts HTML Start-->
+        <div id="rejectedTaskList" *ngIf="rejectedDataView?.length">
+          <ul class="sidebarMenuInner list-unstyled">
+            <perfect-scrollbar>
+              <li *ngFor="let item of rejectedDataView; let i = index" class="notification-item mb-2"
+                [style.animationDelay]="i * 80 + 'ms'">
+
+                <div class="card mb-0 shadow-sm notification-card">
+                  <div class="row g-0 align-items-center">
+                    <div class="col">
+                      <div class="card-body py-2">
+                        <p class="card-text mb-0">
+                          {{ item?.userName }} - Rejected the task
+                        </p>
+                        <button class="delete-btn-div" (click)="closeRejectedList(item)">
+                          <mat-icon class="delete-icon" matTooltip="Close">close</mat-icon>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </li>
+            </perfect-scrollbar>
+          </ul>
+        </div>
+
+        <!--Rejected Task Notification Alerts HTML End-->
         <!--create task html start-->
         <div *ngIf="createTaskShow" class="create-task-card">
         <!-- <p class="task-create-title">Create Task </p> -->

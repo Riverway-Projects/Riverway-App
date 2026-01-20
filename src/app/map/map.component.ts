@@ -92,6 +92,12 @@ export class UserPreferenceService {
     return this.distanceUnit;
   }
 } 
+export interface RejectedTask {
+  taskId: string;
+  userName: string;
+  taskStatus: number;
+  source: 'api' | 'socket';
+}
 @Component({
   selector: 'app-google-map',
   templateUrl: './map.component.html',
@@ -244,24 +250,24 @@ mobileEditField:boolean = false;
     'Rider 3',
     'Rider 4'
   ]
-  rejectTaskData = [
-    {
-      id: 1234567890,
-      address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
-      riderName: 'Samee Shaik'
-    },
-    {
-      id: 2345678901,
-      address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
-      riderName:'Venugopal'
-    },
-    {
-      id: 3456789012,
-      address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
-      riderName:'Shibin'
-    },
+  // rejectTaskData = [
+  //   {
+  //     id: 1234567890,
+  //     address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
+  //     riderName: 'Samee Shaik'
+  //   },
+  //   {
+  //     id: 2345678901,
+  //     address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
+  //     riderName:'Venugopal'
+  //   },
+  //   {
+  //     id: 3456789012,
+  //     address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
+  //     riderName:'Shibin'
+  //   },
  
-  ]
+  // ]
   mapInstance;
   assignTaskForm: FormGroup;
   selectedTaskForm: FormGroup;
@@ -353,8 +359,17 @@ circleListenersInitialized = false;
   @ViewChild('placesRef1') placesRef1!: any;
   @ViewChild('addressInput') addressInput!: ElementRef<HTMLInputElement>;
   @ViewChild('pickupInput') pickupInput!: ElementRef<HTMLInputElement>;
+
  
   mapProjection!: google.maps.Projection;
+
+ rejectTaskData: RejectedTask[] = [];
+ eventData
+  audioPathNotification = '../../assets/audio/filling-your-inbox.ogg';
+  private audioNotification = new Audio();
+  private stopTimeout: any;
+  showRejectedTaskList = true;
+usersLoaded = false;
   // ngOnDestroy() {
   //   this.subs.forEach(s => s.unsubscribe());
   // }
@@ -413,6 +428,7 @@ circleListenersInitialized = false;
       this.getAllGFlist(); // ✅ reload and redraw geofences
     }
   });
+  this.rejectedTaskListFun();//rejection task api call funcation
   this.subs.push(
       this.geoFenceService.event$.subscribe(event => {
         // Prepend new notifications
@@ -483,6 +499,13 @@ circleListenersInitialized = false;
       let lati:any = this.currentPosition?.coords?.latitude ? this.currentPosition?.coords?.latitude: null;
       let long:any = this.currentPosition?.coords?.longitude ? this.currentPosition?.coords?.longitude: null;
     let lastLoc = {lat:lati,lng:long};
+    //rejection task notification code start
+      // this.riderList = users['data'];
+      this.userListData = users['data'];
+      this.usersLoaded = true;
+      console.log('✅ USERS LOADED:', this.userListData);
+      this.rejectedTaskListFun();
+   //rejection task notification code end
    console.log(lastLoc,"lastLoc checking")
     for(let i = 0;i< users['data']?.length;i++){
         if(users['data'][i].userUUID == this._appContext.currentUser.userUUID){
@@ -897,6 +920,24 @@ this.mapsAPILoader.load().then(() => {
             this.toastr.success(`${this.userListData[i]?.userName}- task accepted`)
           }else if(res?.taskStatus == -1){
             this.toastr.success(`${this.userListData[i]?.userName}- task rejected`)
+            const rejectTask: RejectedTask = {
+              taskId: res?.taskId,                       
+              userName: this.userListData[i]?.userName,
+              taskStatus: -1,
+              source: 'socket'
+            };
+
+            // ✅ Proper duplicate check
+            const alreadyExists = this.rejectTaskData
+              .some(t => t.taskId === rejectTask.taskId);
+
+            if (!alreadyExists) {
+              this.rejectTaskData.unshift(rejectTask);   // latest on top
+            }
+              // 🔔 play notification sound
+            this.playNotificationSound();
+            console.log('❌ REJECTED TASK ADDED', rejectTask);
+              
           }else if(res?.taskStatus == 2){
             this.toastr.success(`${this.userListData[i]?.userName}- task ended`)
           }else if(res?.taskStatus == 3){
@@ -1222,7 +1263,93 @@ for(let i = 0;i < this.userListData?.length;i++){
                   
  
   }
+//rejection task notification code start
+  playNotificationSound() {
+    // Clear previous stop timer
+    if (this.stopTimeout) {
+      clearTimeout(this.stopTimeout);
+    }
 
+    // Reset audio
+    this.audioNotification.pause();
+    this.audioNotification.currentTime = 0;
+
+    // 🔁 ENABLE LOOP
+    this.audioNotification.loop = true;
+    this.audioNotification.src = this.audioPathNotification;
+    this.audioNotification.load();
+
+    // Play
+    this.audioNotification.play().catch(err => {
+      console.warn('Audio play blocked', err);
+    });
+
+    // ⏱️ STOP after 3 seconds
+    this.stopTimeout = setTimeout(() => {
+      this.audioNotification.loop = false;
+      this.audioNotification.pause();
+      this.audioNotification.currentTime = 0;
+    }, 2000);
+  }
+  getUserNameByTaskerId(taskerId: string): string {
+    if (!taskerId || !this.userListData?.length) {
+      return 'Unknown User';
+    }
+
+    const user = this.userListData.find(u => {
+      const uuid = u?.userUUID?.includes(':')
+        ? u.userUUID.split(':')[1]
+        : u.userUUID;
+
+      return uuid === taskerId;
+    });
+
+    return user?.userName || 'Unknown User';
+  }
+
+
+closeRejectedList(item:any) {
+ this.rejectTaskData = this.rejectTaskData
+    .filter(t => t.taskId !== item.taskId);
+}
+
+//rejected task list api call start
+  rejectedTaskListFun() {
+    if (!this.usersLoaded || !this.userListData?.length) {
+      console.warn('⏳ Users not loaded yet. Skipping rejected tasks.');
+      return;
+    }
+    this._api.getAllTaskData(this.eventData?.eventUUID, -1).subscribe((res: any) => {
+        const rejected = Array.isArray(res?.data) ? res.data : [];
+        const apiRejected = rejected.map(item => ({
+          taskId: item?.taskId,
+          taskerId: item?.taskerId,
+          userName:
+            this.getUserNameByTaskerId(item.taskerId) !== 'Unknown User'
+              ? this.getUserNameByTaskerId(item.taskerId)
+              : item.custName,
+          taskStatus: -1,
+          source: 'api'
+        }));
+        console.log('🟢 STABLE REJECTED:', apiRejected);
+        let newRecords = 0;
+        apiRejected.forEach(task => {
+          const exists = this.rejectTaskData
+            .some(t => t.taskId === task.taskId);
+          if (!exists) {
+            this.rejectTaskData = [...this.rejectTaskData, task];
+
+            newRecords++;
+          }
+        });
+        if (newRecords > 0) {
+          this.playNotificationSound();
+        }
+      });
+  }
+
+// rejected task list api call end
+//rejection task notification code end
   //near by locations
   initializeLocation(lat: number, lng: number) {
     const OFFSET = 0.1;
