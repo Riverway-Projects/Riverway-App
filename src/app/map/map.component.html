@@ -59,7 +59,31 @@
       </div>
     </div>
   </div>
+<!--Rejected Task List Notification HTML Start-->
+  <div class="socket-notification-div" *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
+      <div id="rejectedTaskList">
+        <ul class="sidebarMenuInner list-unstyled">
+          <perfect-scrollbar>
+            <li *ngFor="let item of rejectTaskData; let i = index" class="notification-item mb-2"  [style.animationDelay]="i * 80 + 'ms'">
+              <div class="card mb-0 shadow-sm notification-card" *ngIf="showRejectedTaskList">
+                <div class="row g-0 align-items-center">
+                  <div class="col">
+                    <div class="card-body py-2">
+                      <p class="card-text mb-0">{{item?.userName}} - Rejected the task </p>
+                      <button class="delete-btn-div" (click)="closeRejectedList(item)">
+                        <mat-icon class="delete-icon pe-auto" matTooltip="Close">close</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </perfect-scrollbar>
+        </ul>
+      </div>
+  </div>
 
+<!--Rejected Task List Notification HTML End-->
   <!-- Geofence Notification HTML Start-->
   <div class="socket-notification-div" *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
     <div *ngIf="parameterDashboard">
@@ -210,7 +234,6 @@
           <source [src]="audioPath" type="audio/mp3">
         </audio>
       </div>
-
     </ng-container>
   </ng-container>
 
@@ -408,7 +431,8 @@
 
   <agm-map #map [zoom]="zoom" [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
     (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow" (boundsChange)="onBoundsChange($event)"
-    (centerChange)="centerChanged($event)">
+    (centerChange)="centerChanged($event)"
+    [gestureHandling]="'auto'">
     <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
     <ng-container *ngFor="let i of userListData;let ind = index">
 
@@ -430,7 +454,7 @@
     }" (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)"
         [animation]="an" [agmFitBounds]="fitboundShow" [clickable]="true" [visible]="true">
         <!-- [agmFitBounds]="fitboundShow" -->
-        <agm-info-window [disableAutoPan]="i?.visible" class="chat_box " [isOpen]="i?.infoSelected">
+        <agm-info-window [disableAutoPan]="true" class="chat_box " [isOpen]="i?.infoSelected">
           <div class="overflow-y-scroll">
 
             <div class="chat_box teambox user_profile" id="team_user_profile">

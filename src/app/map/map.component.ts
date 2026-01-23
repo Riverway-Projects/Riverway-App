@@ -92,6 +92,12 @@ export class UserPreferenceService {
     return this.distanceUnit;
   }
 } 
+export interface RejectedTask {
+  taskId: string;
+  userName: string;
+  taskStatus: number;
+  source: 'api' | 'socket';
+}
 @Component({
   selector: 'app-google-map',
   templateUrl: './map.component.html',
@@ -156,7 +162,7 @@ export class MapComponent {
   //map new start
  
   username = "";
-  markerCurrentUser;
+  markerCurrentUser = null;
   public mcar =
   "https://maps.google.com/mapfiles/kml/shapes/parking_lot_maps.png";
   public agmMarkers = [
@@ -244,24 +250,24 @@ mobileEditField:boolean = false;
     'Rider 3',
     'Rider 4'
   ]
-  rejectTaskData = [
-    {
-      id: 1234567890,
-      address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
-      riderName: 'Samee Shaik'
-    },
-    {
-      id: 2345678901,
-      address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
-      riderName:'Venugopal'
-    },
-    {
-      id: 3456789012,
-      address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
-      riderName:'Shibin'
-    },
+  // rejectTaskData = [
+  //   {
+  //     id: 1234567890,
+  //     address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
+  //     riderName: 'Samee Shaik'
+  //   },
+  //   {
+  //     id: 2345678901,
+  //     address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
+  //     riderName:'Venugopal'
+  //   },
+  //   {
+  //     id: 3456789012,
+  //     address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
+  //     riderName:'Shibin'
+  //   },
  
-  ]
+  // ]
   mapInstance;
   assignTaskForm: FormGroup;
   selectedTaskForm: FormGroup;
@@ -354,6 +360,16 @@ circleListenersInitialized = false;
   @ViewChild('addressInput') addressInput!: ElementRef<HTMLInputElement>;
   @ViewChild('pickupInput') pickupInput!: ElementRef<HTMLInputElement>;
 
+ 
+  mapProjection!: google.maps.Projection;
+
+ rejectTaskData: RejectedTask[] = [];
+ eventData
+  audioPathNotification = '../../assets/audio/filling-your-inbox.ogg';
+  private audioNotification = new Audio();
+  private stopTimeout: any;
+  showRejectedTaskList = true;
+usersLoaded = false;
   // ngOnDestroy() {
   //   this.subs.forEach(s => s.unsubscribe());
   // }
@@ -412,6 +428,7 @@ circleListenersInitialized = false;
       this.getAllGFlist(); // ✅ reload and redraw geofences
     }
   });
+  this.rejectedTaskListFun();//rejection task api call funcation
   this.subs.push(
       this.geoFenceService.event$.subscribe(event => {
         // Prepend new notifications
@@ -482,6 +499,13 @@ circleListenersInitialized = false;
       let lati:any = this.currentPosition?.coords?.latitude ? this.currentPosition?.coords?.latitude: null;
       let long:any = this.currentPosition?.coords?.longitude ? this.currentPosition?.coords?.longitude: null;
     let lastLoc = {lat:lati,lng:long};
+    //rejection task notification code start
+      // this.riderList = users['data'];
+      this.userListData = users['data'];
+      this.usersLoaded = true;
+      console.log('✅ USERS LOADED:', this.userListData);
+      this.rejectedTaskListFun();
+   //rejection task notification code end
    console.log(lastLoc,"lastLoc checking")
     for(let i = 0;i< users['data']?.length;i++){
         if(users['data'][i].userUUID == this._appContext.currentUser.userUUID){
@@ -854,6 +878,9 @@ this.mapsAPILoader.load().then(() => {
           for(let i = 0; i < this.userListData?.length;i++){
             let riderUUID = this.userListData[i]?.userUUID.split(':')[1];
             if(riderUUID == res?.taskerId){
+              if (!Array.isArray(this.userListData[i].taskAssignList)) {
+                this.userListData[i].taskAssignList = [];
+              }
               this.userListData[i]['taskAssignList'].push(res);
             }
           }
@@ -893,6 +920,24 @@ this.mapsAPILoader.load().then(() => {
             this.toastr.success(`${this.userListData[i]?.userName}- task accepted`)
           }else if(res?.taskStatus == -1){
             this.toastr.success(`${this.userListData[i]?.userName}- task rejected`)
+            const rejectTask: RejectedTask = {
+              taskId: res?.taskId,                       
+              userName: this.userListData[i]?.userName,
+              taskStatus: -1,
+              source: 'socket'
+            };
+
+            // ✅ Proper duplicate check
+            const alreadyExists = this.rejectTaskData
+              .some(t => t.taskId === rejectTask.taskId);
+
+            if (!alreadyExists) {
+              this.rejectTaskData.unshift(rejectTask);   // latest on top
+            }
+              // 🔔 play notification sound
+            this.playNotificationSound();
+            console.log('❌ REJECTED TASK ADDED', rejectTask);
+              
           }else if(res?.taskStatus == 2){
             this.toastr.success(`${this.userListData[i]?.userName}- task ended`)
           }else if(res?.taskStatus == 3){
@@ -1218,7 +1263,93 @@ for(let i = 0;i < this.userListData?.length;i++){
                   
  
   }
+//rejection task notification code start
+  playNotificationSound() {
+    // Clear previous stop timer
+    if (this.stopTimeout) {
+      clearTimeout(this.stopTimeout);
+    }
 
+    // Reset audio
+    this.audioNotification.pause();
+    this.audioNotification.currentTime = 0;
+
+    // 🔁 ENABLE LOOP
+    this.audioNotification.loop = true;
+    this.audioNotification.src = this.audioPathNotification;
+    this.audioNotification.load();
+
+    // Play
+    this.audioNotification.play().catch(err => {
+      console.warn('Audio play blocked', err);
+    });
+
+    // ⏱️ STOP after 3 seconds
+    this.stopTimeout = setTimeout(() => {
+      this.audioNotification.loop = false;
+      this.audioNotification.pause();
+      this.audioNotification.currentTime = 0;
+    }, 2000);
+  }
+  getUserNameByTaskerId(taskerId: string): string {
+    if (!taskerId || !this.userListData?.length) {
+      return 'Unknown User';
+    }
+
+    const user = this.userListData.find(u => {
+      const uuid = u?.userUUID?.includes(':')
+        ? u.userUUID.split(':')[1]
+        : u.userUUID;
+
+      return uuid === taskerId;
+    });
+
+    return user?.userName || 'Unknown User';
+  }
+
+
+closeRejectedList(item:any) {
+ this.rejectTaskData = this.rejectTaskData
+    .filter(t => t.taskId !== item.taskId);
+}
+
+//rejected task list api call start
+  rejectedTaskListFun() {
+    if (!this.usersLoaded || !this.userListData?.length) {
+      console.warn('⏳ Users not loaded yet. Skipping rejected tasks.');
+      return;
+    }
+    this._api.getAllTaskData(this.eventData?.eventUUID, -1).subscribe((res: any) => {
+        const rejected = Array.isArray(res?.data) ? res.data : [];
+        const apiRejected = rejected.map(item => ({
+          taskId: item?.taskId,
+          taskerId: item?.taskerId,
+          userName:
+            this.getUserNameByTaskerId(item.taskerId) !== 'Unknown User'
+              ? this.getUserNameByTaskerId(item.taskerId)
+              : item.custName,
+          taskStatus: -1,
+          source: 'api'
+        }));
+        console.log('🟢 STABLE REJECTED:', apiRejected);
+        let newRecords = 0;
+        apiRejected.forEach(task => {
+          const exists = this.rejectTaskData
+            .some(t => t.taskId === task.taskId);
+          if (!exists) {
+            this.rejectTaskData = [...this.rejectTaskData, task];
+
+            newRecords++;
+          }
+        });
+        if (newRecords > 0) {
+          this.playNotificationSound();
+        }
+      });
+  }
+
+// rejected task list api call end
+//rejection task notification code end
   //near by locations
   initializeLocation(lat: number, lng: number) {
     const OFFSET = 0.1;
@@ -1561,9 +1692,109 @@ companyaddressPopupFun(){
           this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
          }
       }
+      if(this.markerCurrentUser?.userUUID === location.userUUID){
+        this.ensureInfoWindowVisible(location);
+      }
     });
     
 }
+
+// ensureInfoWindowVisible(rider) {
+//   if (!this.map || !this.mapProjection) return;
+
+//   const bounds = this.map.getBounds();
+//   if (!bounds) return;
+//    const loc = JSON.parse(rider?.lastLoc);
+
+//   const lat = Number(loc.lat);
+//   const lng = Number(loc.lng);
+//   const riderLatLng = new google.maps.LatLng(lat, lng);
+
+//   // If marker already well inside bounds → do nothing
+//   if (bounds.contains(riderLatLng)) {
+//     return;
+//   }
+
+//   // Convert LatLng → pixel
+//   const scale = Math.pow(2, this.map.getZoom());
+//   const worldPoint = this.mapProjection.fromLatLngToPoint(riderLatLng);
+
+//   // OFFSET in pixels (info window height)
+//   const offsetY = 180; // adjust if needed
+
+//   const shiftedPoint = new google.maps.Point(
+//     worldPoint.x,
+//     worldPoint.y - offsetY / scale
+//   );
+
+//   const shiftedLatLng = this.mapProjection.fromPointToLatLng(shiftedPoint);
+
+//   this.map.panTo(shiftedLatLng);
+// }
+
+ensureInfoWindowVisible(rider: any) {
+  if (!this.map || !this.mapProjection || !rider?.lastLoc) return;
+
+  const loc = JSON.parse(rider.lastLoc);
+  const lat = Number(loc.lat);
+  const lng = Number(loc.lng);
+
+  if (isNaN(lat) || isNaN(lng)) return;
+
+  const riderLatLng = new google.maps.LatLng(lat, lng);
+
+  const bounds = this.map.getBounds();
+  if (!bounds) return;
+
+  const zoom = this.map.getZoom()!;
+  const scale = Math.pow(2, zoom);
+
+  // Map bounds
+  const ne = bounds.getNorthEast();
+  const sw = bounds.getSouthWest();
+
+  // Convert to world points
+  const worldNE = this.mapProjection.fromLatLngToPoint(ne);
+  const worldSW = this.mapProjection.fromLatLngToPoint(sw);
+  const worldPoint = this.mapProjection.fromLatLngToPoint(riderLatLng);
+
+  // Convert to pixel space
+  const pixelX = (worldPoint.x - worldSW.x) * scale;
+  const pixelY = (worldNE.y - worldPoint.y) * scale;
+
+  // ---- INFO WINDOW SAFE PADDING (tweak if needed) ----
+  const paddingTop = 240;     // InfoWindow height
+  const paddingBottom = 90;
+  const paddingSide = 70;
+
+  const mapDiv = this.map.getDiv() as HTMLElement;
+
+  const mapWidth = mapDiv.offsetWidth;
+  const mapHeight = mapDiv.offsetHeight;
+  // Check if info window will go outside
+  const isOutside =
+    pixelX < paddingSide ||
+    pixelX > mapWidth - paddingSide ||
+    pixelY < paddingTop ||
+    pixelY > mapHeight - paddingBottom;
+
+  if (!isOutside) return;
+
+  // ---- SHIFT MAP UP (NOT CENTER) ----
+  const offsetY = paddingTop / scale;
+
+  const shiftedPoint = new google.maps.Point(
+    worldPoint.x,
+    worldPoint.y - offsetY
+  );
+
+  const shiftedLatLng = this.mapProjection.fromPointToLatLng(shiftedPoint);
+
+  this.map.panTo(shiftedLatLng);
+}
+
+
+
   getUserUUId(id){
     let userUUID = id?.split(':')[1];
     return userUUID;
@@ -1673,6 +1904,9 @@ companyaddressPopupFun(){
     // alert("map ready")
     this.map = map;
     this.mapInstance = map;
+    google.maps.event.addListenerOnce(map, 'projection_changed', () => {
+      this.mapProjection = map.getProjection();
+    });
     // setTimeout(()=>{
     //   this.isMapReady = true;
     //   alert("ready")
@@ -1905,7 +2139,6 @@ onFocusOutEventForUsername(ev,i){
   }
  
   centerChanged(ev){
-    console.log(ev,"Map center changed:");
     this.lat = null;
     this.lng = null;
     this.fitboundShow = false;
@@ -1952,7 +2185,9 @@ onFocusOutEventForUsername(ev,i){
           this.toastr.error("No location")
         }
       }
+      this.userListData[i].infoSelected = false;
     }
+    this.markerCurrentUser = null;
   }
  
   // private setCurrentLocation() {
@@ -2345,11 +2580,13 @@ getLat(data){
         this.userListData[i].visible = false;
         this.userListData[i].infoSelected = true;
         this._api.userControl = true;
-        let loc = JSON.parse(m.lastLoc);
+        // let loc = JSON.parse(m.lastLoc);
         setTimeout(() => {
           this.userListData[i].visible = true;
         },0);
  
+       }else{
+        this.userListData[i].infoSelected = false;
        }
      }
       this.markerCurrentUser = m;
@@ -2414,6 +2651,11 @@ getLat(data){
       this._api.userControl = true;
      }else{
       this._api.userControl = false;
+     }
+     console.log(i,this.userListData[i],"agm close");
+     console.log(this.markerCurrentUser,"this.markerCurrentUser")
+     if(this.markerCurrentUser?.userUUID === this.userListData[i]?.userUUID){
+        this.markerCurrentUser = null;
      }
     }
     getTimeGap(i){

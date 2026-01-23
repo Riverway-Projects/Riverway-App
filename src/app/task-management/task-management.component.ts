@@ -91,6 +91,12 @@ export class TaskManagementComponent implements OnInit {
   finaladdrshowpickup: boolean;
   noAddressFoundpickup: boolean;
   autocompleteDisabled: boolean;
+showRejectedTaskList = true;
+rejectedDataView: any[] = [];
+  audioPathNotification = '../../assets/audio/filling-your-inbox.ogg';
+  private audioNotification = new Audio();
+  private stopTimeout: any;
+usersLoaded = false;
   @ViewChild('placesRef') placesRef!: any;
   @ViewChild('placesRef1') placesRef1!: any;
   @ViewChild('addressInput') addressInput!: ElementRef<HTMLInputElement>;
@@ -264,7 +270,58 @@ this.mapsAPILoader.load().then(() => {
   }
 
  
+//reject task list start
+  playNotificationSound() {
+    // Clear previous stop timer
+    if (this.stopTimeout) {
+      clearTimeout(this.stopTimeout);
+    }
 
+    // Reset audio
+    this.audioNotification.pause();
+    this.audioNotification.currentTime = 0;
+
+    // 🔁 ENABLE LOOP
+    this.audioNotification.loop = true;
+    this.audioNotification.src = this.audioPathNotification;
+    this.audioNotification.load();
+
+    // Play
+    this.audioNotification.play().catch(err => {
+      console.warn('Audio play blocked', err);
+    });
+
+    // ⏱️ STOP after 3 seconds
+    this.stopTimeout = setTimeout(() => {
+      this.audioNotification.loop = false;
+      this.audioNotification.pause();
+      this.audioNotification.currentTime = 0;
+    }, 2000);
+  }
+getUserNameByTaskerId(taskerId: string): string {
+  if (!taskerId || !this.taskallUsersData?.length) {
+    return 'Unknown User';
+  }
+
+  const user = this.taskallUsersData.find(u => {
+    const uuid = u?.userUUID?.includes(':')
+      ? u.userUUID.split(':')[1]
+      : u?.userUUID;
+
+    return uuid === taskerId;
+  });
+
+  return user?.userName || 'Unknown User';
+}
+
+
+
+closeRejectedList(item: any) {
+  this.rejectedDataView = this.rejectedDataView
+    .filter(t => t.taskId !== item.taskId);
+}
+
+//reject task list end
 
    //near by locations
    initializeLocation(lat: number, lng: number) {
@@ -412,6 +469,7 @@ companyaddressPopupFun(){
         this._event.disconnectSocketfromclient();
         this.trackerEventLocation.disconnectSocketfromclient();
         console.log(res,"cureent details");
+        this.onTabChange(0);
         //this.eventData = res?.data['eventData'];
         //this._appContext.eventData = res?.data['eventData'];
         // this._appContext.eventData['eventToken'] = res['token']
@@ -433,6 +491,9 @@ companyaddressPopupFun(){
            this.trackerEventLocation.groupEventsSubscribe(edata);
         this.getsocketListen();
         this._api.getAllUsersForEvent().subscribe((users:any) => {
+          console.log('🟢 USERS API RAW RESPONSE:', users);
+          console.log('🟢 USERS DATA ARRAY:', users?.data);
+
           this._logger.info("UI","task-management getAllUsersForEvent Api call",users);
           let user = [];
           for(let i = 0; i < users?.data?.length;i++){
@@ -513,13 +574,13 @@ this.mapsAPILoader.load().then(() => {
             this.taskallUsersData = user;
             console.log(this.taskallUsersData,"taskallUsersData");
             this.allTaskDetails(this.taskStatus[0]);
-           
+           console.log(this.taskallUsersData, "taskStatus info")
           }
           
           
           })
         this.getaddressdetails();
-
+   
 
       })
      
@@ -660,19 +721,53 @@ getaddressdetails(){
             }
           }
         }
-        if(res?.taskStatus == -1){
-          for(let i = 0;this.assignedData?.length;i++){
-            if(this.assignedData[i]['taskId'] == res?.taskId){
-              this.assignedData[i]['taskStatus'] = "-1";
-              // const isoString = new Date().toISOString();
-              // const utcTimestamp = new Date(isoString).getTime();
-              this.assignedData[i]['taskRejectedTime'] = res?.taskRejectedTime;
-              this.assignedData[i]['updatedAt'] = res?.updatedAt;
-              this.rejectedData.push(this.assignedData[i]);
-              this.assignedData.splice(i,1);
-            }
-          }
-        }
+if (Number(res?.taskStatus) === -1) {
+  for (let i = 0; i < this.assignedData.length; i++) {
+    if (this.assignedData[i]?.taskId === res?.taskId) {
+
+      const rejectedTask = {
+        ...this.assignedData[i],
+        taskStatus: -1,
+        taskRejectedTime: res?.taskRejectedTime,
+        updatedAt: res?.updatedAt,
+        userName: this.getUserNameByTaskerId(this.assignedData[i].taskerId),
+        source: 'socket'
+      };
+
+      // 🔒 duplicate check (important)
+      const exists = this.rejectedData
+        .some(t => t.taskId === rejectedTask.taskId);
+
+      if (!exists) {
+        this.rejectedData.unshift(rejectedTask);
+        this.rejectedDataView = [...this.rejectedData];
+        this.showRejectedTaskList = true;
+
+        // 🔔 play sound ONLY for new task
+        this.playNotificationSound();
+      }
+
+      this.assignedData.splice(i, 1);
+      break;
+    }
+  }
+}
+
+        // if(res?.taskStatus == -1){
+        //   console.log(this.assignedData, "assignedData")
+        //   for(let i = 0;this.assignedData?.length;i++){
+        //     if(this.assignedData[i]['taskId'] == res?.taskId){
+        //       this.assignedData[i]['taskStatus'] = "-1";
+        //       // const isoString = new Date().toISOString();
+        //       // const utcTimestamp = new Date(isoString).getTime();
+        //       this.assignedData[i]['taskRejectedTime'] = res?.taskRejectedTime;
+        //       this.assignedData[i]['updatedAt'] = res?.updatedAt;
+        //       this.rejectedData.push(this.assignedData[i]);
+        //       this.assignedData.splice(i,1);
+              
+        //     }
+        //   }
+        // }
         if(res?.taskStatus == 4){
           if(this.currentTabIndex == 0){
             for(let i = 0;this.assignedData?.length;i++){
@@ -940,6 +1035,24 @@ getaddressdetails(){
     this._logger.info("UI","task-management getAllTaskData -1",res);
     console.log(res,"All tasks details");
     this.rejectedData = res?.data;
+    console.log(this.rejectedData, "rejectedData data");
+    //rejected list start
+    this.showRejectedTaskList = this.rejectedData.length > 0;
+    console.log('🔴 FULL REJECTED RESPONSE:', res);
+    const rejectedTasks = Array.isArray(res?.data) ? res.data : [];
+    this.rejectedData = rejectedTasks.map(task => ({
+      ...task,
+      userName: this.getUserNameByTaskerId(task.taskerId)
+    }));
+    this.rejectedDataView = [...this.rejectedData];
+    this.showRejectedTaskList = this.rejectedData.length > 0;
+       // 🔔 PLAY SOUND if ONE or MORE records
+    if (this.rejectedData.length > 0) {
+      this.playNotificationSound();
+    }
+    console.log('✅ Rejected tasks with usernames:', this.rejectedData);
+    //rejected list end
+
   })
   this._api.getAllTaskData(this.eventData?.eventUUID,4).subscribe((res:any)=>{
     this._logger.info("UI","task-management getAllTaskData 4",res);
