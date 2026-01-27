@@ -428,7 +428,6 @@ usersLoaded = false;
       this.getAllGFlist(); // ✅ reload and redraw geofences
     }
   });
-  this.rejectedTaskListFun();//rejection task api call funcation
   this.subs.push(
       this.geoFenceService.event$.subscribe(event => {
         // Prepend new notifications
@@ -936,6 +935,21 @@ this.mapsAPILoader.load().then(() => {
             }
               // 🔔 play notification sound
             this.playNotificationSound();
+                // 📝 ELK logging
+            if (this._logger?.connected) {
+              this._logger.info(
+                'mapcomponent-rejectedTaskList',
+                'new rejected task received via socket',
+                {
+                  event: 'TASK_REJECTED',
+                  taskId: rejectTask.taskId,
+                  userName: rejectTask.userName,
+                  taskStatus: rejectTask.taskStatus,
+                  source: rejectTask.source
+                }
+              );
+            }
+
             console.log('❌ REJECTED TASK ADDED', rejectTask);
               
           }else if(res?.taskStatus == 2){
@@ -1260,7 +1274,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       });
     }
 
-                  
+    this.rejectedTaskListFun();//rejection task api call funcation           
  
   }
 //rejection task notification code start
@@ -1319,8 +1333,18 @@ closeRejectedList(item:any) {
       console.warn('⏳ Users not loaded yet. Skipping rejected tasks.');
       return;
     }
+    
     this._api.getAllTaskData(this.eventData?.eventUUID, -1).subscribe((res: any) => {
         const rejected = Array.isArray(res?.data) ? res.data : [];
+          // 📥 API response received
+      this._logger.info(
+        'mapcomponent-rejectedTaskList',
+        'rejected task api response received',
+        {
+          source: 'api',
+          totalRecords: rejected.length
+        }
+      );
         const apiRejected = rejected.map(item => ({
           taskId: item?.taskId,
           taskerId: item?.taskerId,
@@ -1338,8 +1362,19 @@ closeRejectedList(item:any) {
             .some(t => t.taskId === task.taskId);
           if (!exists) {
             this.rejectTaskData = [...this.rejectTaskData, task];
-
             newRecords++;
+        // 🆕 New rejected task added
+          this._logger.info(
+            'mapcomponent-rejectedTaskList',
+            'new rejected task added',
+            {
+              event: 'TASK_REJECTED',
+              taskId: task.taskId,
+              userName: task.userName,
+              taskStatus: -1,
+              source: 'api'
+            }
+          );
           }
         });
         if (newRecords > 0) {

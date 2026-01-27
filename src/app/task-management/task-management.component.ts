@@ -721,38 +721,78 @@ getaddressdetails(){
             }
           }
         }
-if (Number(res?.taskStatus) === -1) {
-  for (let i = 0; i < this.assignedData.length; i++) {
-    if (this.assignedData[i]?.taskId === res?.taskId) {
+        if (Number(res?.taskStatus) === -1) {
+          if (!Array.isArray(this.assignedData) || !this.assignedData.length) {
+            console.warn('⚠️ assignedData empty');
+            this._logger.info("UI", "assignedData empty when socket task rejection received", {
+              taskId: res?.taskId,
+              eventUUID: this.eventData?.eventUUID
+            });
+            return;
+          }
+          for (let i = 0; i < this.assignedData.length; i++) {
+            if (this.assignedData[i]?.taskId === res?.taskId) {
+              const rejectedTask = {
+                ...this.assignedData[i],
+                taskStatus: -1,
+                taskRejectedTime: res?.taskRejectedTime || new Date().toISOString(),
+                updatedAt: res?.updatedAt || new Date().toISOString(),
+                userName: this.getUserNameByTaskerId(
+                  this.assignedData[i].taskerId
+                ),
+                source: 'socket'
+              };
 
-      const rejectedTask = {
-        ...this.assignedData[i],
-        taskStatus: -1,
-        taskRejectedTime: res?.taskRejectedTime,
-        updatedAt: res?.updatedAt,
-        userName: this.getUserNameByTaskerId(this.assignedData[i].taskerId),
-        source: 'socket'
-      };
+              // 🔒 DUPLICATE CHECK (API + SOCKET SAFE)
+              const exists = this.rejectedData.some(
+                t => t.taskId === rejectedTask.taskId
+              );
 
-      // 🔒 duplicate check (important)
-      const exists = this.rejectedData
-        .some(t => t.taskId === rejectedTask.taskId);
+              if (!exists) {
 
-      if (!exists) {
-        this.rejectedData.unshift(rejectedTask);
-        this.rejectedDataView = [...this.rejectedData];
-        this.showRejectedTaskList = true;
+                // 🔥 ADD ONLY NEW SOCKET RECORD ON TOP
+                this.rejectedData.unshift(rejectedTask);
 
-        // 🔔 play sound ONLY for new task
-        this.playNotificationSound();
-      }
+                // 🔁 UI COPY (IMPORTANT)
+                this.rejectedDataView = [...this.rejectedData];
+                this.showRejectedTaskList = true;
 
-      this.assignedData.splice(i, 1);
-      break;
-    }
-  }
-}
+                // 🔔 SOUND
+                this.playNotificationSound();
 
+                // ✅ TOASTR
+                this.toastr.success(
+                  `${rejectedTask.userName} - task rejected`
+                );
+                // 📝 LOG with LoggerService
+                this._logger.info("Task Management Component Rejected Task", "Socket rejected task added", {
+                  eventUUID: this.eventData?.eventUUID,
+                  taskId: rejectedTask.taskId,
+                  taskerId: rejectedTask.taskerId,
+                  userName: rejectedTask.userName,
+                  source: rejectedTask.source,
+                });
+              } else {
+                console.warn(
+                  '⚠️ Duplicate rejected task ignored:',
+                  rejectedTask.taskId
+                );
+                // 📝 LOG duplicate warning
+                this._logger.debug("Task Management Component Rejected Task", "Duplicate rejected task ignored", {
+                  eventUUID: this.eventData?.eventUUID,
+                  taskId: rejectedTask.taskId,
+                  userName: rejectedTask.userName,
+                  source: rejectedTask.source,
+                });
+
+              }
+
+              // 🧹 REMOVE FROM ASSIGNED LIST
+              this.assignedData.splice(i, 1);
+              break;
+            }
+          }
+        }
         // if(res?.taskStatus == -1){
         //   console.log(this.assignedData, "assignedData")
         //   for(let i = 0;this.assignedData?.length;i++){
@@ -1034,15 +1074,12 @@ if (Number(res?.taskStatus) === -1) {
   this._api.getAllTaskData(this.eventData?.eventUUID,-1).subscribe((res:any)=>{
     this._logger.info("UI","task-management getAllTaskData -1",res);
     console.log(res,"All tasks details");
-    this.rejectedData = res?.data;
-    console.log(this.rejectedData, "rejectedData data");
     //rejected list start
-    this.showRejectedTaskList = this.rejectedData.length > 0;
-    console.log('🔴 FULL REJECTED RESPONSE:', res);
     const rejectedTasks = Array.isArray(res?.data) ? res.data : [];
     this.rejectedData = rejectedTasks.map(task => ({
       ...task,
-      userName: this.getUserNameByTaskerId(task.taskerId)
+      userName: this.getUserNameByTaskerId(task.taskerId),
+      source: 'api'
     }));
     this.rejectedDataView = [...this.rejectedData];
     this.showRejectedTaskList = this.rejectedData.length > 0;
@@ -1050,6 +1087,11 @@ if (Number(res?.taskStatus) === -1) {
     if (this.rejectedData.length > 0) {
       this.playNotificationSound();
     }
+    this._logger.info("Task Management Component Rejected Task", "Rejected tasks processed", {
+      eventUUID: this.eventData?.eventUUID,
+      rejectedCount: this.rejectedData.length,
+      rejectedTasks: this.rejectedData
+    });
     console.log('✅ Rejected tasks with usernames:', this.rejectedData);
     //rejected list end
 
