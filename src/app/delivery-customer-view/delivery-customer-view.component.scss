@@ -6807,24 +6807,24 @@ p{
 // Delivery Progress Bar Styles
 .delivery-progress-container {
   position: fixed;
-  bottom: 20px;
+  bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
-  width: 90%;
-  max-width: 400px;
+  width: 85%;
+  max-width: 320px;
   background: rgba(255, 255, 255, 0.50);
   backdrop-filter: blur(8px);
-  border-radius: 25px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  padding: 20px 25px;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  padding: 10px 15px;
   z-index: 1000;
   border: 1px solid rgba(255, 255, 255, 0.3);
 
   @media (max-width: 768px) {
-    width: 95%;
-    padding: 15px 20px;
-    border-radius: 20px;
-    bottom: 15px;
+    width: 90%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    bottom: 8px;
   }
 }
 
@@ -6834,7 +6834,7 @@ p{
 
 .progress-header {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
 
   .progress-info {
     display: flex;
@@ -6844,30 +6844,30 @@ p{
     .delivery-time {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
       background: linear-gradient(135deg, #ff6b35, #f7931e);
       color: white;
-      padding: 8px 16px;
-      border-radius: 20px;
-      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
-      font-size: 16px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(255, 107, 53, 0.3);
+      font-size: 13px;
       font-weight: 600;
     }
 
     .delivery-time::before {
       content: "⏱";
-      font-size: 14px;
+      font-size: 11px;
     }
   }
 }
 
 .progress-track {
   position: relative;
-  height: 40px;
-  margin: 0 15px;
+  height: 24px;
+  margin: 0 10px;
 
   @media (max-width: 768px) {
-    margin: 0 10px;
+    margin: 0 8px;
   }
 }
 
@@ -6876,18 +6876,18 @@ p{
   top: 50%;
   left: 0;
   right: 0;
-  height: 6px;
+  height: 4px;
   background: #cccccc;
-  border-radius: 3px;
+  border-radius: 2px;
   overflow: hidden;
   transform: translateY(-50%);
 
   .progress-fill {
     height: 100%;
     background: linear-gradient(90deg, #ff6b35, #f7931e);
-    border-radius: 3px;
+    border-radius: 2px;
     transition: width 0.8s ease-in-out;
-    box-shadow: 0 0 10px rgba(255, 107, 53, 0.4);
+    box-shadow: 0 0 6px rgba(255, 107, 53, 0.4);
   }
 }
 
@@ -6905,12 +6905,12 @@ p{
   }
 
   .point-circle {
-    width: 16px;
-    height: 16px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: white;
-    border: 4px solid #ff6b35;
-    box-shadow: 0 2px 6px rgba(255, 107, 53, 0.2);
+    border: 3px solid #ff6b35;
+    box-shadow: 0 1px 4px rgba(255, 107, 53, 0.2);
     transition: all 0.3s ease;
   }
 }
@@ -6923,32 +6923,16 @@ p{
   z-index: 10;
 
   i {
-    font-size: 28px;
+    font-size: 18px;
     color: white;
     background: linear-gradient(135deg, #ff6b35, #f7931e);
-    padding: 12px;
+    padding: 6px;
     border-radius: 50%;
-    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
-    animation: deliveryPulse 2s infinite;
+    box-shadow: 0 2px 8px rgba(255, 107, 53, 0.4);
     
     &.flipped {
       transform: scaleX(-1);
     }
-  }
-}
-
-@keyframes deliveryPulse {
-  0% {
-    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
-    transform: scale(1) scaleX(-1);
-  }
-  50% {
-    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.6);
-    transform: scale(1.05) scaleX(-1);
-  }
-  100% {
-    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
-    transform: scale(1) scaleX(-1);
   }
 }
 
