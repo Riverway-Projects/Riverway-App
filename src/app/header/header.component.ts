@@ -55,6 +55,9 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   private distanceThresholdSubscription?: Subscription;
   private timeThresholdSubscription?: Subscription;
   
+  // Notification dialog tracking
+  private currentNotificationDialog?: MatDialogRef<DeliveryNotificationModal>;
+  
   // Form controls for notification settings
   distanceControl = new FormControl('', [Validators.required, Validators.min(0.1), Validators.max(50)]);
   distanceUnitControl = new FormControl('kilometers');
@@ -1162,7 +1165,14 @@ logout(){
     };
 
     try {
-      this.dialog.open(DeliveryNotificationModal, {
+      // Close any existing notification dialog before opening a new one
+      if (this.currentNotificationDialog) {
+        this.currentNotificationDialog.close();
+        this.currentNotificationDialog = undefined;
+      }
+      
+      // Open the new notification dialog
+      this.currentNotificationDialog = this.dialog.open(DeliveryNotificationModal, {
         width: '280px',
         height: 'auto',
         maxHeight: '180px',
@@ -1177,8 +1187,14 @@ logout(){
           right: '20px'
         }
       });
+      
+      // Clear the reference when the dialog is closed
+      this.currentNotificationDialog.afterClosed().subscribe(() => {
+        this.currentNotificationDialog = undefined;
+      });
     } catch (error) {
       // Error opening notification modal - fail silently
+      this.currentNotificationDialog = undefined;
     }
   }
 }
