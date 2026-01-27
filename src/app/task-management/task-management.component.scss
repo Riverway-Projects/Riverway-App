@@ -497,6 +497,147 @@
     font-size: 20px;
     font-weight: bold;
 }
+// rejected task list feature style start
+#rejectedTaskList {
+  position: fixed;
+  left: 0;
+  // top: 95px;
+  // top: 175px;
+  top: 290px;
+  // width: 240px;
+  width: 170px;
+  height: 90vh;
+  background: transparent;
+  transform: translateX(0px);
+  transition: transform 200ms ease-in-out;
+  z-index: 99;
+  // box-shadow: -5px 0px 8px rgba(0, 0, 0, 0.35);
+
+  // &.open {
+  //   transform: translateX(320px);
+  // }
+@keyframes slideInLeftZoom {
+  0% {
+    transform: translateX(-60px) scale(0.9);
+    opacity: 0;
+  }
+  60% {
+    transform: translateX(10px) scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+  .select-grid-heading-div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px 0px 15px;
+
+    .select-grid-heading {
+      font-size: 20px;
+      font-weight: bold;
+      color: #3B86FF;
+      margin-bottom: 0px;
+    }
+
+    .close-icon {
+      font-size: 24px;
+      color: #43425D;
+      margin-top: 10px;
+    }
+  }
+
+  .sidebarMenuInner {
+    height: 60vh;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    padding-bottom:50px;
+    .notification-item {
+      list-style: none; // remove default bullet
+        animation: slideInLeftZoom 400ms ease-out forwards;
+          opacity: 0; // important for delay animation
+    }
+  }
+.notification-card {
+  position: relative;
+  width: 96%;
+  min-height: 52px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 8px 24px rgba(149, 157, 165, 0.2);
+  overflow: hidden;
+  margin: 0 auto;
+  border-left: 10px solid #fe0100; /* placeholder */
+  border-radius: 10px; /* optional: rounded look */
+  display: flex;
+  justify-content: center;
+  animation: slideInLeftZoom 400ms ease-out forwards;
+  .text-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .icon-wrapper {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+  }
+
+  .card-body {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-text {
+      font-size: 12px;
+      color: #555;
+      margin: 0;
+      line-height: 16px;
+      width: 90%;
+    }
+    .padding-right-0{
+      padding-right: 0px !important;
+    }
+  }
+
+  .btn-close {
+    opacity: 0.7;
+  }
+  .delete-btn-div{
+    width: 65px;
+    height: 65%;
+    background: red;
+    position: absolute;
+    top: 15%;
+    border-radius: 20px;
+    right: -32px;
+    display: inline;
+    .delete-icon{
+    position: relative;
+    top: 4px;
+    color: white;
+    right: 14px;
+    }
+  }
+}
+}
+
+
+
+
+// rejected task list feature style end
 .create-task-card{
     box-shadow: 0px 0px 3px 0px rgb(0 0 0 / 48%);
     background: #ffffff;

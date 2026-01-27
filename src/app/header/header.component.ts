@@ -55,6 +55,9 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   private distanceThresholdSubscription?: Subscription;
   private timeThresholdSubscription?: Subscription;
   
+  // Notification dialog tracking
+  private currentNotificationDialog?: MatDialogRef<DeliveryNotificationModal>;
+  
   // Form controls for notification settings
   distanceControl = new FormControl('', [Validators.required, Validators.min(0.1), Validators.max(50)]);
   distanceUnitControl = new FormControl('kilometers');
@@ -63,7 +66,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   
   // Contact information form controls for notifications
   notificationEmailControl = new FormControl('', [Validators.required, Validators.email]);
-  notificationPhoneControl = new FormControl('', [Validators.required, Validators.pattern(/^[\+]?[1-9][\d]{0,15}$/)]);
+  notificationPhoneControl = new FormControl('', [Validators.pattern(/^[\+]?[1-9][\d]{0,15}$/)]);
   
   userName =""
   emailAddress = "";
@@ -648,7 +651,7 @@ logout(){
 
   closeNotificationDialog() {
     this.showNotificationDialog = false;
-    this.resetNotificationForm();
+    // Don't reset form - keep values to show what's currently saved
   }
 
   private initializeContactInformation() {
@@ -708,6 +711,7 @@ logout(){
       this.distanceControl.setValue('');
       this.updateContactValidation();
     }
+    this.distanceControl.markAsTouched();
     this.distanceControl.updateValueAndValidity();
   }
 
@@ -720,12 +724,15 @@ logout(){
       this.timeControl.setValue('');
       this.updateContactValidation();
     }
+    this.timeControl.markAsTouched();
     this.timeControl.updateValueAndValidity();
   }
 
   private enableContactValidation() {
     this.notificationEmailControl.setValidators([Validators.required, Validators.email]);
-    this.notificationPhoneControl.setValidators([Validators.required, Validators.pattern(/^[\+]?[1-9][\d]{0,15}$/)]);
+    this.notificationPhoneControl.setValidators([Validators.pattern(/^[\+]?[1-9][\d]{0,15}$/)]);
+    this.notificationEmailControl.markAsTouched();
+    this.notificationPhoneControl.markAsTouched();
     this.notificationEmailControl.updateValueAndValidity();
     this.notificationPhoneControl.updateValueAndValidity();
   }
@@ -746,10 +753,12 @@ logout(){
     
     // If notifications are enabled, validate contact information
     if (hasNotifications) {
+      // Email is required
       if (this.notificationEmailControl.invalid) {
         return false;
       }
-      if (this.notificationPhoneControl.invalid) {
+      // Phone is optional, but if provided, must be valid
+      if (this.notificationPhoneControl.value && this.notificationPhoneControl.invalid) {
         return false;
       }
     }
@@ -867,7 +876,9 @@ logout(){
       next: (response: any) => {
         this.updateNotificationStatus();
         this.appContext.showSnackBar('success', successMessage, 2000);
-        this.closeNotificationDialog();
+        // Reload preferences to ensure form stays in sync with saved data
+        this.preferencesLoaded = false;
+        this.loadNotificationPreferences();
       },
       error: (error) => {
         // If update fails, try setting new preferences
@@ -875,7 +886,9 @@ logout(){
           next: (response: any) => {
             this.updateNotificationStatus();
             this.appContext.showSnackBar('success', successMessage, 2000);
-            this.closeNotificationDialog();
+            // Reload preferences to ensure form stays in sync with saved data
+            this.preferencesLoaded = false;
+            this.loadNotificationPreferences();
           },
           error: (error) => {
             this.appContext.showSnackBar('error', 'Failed to save notification settings. Please try again.', 3000);
@@ -1106,11 +1119,6 @@ logout(){
       title = 'Delivery ETA Update';
     }
 
-    // Show notification using the existing snack bar system
-    if (this.appContext && typeof this.appContext.showSnackBar === 'function') {
-      this.appContext.showSnackBar('info', message, 5000);
-    }
-
     // Show a more prominent notification modal
     this.showDeliveryAlertModal(title, message, data);
   }
@@ -1157,7 +1165,14 @@ logout(){
     };
 
     try {
-      this.dialog.open(DeliveryNotificationModal, {
+      // Close any existing notification dialog before opening a new one
+      if (this.currentNotificationDialog) {
+        this.currentNotificationDialog.close();
+        this.currentNotificationDialog = undefined;
+      }
+      
+      // Open the new notification dialog
+      this.currentNotificationDialog = this.dialog.open(DeliveryNotificationModal, {
         width: '280px',
         height: 'auto',
         maxHeight: '180px',
@@ -1172,8 +1187,14 @@ logout(){
           right: '20px'
         }
       });
+      
+      // Clear the reference when the dialog is closed
+      this.currentNotificationDialog.afterClosed().subscribe(() => {
+        this.currentNotificationDialog = undefined;
+      });
     } catch (error) {
       // Error opening notification modal - fail silently
+      this.currentNotificationDialog = undefined;
     }
   }
 }
