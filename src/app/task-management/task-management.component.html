@@ -548,7 +548,7 @@
                 <p class="label-data">{{item?.orderId}}</p>
                 <button *ngIf="item?.taskStatus != 2" class="edit-btn mbl-edit float-end" (click)="taskAssignEdit(item,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
               </div>
-              <div *ngIf="item?.taskStatus != -1" class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
+              <div *ngIf="item?.taskStatus != -1 && item?.taskStatus != 4" class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Assigned To</label>
                 <p class="label-data">{{getUsername(item)}}</p>
               </div>
@@ -579,8 +579,8 @@
             <!-- *ngIf="item?.addrApprPending?.addr !='' && item?.addrApprPending?.addr != undefined" -->
             <div *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3 || item?.taskStatus == -1" class="col-xs-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
               <div>
-                <button *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3" mat-button class="taskDetails-btn" (click)="closingTask(item,i,'closed')">Cancel</button>
-                <button *ngIf="item?.taskStatus == 1" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'unassign')">Un Assigned</button>
+                <button *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3 || item?.taskStatus == -1" mat-button class="taskDetails-btn" (click)="closingTask(item,i,'closed')">Cancel</button>
+                <button *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'unassign')">Un Assigned</button>
                 <button *ngIf="item?.taskStatus == 3" mat-button class="taskDetails-btn" (click)="closingTask(item,i,'complete')">Completed</button>
                 <button *ngIf="item?.taskStatus == -1" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'assign')">Assign</button>
                 <button *ngIf="item?.taskStatus == 3" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'reassign')">Re-Assign</button>

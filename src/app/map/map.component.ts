@@ -40,6 +40,7 @@ import { EditGeofencePopup, GeofenceService } from '../geofence/geofence.compone
 import { animate, style, transition, trigger } from '@angular/animations';
 import { HttpClient } from '@angular/common/http';
 import { ContentPopupComponent } from '../content-popup/content-popup.component';
+import { NavigationStart, Router } from '@angular/router';
  
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -125,7 +126,6 @@ export class MapComponent {
   @ViewChild('map1') mapRef: ElementRef;
   @ViewChild('trackerDialog') trackerDialog!: Dialog;
   // @ViewChild("markerContainer", { read: ViewContainerRef }) markerContainer: any;
-  browserInterval;
   distanceInterval;
   userListData:any = [];
   marker: any;
@@ -370,6 +370,10 @@ circleListenersInitialized = false;
   private stopTimeout: any;
   showRejectedTaskList = true;
 usersLoaded = false;
+  routerSub: any;
+  private watchId: number | null = null;
+private emitInterval: any;
+private lastPosition: GeolocationPosition | null = null;
   // ngOnDestroy() {
   //   this.subs.forEach(s => s.unsubscribe());
   // }
@@ -390,7 +394,7 @@ usersLoaded = false;
     private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog,
     private trackerApiSocketService: TrackerApiSocketService,private _geofenceService?: GeofenceService,
     private domsanitizer?: DomSanitizer, private dialogRef?: MatDialogRef<EditGeofencePopup>,
-    private http?:HttpClient
+    private http?:HttpClient,private router?: Router
   ) {
  
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -423,6 +427,27 @@ usersLoaded = false;
 
 
   ngOnInit() {
+    this.routerSub = this.router.events.subscribe(event => {
+      if (event instanceof NavigationStart) {
+        const currentUrl = this.router.url;
+        const nextUrl = event.url;
+        if (currentUrl.startsWith('/tracker') && !nextUrl.startsWith('/tracker')) {
+          this.stopTracking(); 
+          this._logger.debug("UI", "ngOnDestroy function", { clientFunction: "ngOnDestroy", component: "Map" });
+         
+          this._event.disconnectSocketfromclient();
+          this.locservice.disconnectSocketfromclient();
+          this.subs.forEach(s => s.unsubscribe());
+        }
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.stopTracking();
+      } else {
+        this.trackFromBrowser();
+      }
+    });
       this._geofenceService.refreshGeofences$.subscribe((refresh) => {
     if (refresh) {
       this.getAllGFlist(); // ✅ reload and redraw geofences
@@ -1868,51 +1893,114 @@ ensureInfoWindowVisible(rider: any) {
   
   }
  
-  trackFromBrowser(){
-    if(this.currentUserDataMap?.trackFrom == "web"){
-      this._logger.info("mapcomponent-trackFromBrowser","trackfrombrowser function executing",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
-      this.browserInterval = setInterval(()=>{
-          if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-              (position) => {
-                if (position) {
-                        let obj;
-                        obj = {
-                          "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
-                          "accuracy": position.coords.accuracy,
-                          "altitude": position.coords.altitude,
-                          "altitudeAccuracy": position.coords.altitudeAccuracy,
-                          "heading": position.coords.heading,
-                          "speed": position.coords.speed,
-                          "locTZ":Intl.DateTimeFormat().resolvedOptions().timeZone,
-                          "locTS": position.timestamp,
-                          "utcTS" : new Date().toISOString()
-                        }
-                      this._logger.info("mapcomponent-trackFromBrowser sending location", "sending location to socket from map component", {data:obj});
-                      this.locservice.updateSocketLocation(obj)
+  // trackFromBrowser(){
+  //   if(this.currentUserDataMap?.trackFrom == "web"){
+  //     // if (this.browserInterval) {
+  //     //   return;
+  //     // }
+  //     this._logger.info("mapcomponent-trackFromBrowser","trackfrombrowser function executing",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
+  //     this.browserInterval = setInterval(()=>{
+  //         if (navigator.geolocation) {
+  //           navigator.geolocation.getCurrentPosition(
+  //             (position) => {
+  //               if (position) {
+  //                       let obj;
+  //                       obj = {
+  //                         "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
+  //                         "accuracy": position.coords.accuracy,
+  //                         "altitude": position.coords.altitude,
+  //                         "altitudeAccuracy": position.coords.altitudeAccuracy,
+  //                         "heading": position.coords.heading,
+  //                         "speed": position.coords.speed,
+  //                         "locTZ":Intl.DateTimeFormat().resolvedOptions().timeZone,
+  //                         "locTS": position.timestamp,
+  //                         "utcTS" : new Date().toISOString()
+  //                       }
+  //                     this._logger.info("mapcomponent-trackFromBrowser sending location", "sending location to socket from map component", {data:obj});
+  //                     this.locservice.updateSocketLocation(obj)
  
                      
-                    // }
+  //                   // }
                      
-                    // }
-                  // }
+  //                   // }
+  //                 // }
  
-                }
-              },
-              (error) => {
-                // console.log(error)
-              }
-            );
-          } else {
-            this._logger.error("mapcomponent-trackFromBrowser not supported by this browser","Geolocation is not supported by this browser",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
-            alert('Geolocation is not supported by this browser.');
-          // }
-        }
-        }, 2000);
-  }else{
-    clearInterval(this.browserInterval);
-    this._logger.info("mapcomponent-clear the set interval for location","clear the set interval for location",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
+  //               }
+  //             },
+  //             (error) => {
+  //               // console.log(error)
+  //             }
+  //           );
+  //         } else {
+  //           this._logger.error("mapcomponent-trackFromBrowser not supported by this browser","Geolocation is not supported by this browser",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
+  //           alert('Geolocation is not supported by this browser.');
+  //         // }
+  //       }
+  //       }, 500);
+  // }else{
+  //   clearInterval(this.browserInterval);
+  //   this._logger.info("mapcomponent-clear the set interval for location","clear the set interval for location",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
+  // }
+  // }
+
+  trackFromBrowser() {
+
+    if (this.currentUserDataMap?.trackFrom !== 'web') {
+      this.stopTracking();
+      return;
+    }
+  
+    // 🚫 Prevent duplicate starts
+    if (this.watchId !== null) return;
+  
+    // 📍 GPS – keeps updating latest location
+    this.watchId = navigator.geolocation.watchPosition(
+      position => {
+        this.lastPosition = position;   // always latest
+      },
+      error => console.error(error),
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0
+      }
+    );
+  
+    // ⏱ Emit every 2 seconds
+    this.emitInterval = setInterval(() => {
+  
+      if (!this.lastPosition) return;
+  
+      const p = this.lastPosition;
+  
+      const obj = {
+        lastLoc: JSON.stringify({
+          lat: p.coords.latitude,
+          lng: p.coords.longitude
+        }),
+        accuracy: p.coords.accuracy,
+        speed: p.coords.speed,
+        heading: p.coords.heading,
+        locTZ: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        locTS: p.timestamp,               // GPS timestamp
+        utcTS: new Date().toISOString()   // emit timestamp
+      };
+  
+      this.locservice.updateSocketLocation(obj);
+  
+    }, 2000);
   }
+  stopTracking() {
+    if (this.watchId !== null) {
+      navigator.geolocation.clearWatch(this.watchId);
+      this.watchId = null;
+    }
+  
+    if (this.emitInterval) {
+      clearInterval(this.emitInterval);
+      this.emitInterval = null;
+    }
+  
+    this.lastPosition = null;
   }
   getsanitizeprofileurl(data){
     return this.domsanitizer.bypassSecurityTrustUrl(data);
@@ -4336,14 +4424,16 @@ const fenceDetails = {
   // }
  
   ngOnDestroy() {
-    this.subs.forEach(s => s.unsubscribe());
-    this._logger.debug("UI", "ngOnDestroy function", { clientFunction: "ngOnDestroy", component: "Map" });
-    // if (this.locationupdateid) {
-    //   clearInterval(this.locationupdateid);
-    // }
-    clearInterval(this.browserInterval);
-    this._event.disconnectSocketfromclient();
-    this.locservice.disconnectSocketfromclient();
+    // alert("ng destroy")
+    // this.subs.forEach(s => s.unsubscribe());
+    // this._logger.debug("UI", "ngOnDestroy function", { clientFunction: "ngOnDestroy", component: "Map" });
+    // // if (this.locationupdateid) {
+    // //   clearInterval(this.locationupdateid);
+    // // }
+    // this.stopTracking();
+    // clearInterval(this.browserInterval);
+    // this._event.disconnectSocketfromclient();
+    // this.locservice.disconnectSocketfromclient();
   
   }
  

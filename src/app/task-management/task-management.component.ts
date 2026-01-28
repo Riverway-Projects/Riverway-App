@@ -19,6 +19,8 @@ import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-nav
 import { MapService, OtpPopup } from '../map/map.component';
 import { LoggerService } from '../service/logger/logger.service';
 import { HttpClient } from '@angular/common/http';
+import { ContentPopupComponent } from '../content-popup/content-popup.component';
+import { data } from 'jquery';
  
 @Component({
   selector: 'app-task-management',
@@ -217,6 +219,27 @@ this.mapsAPILoader.load().then(() => {
   
    // Initialize on first load (active index = 0)
    this.onTabChange(0);
+   const ent = this._appContext?.currentUser?.entitlements;
+   const email = this._appContext?.currentUser?.email;
+   if (
+    ent?.planName === 'explore' &&
+    (
+      ent?.accessState === 'expired' || ent?.accessState === 'grace' ||
+      ent?.isGracePeriod === true
+    )
+  ) {
+  
+    let dialogRef = this.dialog.open(ContentPopupComponent, {
+      data: this._appContext?.currentUser,
+      disableClose: true,
+      backdropClass: 'custom-dialog-backdrop',
+      panelClass: 'content-popup'
+    });
+  
+    dialogRef.afterClosed().subscribe((result: any) => {
+      // your logic here
+    });
+  }
   }
   ngOnDestroy() {
     console.log("Component will be destroyed");
@@ -256,9 +279,10 @@ this.mapsAPILoader.load().then(() => {
       delete this.userFilter?.taskerId;
     }
     if(index == 5){
+      console.log(this.canceledData,"this.canceledData");
       this.allTaskData = this.canceledData;
     }
-    if(index == 4){
+    if(index == 4 || index == 5){
       delete this.userFilter?.taskerId;
     }else{
       this.userFilter['taskerId'] = '';
@@ -483,6 +507,7 @@ companyaddressPopupFun(){
       console.log(this._appContext,"this.appContext")
       this.trackerEventLocation.listeners(this._appContext.eventToken,this._appContext.currentUser?.trackFrom);
       this._event.init(this._appContext.eventToken); 
+      this._logger.loggerinit(localStorage.getItem("trackertoken"), { user: res?.data?.userData, eventData: this._appContext.eventData });
         localStorage.setItem("trackereventtoken",res?.data?.eventToken);
         let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
         this._logger.info("UI","task-management Event groupEventsSubscribe",edata);
@@ -628,7 +653,28 @@ getaddressdetails(){
             }
           }
     })
-
+    this._event.taskUnassigned().subscribe((res:any)=>{
+    
+      if(res?.room === "event"){
+        if(this.currentTabIndex == 0){
+          if(res?.cTaskStatus == 0){
+            for(let i = 0;this.assignedData?.length;i++){
+              if(this.assignedData[i]['taskId'] == res?.taskId){
+                this.assignedData[i]['taskStatus'] = "-1";
+                // const isoString = new Date().toISOString();
+                // const utcTimestamp = new Date(isoString).getTime();
+                this.assignedData[i]['taskClosedTime'] = res?.taskClosedTime;
+                this.assignedData[i]['updatedAt'] = res?.updatedAt;
+                this.rejectedData.push(this.assignedData[i]);
+                this.assignedData.splice(i,1);
+                
+              }
+            }
+            
+          }
+        }
+      }
+    })
     this._event.taskStatusUpdated().subscribe((res:any)=>{
       this._logger.info("UI","task-management taskStatusUpdated event",res);
       console.log(res,"reciving res task update");
@@ -846,6 +892,19 @@ getaddressdetails(){
                 this.inProgressData[i]['updatedAt'] = res?.updatedAt;
                 this.canceledData.push(this.inProgressData[i]);
                 this.inProgressData.splice(i,1);
+              }
+            }
+          }
+          if(this.currentTabIndex == 4){
+            for(let i = 0;this.rejectedData?.length;i++){
+              if(this.rejectedData[i]['taskId'] == res?.taskId){
+                this.rejectedData[i]['taskStatus'] = "4";
+                // const isoString = new Date().toISOString();
+                // const utcTimestamp = new Date(isoString).getTime();
+                // this.rejectedData[i]['taskClosedTime'] = res?.taskClosedTime;
+                // this.rejectedData[i]['updatedAt'] = res?.updatedAt;
+                this.canceledData.push(this.rejectedData[i]);
+                this.rejectedData.splice(i,1);
               }
             }
           }
@@ -1457,14 +1516,13 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
   
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
       // console.log(res.lat(),res.lng(),"address res")
-      let data= {"task" : {
+      let reqobj= {"task" : {
         "orderId": this.assignTaskForm.value.orderId,
-       
-      
         "custName":this.assignTaskForm.value.custName,
         "custEmail":this.assignTaskForm.value.email,
         "custMob" : this.assignTaskForm.value.mobile,
         "custAddr" : this.currentAddres,
+        "taskerId":"",
         // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
         "description" : this.assignTaskForm.value.description,
         "pickAddr": {
@@ -1480,11 +1538,17 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
     // }else 
     if(this.assignTaskForm?.value?.taskType == 'manual'){
      userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
-     data['task']['taskerId'] = userUUID;
+     reqobj['task']['taskerId'] = userUUID;
     }
-    console.log(data,"final task data")
-    this._logger.info("UI","task-management createTaskAssign API Request Input",data);
-    this._api.createTaskAssign(data).subscribe((res:any)=>{
+    console.log(reqobj,"final task data")
+    this._logger.info("UI","task-management createTaskAssign API Request Input",{"orderId": this.assignTaskForm.value.orderId,
+    "custName":this.assignTaskForm.value.custName,
+    "custEmail":this.assignTaskForm.value.email,
+    "custMob" : this.assignTaskForm.value.mobile,
+    "custAddr" : this.currentAddres?.addr,"custLat":this.currentAddres?.lat,"custLon":this.currentAddres?.lon,"pickupaddr": this.currentAddrespickup?.addr,
+    "pickuplat": this.currentAddrespickup?.lat,
+    "pickuplon": this.currentAddrespickup?.lon,  "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,"taskerId":reqobj?.task?.taskerId});
+    this._api.createTaskAssign(reqobj).subscribe((res:any)=>{
       console.log(res,"task assign from api")
       this.toastr.info(res?.message);
       this.createTaskShow = false;
