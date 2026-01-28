@@ -548,7 +548,7 @@
                 <p class="label-data">{{item?.orderId}}</p>
                 <button *ngIf="item?.taskStatus != 2" class="edit-btn mbl-edit float-end" (click)="taskAssignEdit(item,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
               </div>
-              <div *ngIf="item?.taskStatus != -1" class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
+              <div *ngIf="item?.taskStatus != -1 && item?.taskStatus != 4" class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Assigned To</label>
                 <p class="label-data">{{getUsername(item)}}</p>
               </div>
