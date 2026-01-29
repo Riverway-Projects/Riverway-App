@@ -614,11 +614,11 @@
    </div>
 
    <!-- Delivery Progress Bar -->
-   <div class="delivery-progress-container">
+   <div *ngIf="customerDetails?.taskStatus == 3" class="delivery-progress-container">
      <div class="progress-section">
        <div class="progress-header">
          <div class="progress-info">
-           <span class="delivery-time">{{distanceData?.Duration || '1h 4m'}}</span>
+           <span class="delivery-time">{{distanceData?.Duration || '...'}}</span>
          </div>
        </div>
        
