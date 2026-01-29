@@ -17,16 +17,28 @@ export class SubscriptionComponent implements OnInit {
   userForm: FormGroup;
   planData;
   loading:boolean= false;
+  plansLoading = true;
+  ctaLoading: string | null = null;
+  pendingPlan: any = null;
+  showFreeConfirm = false;
+  successBanner = { visible: false, message: '' };
+  successRedirectPending = false;
   constructor(public dialog: MatDialog, public _appContext?: ContextService,
     private _api?: TrackerApiService, private http?: HttpClient, private router?: Router,
     public platform?: Platform) { }
 
   ngOnInit() {
     console.log(this._appContext?.currentUser, "this.appContext?.currentUser")
-    this._api.getSubscriptionlist().subscribe((res: any) => {
-      console.log(res, "res checking")
-      this.planData = res.data;
-      console.log("planData")
+    this._api.getSubscriptionlist().subscribe({
+      next: (res: any) => {
+        console.log(res, "res checking")
+        this.planData = res.data;
+        this.plansLoading = false;
+      },
+      error: (err) => {
+        console.error("Failed to load plans", err);
+        this.plansLoading = false;
+      }
     })
 
 
@@ -112,64 +124,47 @@ export class SubscriptionComponent implements OnInit {
   //   // const rzp1 = new (window as any).Razorpay(options);
   //   // rzp1.open();
   // }
-  paynow(plan: any) {
+  paynow(plan: any, confirmed: boolean = false) {
     console.log(plan, this._appContext?.currentUser, "→ Selected item and plan");
-    if(this._appContext.currentUser?.email == undefined){
+
+    if (this._appContext?.currentUser?.email === undefined) {
       this._api.triggerVerifyEmail('show');
-    }else{
-      const payload = {
-        ...this._appContext?.currentUser,
-        project: "Tracker",
-        plan: plan // send full plan object
-      };
-      console.log(payload, "payload checking");
-  
-      // Call backend Lambda to create subscription
-      // http://localhost:3000
-      // https://tl7ubcjzyf.execute-api.ap-south-1.amazonaws.com/dev/order
-      // this.http.post<any>('https://qyhgvxwnu1.execute-api.ap-south-1.amazonaws.com/dev/order', payload)
-       this._api.createOrderByLambda(payload) 
-      .subscribe((response:any) => {
-  
+      return;
+    }
+
+    // Free/trial confirmation before activating
+    if ((plan?.price === 0 || plan?.name?.toLowerCase().includes('free')) && !confirmed) {
+      this.pendingPlan = plan;
+      this.showFreeConfirm = true;
+      return;
+    }
+
+    this.ctaLoading = plan?.name;
+    this.loading = true;
+
+    const payload = {
+      ...this._appContext?.currentUser,
+      project: "Tracker",
+      plan: plan
+    };
+    console.log(payload, "payload checking");
+
+    this._api.createOrderByLambda(payload)
+      .subscribe({
+        next: (response: any) => {
           // Free or trial plan — no payment required
           if (response?.data?.data?.paymentId == null && response?.data?.data?.status == "active") {
-            alert("✅ Free or trial plan activated successfully!");
+            this.loading = false;
+            this.ctaLoading = null;
+            this.successBanner = { visible: true, message: 'Free or trial plan activated successfully!' };
+            this.successRedirectPending = true;
             console.log("Free plan activation:", response);
-            this.router.navigate([""]);
             return;
           }
-  
-          // Paid subscription — open Razorpay Checkout
-          const amount = Number(plan?.price) || 0;
-          // const options = {
-          //   key: response.key,
-          //   subscription_id: response.subscriptionId, // 🔹 important for auto-debit
-          //   name: "Tracker",
-          //   description: `Tracker will then charge 99 every month. You can cancel your subscription anytime.`,
-          //   notes: {
-          //     project: "Tracker",
-          //     plan: plan.name,
-          //     planId: plan.razorpayPlanId,
-          //     customer_email: this._appContext?.currentUser.email,
-          //     description: `Tracker will then charge 99 every month. You can cancel your subscription anytime.`,
-  
-          //   },
-          //   prefill: {
-          //     name: this._appContext?.currentUser.userName,
-          //     email: this._appContext?.currentUser.email,
-  
-  
-          //   },
-          //   handler: function (paymentResponse: any) {
-          //     console.log("Payment Success:", paymentResponse);
-          //     alert("✅ Subscription authorization successful!");
-          //     // location.reload();
-          //   }
-          // };
-  
+
           const options = {
             key: response.key,
-            subscription_id: response.subscriptionId, // important for subscription auto-debit
+            subscription_id: response.subscriptionId,
             name: "Tracker",
             description:
               "ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month until 24 Sep 2125. showing like this only will need add this one You can cancel your subscription anytime.",
@@ -188,28 +183,24 @@ export class SubscriptionComponent implements OnInit {
             },
             handler: (paymentResponse: any) => {
               console.log("Payment Success:", paymentResponse);
-              // setTimeout(() => {
-              //   this.router.navigate([""]);
-              //   // location.reload();
-              // }, 10000);
-              console.log(paymentResponse?.razorpay_subscription_id,"paymentResponse?.razorpay_subscription_id")
+              console.log(paymentResponse?.razorpay_subscription_id, "paymentResponse?.razorpay_subscription_id");
+              this.ctaLoading = null;
+              this.loading = false;
               this.pollSubscriptionStatus(paymentResponse?.razorpay_subscription_id);
             }
           };
-  
-  
-  
-  
+
           const rzp = new Razorpay(options);
           rzp.open();
-  
-        }, error => {
+          this.loading = false;
+          this.ctaLoading = null;
+        },
+        error: (error) => {
           console.error("Payment Error:", error);
-          // alert("Something went wrong. Please try again later.");
-        });
-    }
-    
-  
+          this.loading = false;
+          this.ctaLoading = null;
+        }
+      });
   }
 
   pollSubscriptionStatus(subscriptionId: string, maxAttempts = 15, delayMs = 10000) {
@@ -225,15 +216,15 @@ export class SubscriptionComponent implements OnInit {
           if (res?.data?.subscriptionId == subscriptionId) {
             this.loading = false;
             console.log("✅ Subscription activated via webhook:", res);
-            alert("Subscription activated successfully!");
-            this.router.navigate([""]);
+              this.successBanner = { visible: true, message: 'Subscription activated successfully!' };
+            this.successRedirectPending = true;
           } else if (attempt < maxAttempts) {
             console.log("⏳ Still processing, retrying...");
             setTimeout(checkStatus, delayMs);
           } else {
             this.loading = false;
             console.warn("⚠️ Subscription still not active after waiting. Please refresh later.");
-            alert("Payment received, but processing might take a few more seconds. Please refresh later.");
+            this.successBanner = { visible: true, message: 'Payment received. Activation is processing — please refresh in a few seconds.' };
           }
         },
         error: (err) => {
@@ -241,7 +232,7 @@ export class SubscriptionComponent implements OnInit {
           if (attempt < maxAttempts) {
             setTimeout(checkStatus, delayMs);
           } else {
-            alert("Something went wrong while verifying subscription.");
+            this.successBanner = { visible: true, message: 'Something went wrong while verifying subscription.' };
             this.loading = false;
           }
         }
@@ -300,6 +291,26 @@ export class SubscriptionComponent implements OnInit {
               `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('')}&body=${encodeURIComponent('')}`
             );
           }
+  }
+
+  confirmFreeTrial() {
+    if (!this.pendingPlan) return;
+    const plan = this.pendingPlan;
+    this.showFreeConfirm = false;
+    this.paynow(plan, true);
+  }
+
+  dismissFreeTrial() {
+    this.showFreeConfirm = false;
+    this.pendingPlan = null;
+  }
+
+  dismissSuccess() {
+    this.successBanner = { visible: false, message: '' };
+    if (this.successRedirectPending) {
+      this.successRedirectPending = false;
+      this.router.navigate([""]);
+    }
   }
 
 
