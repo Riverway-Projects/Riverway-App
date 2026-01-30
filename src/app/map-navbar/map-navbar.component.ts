@@ -110,7 +110,6 @@ export class MapNavbarComponent implements OnInit {
       }, 10);
     });
     // this._trackerUsers.userAddedOn().subscribe((res:any) =>{
-    //   // alert("recived");
     //   console.log(res,"user reciving new");
     //   this._appContext.userDict[res['userUUID']] = res;
     //   let userObj = res;
@@ -310,7 +309,6 @@ companyaddressPopupFun(){
     });
     dialogRef.afterClosed().subscribe((result:any) => {
       // if(result?.events == 'closeconfigaddr'){
-        // alert("after close ")
         // this.configaddressclose.emit();
        
       // }
@@ -332,7 +330,7 @@ companyaddressPopupFun(){
         this.usersList = {};
       for (let user in userList) {
         this.usersList[userList[user]['userUUID']] = userList[user];
-        this.usersList[userList[user]['userUUID']]['lastLoc'] = JSON.stringify(userList[user]?.lastLocation);
+        // this.usersList[userList[user]['userUUID']]['lastLoc'] = JSON.stringify(userList[user]?.lastLocation);
   
         this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
         this._location.userRoomSubscribe(userList[user].userUUID).subscribe(this.updateUserLocation.bind(this));
@@ -342,7 +340,6 @@ companyaddressPopupFun(){
     })
     this._logger.info("UI", 'Narbar Initialize started.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
     this._TrackerService.headerDialogMin.subscribe(res=>{
-      // alert("map-nav")
       console.log(res,"check dailog res")
       this.scrollMapSideNav = res;
     })
@@ -651,8 +648,17 @@ cancelCopyConfirm() {
 }
   // after copy link free trial popup end
   updateUserLocation(location:any){
-    this.usersList[location.userUUID].lastLoc = location?.lastLoc;
-    this.usersList[location.userUUID].currentTS = location?.currentTS;
+    // this.usersList[location.userUUID].lastLoc = location?.lastLoc;
+    // this.usersList[location.userUUID].currentTS = location?.currentTS;
+    let loc = JSON.parse(location?.lastLoc);
+    this.usersList[location.userUUID].lastLocation ??= {}; // initialize if undefined
+    Object.assign(this.usersList[location.userUUID].lastLocation, {
+      lat: loc?.lat,
+      lng: loc?.lng,
+      timestamp: location?.locTS,
+      utcTS: location?.utcTS
+    });
+    
  }
   userAddedAudio() {
     // let audio = new Audio();
@@ -1002,8 +1008,6 @@ cancelCopyConfirm() {
   }
 
   panAllUsers() {
-    // alert("pan all");
-
     this._logger.info("UI", 'Show All Markers On Map Called.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
     this.appContext.panAllUsers.next("pan");
   }
@@ -1099,7 +1103,6 @@ cancelCopyConfirm() {
   //   }
   // }
   // ngAfterViewInit() {
-  //   // alert("ngAfterinit")
   //   try {
   //     this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
   //     this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
@@ -1269,7 +1272,6 @@ cancelCopyConfirm() {
     }
     // Geo Fency Modal Call
     if (ModalStatusCall === "GeoFenceModalBox") {
-      // alert("geofence")
       $(".modal").css("display", "block");
       $("#join_team_modal").addClass('modal-shadow');
       
@@ -1911,23 +1913,37 @@ nearbyPlaces: any[] = [];
 
     //   });
    
-    this.mapsAPILoader.load().then(() => {
-      if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            // ✅ User allowed location
-            this.initializeLocation(position.coords.latitude, position.coords.longitude);
-          },
-          (error) => {
-            console.warn("User denied location — getting IP-based location...");
-            this.getLocationFromIP(); // 🧠 Dynamic fallback
-          },
-          { timeout: 7000 }
-        );
-      } else {
+    // this.mapsAPILoader.load().then(() => {
+    //   if ("geolocation" in navigator) {
+    //     navigator.geolocation.getCurrentPosition(
+    //       (position) => {
+    //         // ✅ User allowed location
+    //         this.initializeLocation(position.coords.latitude, position.coords.longitude);
+    //       },
+    //       (error) => {
+    //         console.warn("User denied location — getting IP-based location...");
+    //         this.getLocationFromIP(); // 🧠 Dynamic fallback
+    //       },
+    //       { timeout: 7000 }
+    //     );
+    //   } else {
+    //     this.getLocationFromIP();
+    //   }
+    // });
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        this.initializeLocation(position.coords.latitude, position.coords.longitude);
+      },
+      () => {
         this.getLocationFromIP();
+      },
+      {
+        enableHighAccuracy: true,  // optional, can slow down if GPS is weak
+        timeout: 3000,             // try only 3 seconds
+        maximumAge: 60000          // use cached location up to 60s old
       }
-    });
+    );
+      
    
     this.companySettingsFormVal();
     this.getcompanyDetails();
@@ -2251,51 +2267,21 @@ export class CompanyAddressPopup implements OnInit {
 
     this.companySettingsFormVal();
     this.getaddressdetails();
-    // this.mapsAPILoader.load().then(() => {
-    //   if ('geolocation' in navigator) {
-    //     navigator.geolocation.getCurrentPosition((position) => {
-        
-    //       this.currentPosition = position;
-        
-    //       const OFFSET = 0.1;
-    //       const bounds = new google.maps.LatLngBounds(
-    //         new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
-    //         new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
-    //       );
-    //       this.autocompleteOptions = {
-    //         location: new google.maps.LatLng(
-    //             this.currentPosition?.coords?.latitude,
-    //             this.currentPosition?.coords?.longitude
-    //         ),
-    //         radius: 60000, // 60 km bias toward user's location
-    //         bounds: bounds,
-    //         strictBounds: false, // Bias results without strict restrictions
-    //         // types: ["geocode"], // Prioritize addresses and places
-    //       // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
-    //       };
-        
+  
 
-    //     })
-    //   }
-
-    //   });
-    this.mapsAPILoader.load().then(() => {
-      if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            // ✅ User allowed location
-            this.initializeLocation(position.coords.latitude, position.coords.longitude);
-          },
-          (error) => {
-            console.warn("User denied location — getting IP-based location...");
-            this.getLocationFromIP(); // 🧠 Dynamic fallback
-          },
-          { timeout: 7000 }
-        );
-      } else {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        this.initializeLocation(position.coords.latitude, position.coords.longitude);
+      },
+      () => {
         this.getLocationFromIP();
+      },
+      {
+        enableHighAccuracy: true,  // optional, can slow down if GPS is weak
+        timeout: 3000,             // try only 3 seconds
+        maximumAge: 60000          // use cached location up to 60s old
       }
-    });
+    );
       
   }
 
@@ -2455,7 +2441,7 @@ getLocationFromIP() {
   }
   addAddressAPI(){
     // if(this.companyAddressForm.value?.primary == false && this.addresslistdata?.length == 0){
-    //   alert("please set true")
+    
     // }
     this.logger.info("UI","add address req Input",this.companyAddressForm.value);
     this._api.addconfigaddress(this.companyAddressForm.value).subscribe((res:any)=>{
@@ -2558,7 +2544,7 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     }
     )
   // }else{
-  //   // alert("only one primary only")
+  
   // }
   }
   canceladdressconfig(){
@@ -2593,7 +2579,6 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     )
   }
   closeInfo(){
-    // alert("close")
     this.dialogRef.close({events:"closeconfigaddr"})
     let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
   this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
