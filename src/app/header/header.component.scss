@@ -282,6 +282,131 @@
   padding: 0 24px 24px 24px !important;
 }
 
+// Auth modal redesign
+.auth-modal {
+  padding: 8px 0 4px;
+
+  .auth-head {
+    margin-bottom: 16px;
+
+    .auth-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #6366f1;
+      &.success { color: #16a34a; }
+      margin-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #111827;
+    }
+
+    .auth-sub {
+      font-size: 14px;
+      color: #4b5563;
+      margin: 0;
+    }
+  }
+
+  .form-stack {
+    display: grid;
+    gap: 14px;
+  }
+
+  .auth-sub b {
+    font-weight: 700;
+  }
+
+  .auth-error {
+    color: #dc2626;
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+
+  // Tidy form-field appearance for modal
+  ::ng-deep .mat-form-field-appearance-fill .mat-form-field-flex {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  ::ng-deep .mat-form-field-appearance-fill .mat-form-field-infix {
+    padding: 4px 0 2px;
+  }
+
+  ::ng-deep .mat-form-field-appearance-fill .mat-form-field-label {
+    color: #6b7280;
+  }
+
+  ::ng-deep .mat-input-element {
+    padding: 0;
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  ::ng-deep .mat-form-field-subscript-wrapper {
+    margin-top: 2px;
+  }
+
+  ::ng-deep .mat-form-field-appearance-fill.mat-form-field-invalid .mat-form-field-flex {
+    border-color: transparent;
+  }
+
+  // Keep underline aligned with error line
+  ::ng-deep .mat-form-field-underline {
+    bottom: 0;
+  }
+
+  .steps-list {
+    margin: 0;
+    padding-left: 18px;
+    color: #374151;
+    li { margin-bottom: 6px; }
+  }
+}
+
+.auth-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding-top: 12px;
+
+  .custom-btn {
+    min-width: 110px;
+    height: 44px;
+    font-weight: 600;
+  }
+}
+
+.auth-inline {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+
+  .link-button {
+    position: static;
+    top: 0;
+    color: #2563eb;
+  }
+}
+
+.auth-resend {
+  text-align: right;
+  margin-top: 6px;
+  .link-button {
+    top: 0;
+  }
+}
+
 // Modal footer button styling
 .notification-footer-buttons {
   display: flex;
