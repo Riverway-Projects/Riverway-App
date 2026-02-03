@@ -7,7 +7,7 @@ import { ContextService } from '../service/context.service';
 import {MatButtonModule} from '@angular/material/button';
 import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
-import { Observable, Subscription, of } from 'rxjs';
+import { Observable, Subscription, firstValueFrom, of } from 'rxjs';
 // import { Observable, interval } from 'rxjs';
 import {catchError, map, startWith} from 'rxjs/operators';
 import { EventService } from '../service/event.service';
@@ -407,51 +407,67 @@ closeRejectedList(item: any) {
     });
   }
  
-  pickupCurrentLoc(){
-
-    console.log(this._appContext.selectedpickupaddressValue,"_appContext.selectedpickupaddressValue")
-    //get nearest places with user allowed or denied location
-this.mapsAPILoader.load().then(() => {
-  if ("geolocation" in navigator) {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-      
-        console.log(position,"position checking")
-        this.mapService.getGeoLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
-        .pipe(catchError(() => of('')))
-        .subscribe(address => {
-         console.log(address,"address checking")
-         this.pickupCurrentLocation = {
-          lat:position.coords.latitude,
-          lon:position.coords.longitude,
-          address:address
+  pickupCurrentLoc() {
+    // Trigger immediately (non-blocking)
+    this.mapsAPILoader.load().then(() => {
+  
+      if (!("geolocation" in navigator)) {
+        this.getLocationFromIP('pickup');
+        return;
+      }
+  
+      navigator.geolocation.getCurrentPosition(
+  
+        async (position) => {
+          console.log(position, "position checking");
+  
+          const address = await firstValueFrom(
+            this.mapService.getGeoLocation({
+              lat: position.coords.latitude,
+              lng: position.coords.longitude
+            }).pipe(catchError(() => of('')))
+          );
+  
+          // Update ONLY if user has not typed already
+          if (!this.assignTaskForm.get('pickupaddress')?.value) {
+  
+            this.pickupCurrentLocation = {
+              lat: position.coords.latitude,
+              lon: position.coords.longitude,
+              address
+            };
+  
+            this.currentAddrespickup = {
+              lat: position.coords.latitude,
+              lon: position.coords.longitude,
+              addr: address
+            };
+  
+            this.assignTaskForm
+              .get('pickupaddress')
+              ?.setValue(address);
+  
+            this.showPredefined = false;
+            this.noAddressFoundpickup = false;
+            this.finaladdrshowpickup = false;
+          }
+        },
+  
+        (error) => {
+          console.warn('Geolocation error:', error.code);
+  
+          // 🚫 fallback ONLY if user denied
+          if (error.code === error.PERMISSION_DENIED) {
+            this.getLocationFromIP('pickup');
+          }
+        },
+  
+        {
+          enableHighAccuracy: true
+          // ❌ no timeout here
         }
-        this.currentAddrespickup = {
-          lat:position.coords.latitude,
-          lon:position.coords.longitude,
-          addr:address
-        }
-        console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
-        this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
-        this.showPredefined = false;
-        this.noAddressFoundpickup = false;
-        this.finaladdrshowpickup = false;
-    // this.assignTaskForm.get('pickAddr.lat')?.setValue(selectedValue?.lat);
-    // this.assignTaskForm.get('pickAddr.lon')?.setValue(selectedValue?.lon);
-        });
-        
-      
-      },
-      (error) => {
-        console.warn("User denied location — getting IP-based location...");
-        this.getLocationFromIP('pickup'); // 🧠 Dynamic fallback
-      },
-      { timeout: 7000 }
-    );
-  } else {
-    this.getLocationFromIP('pickup');
-  }
-});
+      );
+    });
   }
   
 //company config address start

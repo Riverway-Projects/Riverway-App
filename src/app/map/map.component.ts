@@ -26,7 +26,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { ApiService } from '../service/api.service';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Observable, Subject, Subscription, catchError, debounceTime, interval, of, switchMap } from 'rxjs';
+import { Observable, Subject, Subscription, catchError, debounceTime, firstValueFrom, interval, of, switchMap } from 'rxjs';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 // LatLngBounds, LatLngBoundsLiteral
@@ -1477,53 +1477,82 @@ closeRejectedList(item:any) {
     });
   }
  
-  pickupCurrentLoc(){
-
-    console.log(this._appContext.selectedpickupaddressValue,"_appContext.selectedpickupaddressValue")
-    //get nearest places with user allowed or denied location
-this.mapsAPILoader.load().then(() => {
-  if ("geolocation" in navigator) {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        // ✅ User allowed location
-       // this.initializeLocation(position.coords.latitude, position.coords.longitude);
-        console.log(position,"position checking")
-        this.mapService.getGeoLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
-        .pipe(catchError(() => of('')))
-        .subscribe(address => {
-         console.log(address,"address checking")
-         this.pickupCurrentLocation = {
-          lat:position.coords.latitude,
-          lon:position.coords.longitude,
-          address:address
+  pickupCurrentLoc() {
+    this.mapsAPILoader.load().then(async () => {
+      // If geolocation is not supported, fallback immediately
+      if (!("geolocation" in navigator)) {
+        this.getLocationFromIP('pickup');
+        return;
+      }
+  
+      // Use lastPosition if available
+      const position = this.lastPosition;
+  
+      if (position) {
+        // We have a recent GPS fix → resolve immediately
+        const address = await firstValueFrom(
+          this.mapService.getGeoLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
+            .pipe(catchError(() => of('')))
+        );
+  
+        if (!this.assignTaskForm.get('pickupaddress')?.value) {
+          this.pickupCurrentLocation = {
+            lat: position.coords.latitude,
+            lon: position.coords.longitude,
+            address
+          };
+          this.currentAddrespickup = {
+            lat: position.coords.latitude,
+            lon: position.coords.longitude,
+            addr: address
+          };
+  
+          this.assignTaskForm.get('pickupaddress')?.setValue(address);
+          this.showPredefined = false;
+          this.noAddressFoundpickup = false;
+          this.finaladdrshowpickup = false;
         }
-        this.currentAddrespickup = {
-          lat:position.coords.latitude,
-          lon:position.coords.longitude,
-          addr:address
-        }
-        console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
-        this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
-        this.showPredefined = false;
-        this.noAddressFoundpickup = false;
-        this.finaladdrshowpickup = false;
-    // this.assignTaskForm.get('pickAddr.lat')?.setValue(selectedValue?.lat);
-    // this.assignTaskForm.get('pickAddr.lon')?.setValue(selectedValue?.lon);
-        });
-        
-      
-      },
-      (error) => {
-        console.warn("User denied location — getting IP-based location...");
-        this.getLocationFromIP('pickup'); // 🧠 Dynamic fallback
-      },
-      { timeout: 7000 }
-    );
-  } else {
-    this.getLocationFromIP('pickup');
+        return; // done, no need to call getCurrentPosition
+      }
+  
+      // If lastPosition not available, fallback to one-time getCurrentPosition
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const address = await firstValueFrom(
+            this.mapService.getGeoLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+              .pipe(catchError(() => of('')))
+          );
+  
+          if (!this.assignTaskForm.get('pickupaddress')?.value) {
+            this.pickupCurrentLocation = {
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              address
+            };
+            this.currentAddrespickup = {
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              addr: address
+            };
+  
+            this.assignTaskForm.get('pickupaddress')?.setValue(address);
+            this.showPredefined = false;
+            this.noAddressFoundpickup = false;
+            this.finaladdrshowpickup = false;
+          }
+        },
+        (error) => {
+          console.warn('Geolocation error:', error.code);
+          if (error.code === error.PERMISSION_DENIED) {
+            this.getLocationFromIP('pickup'); // fallback only if denied
+          }
+        },
+        { enableHighAccuracy: true }
+      );
+    });
   }
-});
-  }
+  
+  
   /** Map eventType → color */
   toggleSidebar() {
     this.isSidebarOpen = !this.isSidebarOpen;
