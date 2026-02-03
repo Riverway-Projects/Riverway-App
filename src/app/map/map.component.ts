@@ -1497,6 +1497,11 @@ this.mapsAPILoader.load().then(() => {
           lon:position.coords.longitude,
           address:address
         }
+        this.currentAddrespickup = {
+          lat:position.coords.latitude,
+          lon:position.coords.longitude,
+          addr:address
+        }
         console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
         this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
         this.showPredefined = false;
@@ -3013,6 +3018,13 @@ console.log(updatetaskReq,"upadatetaskReq")
 if (Object.keys(updatetaskReq).length > 0) {
   updatetaskReq['taskId'] = this.adminupdatetaskData?.taskData?.taskId;
   this.loading = true;
+  this._logger.info("UI","Map component updateTaskDetailsFromAdmin req Input",{"orderId": this.assignTaskForm.value.orderId,
+   
+  "custEmail":this.assignTaskForm.value.email,
+  "custMob" : this.assignTaskForm.value.mobile,
+  "custAddr" : this.currentAddres?.addr,"custLat":this.currentAddres?.lat,"custLon":this.currentAddres?.lon,"pickupaddr": this.currentAddrespickup?.addr,
+  "pickuplat": this.currentAddrespickup?.lat,
+  "pickuplon": this.currentAddrespickup?.lon,"taskId":updatetaskReq?.taskId});
 this._api.updateTaskDetailsFromAdmin(updatetaskReq).subscribe((res:any)=>{
   this.loading = false;
   console.log(res,"res checking for updating task details")
@@ -3694,10 +3706,16 @@ addTaskAssign(item,ind){
   }
   }
   console.log(data,"create task data")
- 
+  this._logger.info("UI","Map component createTaskAssign API Request Input",{"orderId": this.assignTaskForm.value.orderId,
+    "custName":this.assignTaskForm.value.custName,
+    "custEmail":this.assignTaskForm.value.email,
+    "custMob" : this.assignTaskForm.value.mobile,
+    "custAddr" : this.currentAddres?.addr,"custLat":this.currentAddres?.lat,"custLon":this.currentAddres?.lon,"pickupaddr": this.currentAddrespickup?.addr,
+    "pickuplat": this.currentAddrespickup?.lat,
+    "pickuplon": this.currentAddrespickup?.lon,  "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,"taskerId":data?.task?.taskerId});
   this._api.createTaskAssign(data).subscribe((res:any)=>{
     this.toastr.info(res?.message);
-    this._logger.info("UI","create Task Assign API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+    this._logger.info("UI","Map component create Task Assign API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     this.loading = false;
     this.assignTaskForm.reset();
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");

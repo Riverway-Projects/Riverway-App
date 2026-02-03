@@ -367,7 +367,6 @@ closeRejectedList(item: any) {
   }
 
   getLocationFromIP(type) {
-    // 🌐 Use a free IP geolocation API (dynamic)
     this.http.get("https://ipapi.co/json/").subscribe({
       next: (res: any) => {
         console.log(res,"res location")
@@ -396,11 +395,6 @@ closeRejectedList(item: any) {
             });
           
           }else{
-
-         
-          // this.lat = res.latitude;
-          // this.lng = res.longitude;
-          // this.zoom =10;
           this.initializeLocation(res.latitude, res.longitude);
         }
         } else {
@@ -421,8 +415,7 @@ this.mapsAPILoader.load().then(() => {
   if ("geolocation" in navigator) {
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        // ✅ User allowed location
-       // this.initializeLocation(position.coords.latitude, position.coords.longitude);
+      
         console.log(position,"position checking")
         this.mapService.getGeoLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
         .pipe(catchError(() => of('')))
@@ -432,6 +425,11 @@ this.mapsAPILoader.load().then(() => {
           lat:position.coords.latitude,
           lon:position.coords.longitude,
           address:address
+        }
+        this.currentAddrespickup = {
+          lat:position.coords.latitude,
+          lon:position.coords.longitude,
+          addr:address
         }
         console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
         this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
@@ -1267,7 +1265,13 @@ getaddressdetails(){
   if (Object.keys(updatetaskReq).length > 0) {
     updatetaskReq['taskId'] = this.updatetaskdata?.taskId;
     this.loading = true;
-  this._logger.info("UI","task-management updateTaskDetailsFromAdmin req Input",updatetaskReq);
+    this._logger.info("UI","task-management updateTaskDetailsFromAdmin req Input",{"orderId": this.assignTaskForm.value.orderId,
+   
+    "custEmail":this.assignTaskForm.value.email,
+    "custMob" : this.assignTaskForm.value.mobile,
+    "custAddr" : this.currentAddres?.addr,"custLat":this.currentAddres?.lat,"custLon":this.currentAddres?.lon,"pickupaddr": this.currentAddrespickup?.addr,
+    "pickuplat": this.currentAddrespickup?.lat,
+    "pickuplon": this.currentAddrespickup?.lon,"taskId":updatetaskReq?.taskId});
   this._api.updateTaskDetailsFromAdmin(updatetaskReq).subscribe((res:any)=>{
     this.loading = false;
     this._logger.info("UI","task-management updateTaskDetailsFromAdmin res",res);
