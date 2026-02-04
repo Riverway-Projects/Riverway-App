@@ -26,7 +26,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { ApiService } from '../service/api.service';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Observable, Subject, Subscription, catchError, debounceTime, interval, of, switchMap } from 'rxjs';
+import { Observable, Subject, Subscription, catchError, debounceTime, firstValueFrom, interval, of, switchMap } from 'rxjs';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 // LatLngBounds, LatLngBoundsLiteral
@@ -438,6 +438,7 @@ private lastPosition: GeolocationPosition | null = null;
           this._event.disconnectSocketfromclient();
           this.locservice.disconnectSocketfromclient();
           this.subs.forEach(s => s.unsubscribe());
+          clearInterval(this.distanceInterval);
         }
       }
     });
@@ -533,8 +534,9 @@ private lastPosition: GeolocationPosition | null = null;
    console.log(lastLoc,"lastLoc checking")
     for(let i = 0;i< users['data']?.length;i++){
         if(users['data'][i].userUUID == this._appContext.currentUser.userUUID){
-          this.lat = lati;
-          this.lng = long;
+          const user = users['data'][i];
+          // this.lat =  users['data'][i]?.lastLocation?.lat ? users['data'][i]?.lastLocation?.lat: null;
+          // this.lng =  users['data'][i]?.lastLocation?.lng ? users['data'][i]?.lastLocation?.lng: null;
           // users['usersData'][i]['lastLoc'] = JSON.stringify(lastLoc);
           this.currentUserDataMap = users['data'][i];
           if(this.currentUserDataMap?.trackFrom == undefined){
@@ -562,8 +564,8 @@ private lastPosition: GeolocationPosition | null = null;
          
         }
         users['data'][i]['taskAssignList'] = [];
-        users['data'][i]['utcTS'] = users['data'][i]?.lastLocation?.timestamp ? new Date(Number(users['data'][i].lastLocation.timestamp)).toISOString(): null;
-        users['data'][i]['lastLoc'] = users['data'][i]?.lastLocation ? JSON.stringify(users['data'][i].lastLocation) : null;
+        // users['data'][i]['utcTS'] = users['data'][i]?.lastLocation?.timestamp ? new Date(Number(users['data'][i].lastLocation.timestamp)).toISOString(): null;
+        users['data'][i]['lastLocation'] = users['data'][i]?.lastLocation ? users['data'][i]?.lastLocation  : null;
 
         users['data'][i]['isStatus'] = false;
         users['data'][i]['isGreyOut'] = false;
@@ -674,7 +676,7 @@ this.currentTaskData = res?.taskList[0];
     }
     this._event.taskSubscribe(evTaskId);
     this.locservice.taskSubscribe(evTaskId);
-    let comp = JSON.parse(this.userListData[i].lastLoc);
+    let comp = this.userListData[i].users['data'][i]?.lastLocation;
     this.origin = comp;
     this.deliveryloc = comp;
     this.destination = {lat:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLat']),
@@ -757,7 +759,6 @@ this.mapsAPILoader.load().then(() => {
       // this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
       //  for(let i = 0;i < this.userListData?.length;i++){
       //     if(this.userListData[i]?.userUUID !== res?.userObject?.userUUID){
-      //       alert("true")
       //       let useradded = res?.userObject;
       //       useradded['isStatus'] = false;
       //       useradded['isGreyOut'] = false;
@@ -1203,10 +1204,10 @@ for (let i = 0; i < this.userListData?.length;i++) {
  
 setInterval(()=>{
 for(let i = 0;i < this.userListData?.length;i++){
-  if(this.userListData[i]?.utcTS != undefined){
+  if(this.userListData[i]?.lastLocation?.utcTS != undefined){
     let d =  new Date().toISOString();
     let t1 = new Date(d);
-    let t2 = new Date(this.userListData[i]?.utcTS);
+    let t2 = new Date(this.userListData[i]?.lastLocation?.utcTS);
     let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
     if(dif > 15){
       this.userListData[i]['isStatus'] = true;
@@ -1476,48 +1477,82 @@ closeRejectedList(item:any) {
     });
   }
  
-  pickupCurrentLoc(){
-
-    console.log(this._appContext.selectedpickupaddressValue,"_appContext.selectedpickupaddressValue")
-    //get nearest places with user allowed or denied location
-this.mapsAPILoader.load().then(() => {
-  if ("geolocation" in navigator) {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        // ✅ User allowed location
-       // this.initializeLocation(position.coords.latitude, position.coords.longitude);
-        console.log(position,"position checking")
-        this.mapService.getGeoLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
-        .pipe(catchError(() => of('')))
-        .subscribe(address => {
-         console.log(address,"address checking")
-         this.pickupCurrentLocation = {
-          lat:position.coords.latitude,
-          lon:position.coords.longitude,
-          address:address
+  pickupCurrentLoc() {
+    this.mapsAPILoader.load().then(async () => {
+      // If geolocation is not supported, fallback immediately
+      if (!("geolocation" in navigator)) {
+        this.getLocationFromIP('pickup');
+        return;
+      }
+  
+      // Use lastPosition if available
+      const position = this.lastPosition;
+  
+      if (position) {
+        // We have a recent GPS fix → resolve immediately
+        const address = await firstValueFrom(
+          this.mapService.getGeoLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
+            .pipe(catchError(() => of('')))
+        );
+  
+        if (!this.assignTaskForm.get('pickupaddress')?.value) {
+          this.pickupCurrentLocation = {
+            lat: position.coords.latitude,
+            lon: position.coords.longitude,
+            address
+          };
+          this.currentAddrespickup = {
+            lat: position.coords.latitude,
+            lon: position.coords.longitude,
+            addr: address
+          };
+  
+          this.assignTaskForm.get('pickupaddress')?.setValue(address);
+          this.showPredefined = false;
+          this.noAddressFoundpickup = false;
+          this.finaladdrshowpickup = false;
         }
-        console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
-        this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
-        this.showPredefined = false;
-        this.noAddressFoundpickup = false;
-        this.finaladdrshowpickup = false;
-    // this.assignTaskForm.get('pickAddr.lat')?.setValue(selectedValue?.lat);
-    // this.assignTaskForm.get('pickAddr.lon')?.setValue(selectedValue?.lon);
-        });
-        
-      
-      },
-      (error) => {
-        console.warn("User denied location — getting IP-based location...");
-        this.getLocationFromIP('pickup'); // 🧠 Dynamic fallback
-      },
-      { timeout: 7000 }
-    );
-  } else {
-    this.getLocationFromIP('pickup');
+        return; // done, no need to call getCurrentPosition
+      }
+  
+      // If lastPosition not available, fallback to one-time getCurrentPosition
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const address = await firstValueFrom(
+            this.mapService.getGeoLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+              .pipe(catchError(() => of('')))
+          );
+  
+          if (!this.assignTaskForm.get('pickupaddress')?.value) {
+            this.pickupCurrentLocation = {
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              address
+            };
+            this.currentAddrespickup = {
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              addr: address
+            };
+  
+            this.assignTaskForm.get('pickupaddress')?.setValue(address);
+            this.showPredefined = false;
+            this.noAddressFoundpickup = false;
+            this.finaladdrshowpickup = false;
+          }
+        },
+        (error) => {
+          console.warn('Geolocation error:', error.code);
+          if (error.code === error.PERMISSION_DENIED) {
+            this.getLocationFromIP('pickup'); // fallback only if denied
+          }
+        },
+        { enableHighAccuracy: true }
+      );
+    });
   }
-});
-  }
+  
+  
   /** Map eventType → color */
   toggleSidebar() {
     this.isSidebarOpen = !this.isSidebarOpen;
@@ -1643,7 +1678,6 @@ getaddressdetails(){
  //close config address popup function triggers
  configaddressclose(ev){
   this.getaddressdetails();
-  // alert("map config")
   // console.log(this._appContext.configAddress,"this._appContext.configAddress")
   // let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
   // this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
@@ -1739,16 +1773,24 @@ companyaddressPopupFun(){
   //rider details slide end
   updateUserLocation(location:any){
     this.userListData.map((user)=>{
-      if(user.userUUID == location.userUUID) {
-        user.lastLoc = location?.lastLoc;
-        user.currentTS = location?.currentTS;
-        user['utcTS'] = location?.utcTS;
+      if(user?.userUUID == location?.userUUID) {
+        let loc = JSON.parse(location?.lastLoc);
+        user!.lastLocation ??= {}; // initialize if undefined
+        Object.assign(user!.lastLocation, {
+          lat: loc?.lat,
+          lng: loc?.lng,
+          timestamp: location?.locTS,
+          utcTS: location?.utcTS
+        });
+        
+        // user.currentTS = location?.locTS;
+        // user['utcTS'] = location?.utcTS;
         user['isStatus'] = false;
         user['errorSelected'] = false;
         user['isGreyOut'] = false;
         user['markerShow'] = false;
         if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-          let loc = JSON.parse(location.lastLoc);
+         
           this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
          }
       }
@@ -1793,9 +1835,9 @@ companyaddressPopupFun(){
 // }
 
 ensureInfoWindowVisible(rider: any) {
-  if (!this.map || !this.mapProjection || !rider?.lastLoc) return;
+  if (!this.map || !this.mapProjection || !rider?.lastLocation) return;
 
-  const loc = JSON.parse(rider.lastLoc);
+  const loc = rider.lastLocation;
   const lat = Number(loc.lat);
   const lng = Number(loc.lng);
 
@@ -2024,7 +2066,6 @@ ensureInfoWindowVisible(rider: any) {
    
   }
   onMapReady(map: google.maps.Map) {
-    // alert("map ready")
     this.map = map;
     this.mapInstance = map;
     google.maps.event.addListenerOnce(map, 'projection_changed', () => {
@@ -2032,7 +2073,6 @@ ensureInfoWindowVisible(rider: any) {
     });
     // setTimeout(()=>{
     //   this.isMapReady = true;
-    //   alert("ready")
     // },25000)
     
   }
@@ -2040,9 +2080,9 @@ ensureInfoWindowVisible(rider: any) {
    showAllMarkers() {
     const bounds: LatLngBounds = new google.maps.LatLngBounds();
     this.userListData.forEach(overlay => {
-      console.log(overlay,typeof overlay?.lastLoc,"overlay checking")
-      if(overlay?.lastLoc != undefined){
-      let loc = JSON.parse(overlay.lastLoc);
+      console.log(overlay,typeof overlay?.lastLocation,"overlay checking")
+      if(overlay?.lastLocation != undefined){
+      let loc = overlay.lastLocation;
       console.log(loc,typeof loc,"type loc")
       bounds.extend(new google.maps.LatLng(loc.lat, loc.lng));
       }
@@ -2273,14 +2313,16 @@ onFocusOutEventForUsername(ev,i){
       this._api.userControl = false;
     }
   mapNavUserListDropdown(ev){
+    console.log(ev,"ev checking")
     let users = this.userListData;
  
     // this.zoom = null;
     this.lat = null;
     this.lng = null;
     for(let i = 0;i < this.userListData?.length;i++){
+
       if(this.userListData[i].userUUID == ev?.key){
-        if(ev?.value?.lastLoc != undefined){
+        if(this.userListData[i].lastLocation != undefined){
       //   let lastLoc = JSON.parse(ev?.value?.lastLoc);
       //  let data = users[i];
       //  users.splice(i,1);
@@ -2292,7 +2334,7 @@ onFocusOutEventForUsername(ev,i){
        setTimeout(()=>{
        console.log(this.userListData[i],"this.userListData[i]")
       //  this.userListData = users;
-       let last = JSON.parse(this.userListData[i]?.lastLoc);
+       let last = this.userListData[i]?.lastLocation;
        console.log(last,"last")
        this.lat = parseFloat(last?.lat);
        this.lng = parseFloat(last?.lng);
@@ -2418,14 +2460,12 @@ attachAgmCircleEvents(retries = 10) {
 
       if (nativeCircle) {
         google.maps.event.addListener(nativeCircle, 'radius_changed', () => {
-          // alert("radius")
           const radius = nativeCircle.getRadius();
           console.log(`Radius changed [${index}]:`, radius);
           this.gfListData[index].radius = radius;
         });
 
         google.maps.event.addListener(nativeCircle, 'center_changed', () => {
-          // alert("center")
           const center = nativeCircle.getCenter();
           console.log(`Center changed [${index}]:`, center.toJSON());
           this.gfListData[index].centre.lat = center.lat();
@@ -2491,7 +2531,6 @@ attachAgmCircleEvents(retries = 10) {
 //latest function end
 
 // onCircleRadiusChange(newRadius: number, index: number) {
-//   alert("radius")
 //   console.log('Radius Changed:', newRadius);
 //   this.gfListData[index].radius = newRadius;
 // }
@@ -2665,8 +2704,8 @@ saveGeofenceUpdate(index: number) {
   //map start
 getLat(data){
   if(data != undefined || data != null){
-    let lat = JSON.parse(data);
-    return parseFloat(lat.lat);
+    // let lat = JSON.parse(data);
+    return parseFloat(data.lat);
   }else{
     return null;
   }
@@ -2674,8 +2713,8 @@ getLat(data){
   }
   getLng(data){
     if(data != undefined || data != null){
-    let lat = JSON.parse(data);
-    return parseFloat(lat.lng);
+    // let lat = JSON.parse(data);
+    return parseFloat(data.lng);
     }
     else{
       return null;
@@ -2737,7 +2776,7 @@ getLat(data){
      this.userListData[i]['errorSelected'] = true;
      let utcTS =  new Date().toISOString();
       let t1 = new Date(utcTS);
-      let t2 = new Date(data?.utcTS);
+      let t2 = new Date(data?.lastLocation?.utcTS);
      let gap =  Math.abs(t1.getTime() - t2.getTime()) / 1000;
      if(gap < 60){
       this.userListData[i]['timeGap'] = Math.floor(gap) + 'secs';
@@ -2787,7 +2826,6 @@ getLat(data){
       return Math.abs(t1.getTime() - t2) / 1000;
     }
     radiusDragEnd(ev) {
-      // alert("Changes")
       // this.radiusLat = $event.coords.lat;
       // this.radiusLong = $event.coords.lng;
     }
@@ -3009,6 +3047,13 @@ console.log(updatetaskReq,"upadatetaskReq")
 if (Object.keys(updatetaskReq).length > 0) {
   updatetaskReq['taskId'] = this.adminupdatetaskData?.taskData?.taskId;
   this.loading = true;
+  this._logger.info("UI","Map component updateTaskDetailsFromAdmin req Input",{"orderId": this.assignTaskForm.value.orderId,
+   
+  "custEmail":this.assignTaskForm.value.email,
+  "custMob" : this.assignTaskForm.value.mobile,
+  "custAddr" : this.currentAddres?.addr,"custLat":this.currentAddres?.lat,"custLon":this.currentAddres?.lon,"pickupaddr": this.currentAddrespickup?.addr,
+  "pickuplat": this.currentAddrespickup?.lat,
+  "pickuplon": this.currentAddrespickup?.lon,"taskId":updatetaskReq?.taskId});
 this._api.updateTaskDetailsFromAdmin(updatetaskReq).subscribe((res:any)=>{
   this.loading = false;
   console.log(res,"res checking for updating task details")
@@ -3091,7 +3136,7 @@ this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res
 //       this._logger.error("UI","update Task desc API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error,req:desc})
 //     }
 //     )
-//     // alert("address")
+
 //     console.log(addr, "address update request input")
 //     if(this.currentAddres?.addr != null){
 //     this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
@@ -3265,7 +3310,7 @@ let task = {
  
       }
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-          let comp = JSON.parse(this.userListData[i].lastLoc);
+          let comp = this.userListData[i].lastLocation;
           this.origin = comp;
           this.deliveryloc = comp;
           this.destination = {lat:parseFloat(data?.custAddrLat),
@@ -3690,10 +3735,16 @@ addTaskAssign(item,ind){
   }
   }
   console.log(data,"create task data")
- 
+  this._logger.info("UI","Map component createTaskAssign API Request Input",{"orderId": this.assignTaskForm.value.orderId,
+    "custName":this.assignTaskForm.value.custName,
+    "custEmail":this.assignTaskForm.value.email,
+    "custMob" : this.assignTaskForm.value.mobile,
+    "custAddr" : this.currentAddres?.addr,"custLat":this.currentAddres?.lat,"custLon":this.currentAddres?.lon,"pickupaddr": this.currentAddrespickup?.addr,
+    "pickuplat": this.currentAddrespickup?.lat,
+    "pickuplon": this.currentAddrespickup?.lon,  "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,"taskerId":data?.task?.taskerId});
   this._api.createTaskAssign(data).subscribe((res:any)=>{
     this.toastr.info(res?.message);
-    this._logger.info("UI","create Task Assign API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+    this._logger.info("UI","Map component create Task Assign API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     this.loading = false;
     this.assignTaskForm.reset();
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
@@ -3769,7 +3820,6 @@ userInfoShowFun(i,ind){
       return Number(item)
     }
     radiusChange(ev){
-      // alert("Radius changes")
     }
     trackChangeSel(ev){
       console.log(ev,"totle");
@@ -4084,12 +4134,9 @@ sendRiderMoreInfo(){
     this._api.headerDialogMin.next(event.maximized);
   }
   // dialogMaximizedClose(event){
-  //       alert("close popup")
   //       this._api.headerDialogMin.next(event.maximized = false);
   // }
   geofenceContinue(gfData){
-  
-    // alert("Geofence trigger")
     console.log(gfData, "gfDATA checking")
     /*
     let lati:any = this.currentPosition?.coords?.latitude;
@@ -4424,7 +4471,6 @@ const fenceDetails = {
   // }
  
   ngOnDestroy() {
-    // alert("ng destroy")
     // this.subs.forEach(s => s.unsubscribe());
     // this._logger.debug("UI", "ngOnDestroy function", { clientFunction: "ngOnDestroy", component: "Map" });
     // // if (this.locationupdateid) {

@@ -444,14 +444,14 @@
             height:88
       }
     }"  [markerDraggable]="true" (dragEnd)="markerDragEnd(m, $event)" -->
-      <agm-marker *ngIf="i?.lastLoc != undefined" class="custom-marker" [iconUrl]="
+      <agm-marker *ngIf="i?.lastLocation != undefined" class="custom-marker" [iconUrl]="
     {
       url: getIconUrl(i),
       scaledSize: {
           width: 60,
             height:88
       }
-    }" (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)"
+    }" (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLocation)" [longitude]="getLng(i.lastLocation)"
         [animation]="an" [agmFitBounds]="fitboundShow" [clickable]="true" [visible]="true">
         <!-- [agmFitBounds]="fitboundShow" -->
         <agm-info-window [disableAutoPan]="true" class="chat_box " [isOpen]="i?.infoSelected">
@@ -1168,7 +1168,7 @@
         </agm-info-window>
 
         <agm-overlay class="marker_pic" [animation]="an" [markerClickable]="false" [draggable]="true" [visible]="false"
-          [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName">
+          [latitude]="getLat(i.lastLocation)" [longitude]="getLng(i.lastLocation)" [label]="i?.userName">
 
 
           <div class="tooltiptextlocation" *ngIf="i?.errorSelected">
@@ -1402,7 +1402,7 @@
 </agm-map> -->
   <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
-  <map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData"
+  <map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData" [lat]="lat" [lng]="lng"
     (showAllMarkersEmit)="showAllMarkers()" (configaddressclose)="configaddressclose($event)"></map-navbar>
   <!-- <ng-template #markerContainer></ng-template> -->
   <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
