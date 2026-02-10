@@ -4,6 +4,9 @@ import { ApiService } from '../service/api.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ContextService } from '../service/context.service';
 import { MatDialogRef,MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { TrackerApiService } from '../service/tracker-api.service';
+import { LoggerService } from '../service/logger/logger.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-feedback-modal',
@@ -11,75 +14,97 @@ import { MatDialogRef,MAT_DIALOG_DATA } from '@angular/material/dialog';
   styleUrls: ['./feedback-modal.component.scss','../../assets/css/style-iw.css']
 })
 export class FeedbackModalComponent implements OnInit {
-  rating:any;
+  
   feedbackForm: FormGroup;
   submitted: boolean = false;
 
-  constructor(private _api: ApiService,
+  constructor(private _api: ApiService,private trackerApiService:TrackerApiService,
     private _appContext: ContextService, private formBuilder: FormBuilder,public dialogRef: MatDialogRef<FeedbackModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any) { }
+    @Inject(MAT_DIALOG_DATA) public data: any,public logger:LoggerService,private toastr: ToastrService) { }
 
 
   ngOnInit() {
-
     //Form
+
     this.feedbackForm = this.formBuilder.group({
       feedbackComment: ['', Validators.required],
-      feedbackFullName: ['', Validators.required],
-      feedbackPhoneno: ['', [Validators.required]],
-      feedbackEmailId: ['', [Validators.required, Validators.email]],
+      rating:['',Validators.required]
+      // feedbackFullName: ['', Validators.required],
+      // feedbackPhoneno: ['', [Validators.required]],
+      // feedbackEmailId: ['', [Validators.required, Validators.email]],
     });
-    var rating_length;
-    //RatingJS
-    $('.rating-container i').on('click', function () {
-      $('.rating-container i').removeClass('active');
-      $(this).nextAll('i').addClass('active');
-      $(this).addClass('active');
-      rating_length = $(this).nextAll('i').length + 1;
+//     var rating_length;
+//     //RatingJS
+//     $('.rating-container i').on('click', function () {
+//       $('.rating-container i').removeClass('active');
+//       $(this).nextAll('i').addClass('active');
+//       $(this).addClass('active');
+//       rating_length = $(this).nextAll('i').length + 1;
       
-      console.log("Feedback Rating Here" + rating_length);
+//       console.log("Feedback Rating Here" + rating_length);
       
-      // this.rating = rating_length;
-      if ($(this).prevAll('i').length <= 2) {
-        $('.rating-val').text(rating_length);
-      }
-      else {
-        $('.rating-val').text(rating_length);
-      }
-    // }.bind(this));
-    });
-    this.rating = rating_length;
+//       // this.rating = rating_length;
+//       if ($(this).prevAll('i').length <= 2) {
+//         $('.rating-val').text(rating_length);
+//       }
+//       else {
+//         $('.rating-val').text(rating_length);
+//       }
+//     // }.bind(this));
+//     });
+//     this.rating = rating_length ? rating_length: 0;
+// console.log(this.rating,"this.rating")
   }
 
     // convenience getter for easy access to form fields
     get f() { return this.feedbackForm.controls; }
-    getRating(val){
-      this.rating = val;
-    }
+    // getRating(val){
+    //   this.rating = val;
+    //   console.log(this.rating,"rating")
+    // }
     FormFeedBackData() {
       this.submitted = true;
-console.log(this._appContext.currentuserObj)
-let userobj = this._appContext.currentuserObj;
-userobj['fcomment'] = this.feedbackForm.value.feedbackComment;
-userobj['fname'] =  this.feedbackForm.value.feedbackFullName;
-userobj['fphone'] = this.feedbackForm.value.feedbackPhoneno;
-userobj['femail'] = this.feedbackForm.value.feedbackEmailId;
-userobj['frating'] = this.rating ;
-console.log(userobj,"userobj checking")
+console.log(this._appContext.currentUser)
+console.log(this.feedbackForm,"this.feedbackForm")
+// let userobj = this._appContext.currentuserObj;
+// userobj['fcomment'] = this.feedbackForm.value.feedbackComment;
+// // userobj['fname'] =  this.feedbackForm.value.feedbackFullName;
+// // userobj['fphone'] = this.feedbackForm.value.feedbackPhoneno;
+// // userobj['femail'] = this.feedbackForm.value.feedbackEmailId;
+// userobj['frating'] = this.rating ;
+// console.log(userobj,"userobj checking")
       // stop here if form is invalid $('.rating-val').val()
       if (this.feedbackForm.invalid) {
           return;
       }
       $('#isFeedbackModal').toggleClass('show in');
       console.log(this.feedbackForm.value);
-      alert('Submitted successfully');
+      let reqfeedback = 
+      {
+        "ratings": this.feedbackForm.value.rating,
+        "review": this.feedbackForm.value.feedbackComment,
+        "type": this._appContext?.eventData?.eventCreator == this._appContext?.currentUser?.userUUID ? 'admin':'rider'
+    }
+    console.log(reqfeedback,"reqfeedback")
+    this.logger.info("UI","feed back request input admin/rider web",reqfeedback);
+    this.trackerApiService.sendFeedBack(reqfeedback).subscribe((res:any)=>{
+      this.logger.info("UI","feed back response admin/rider web",res);
+      this.toastr.info(res?.message);
       this.feedbackForm.reset();
       this.submitted = false;
-      $('.rating-container i').removeClass('active');
-     
-      this._api.updateUserDetails(userobj).subscribe((res) => {
-      console.log(res,'Feedback updated');
-    });
+    },
+    err=>{
+      this.toastr.error(err?.error?.message);
+      this.logger.error("UI", "feed back error admin/rider web", err?.error);
+    }
+    )
+      
+    
+    
+   
+    //   this._api.updateUserDetails(userobj).subscribe((res) => {
+    //   console.log(res,'Feedback updated');
+    // });
     this.closeModalWithComponent('isFeedbackModal')
     }
 

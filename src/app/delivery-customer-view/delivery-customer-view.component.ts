@@ -246,19 +246,24 @@ export class DeliveryCustomerViewComponent implements OnInit {
         // localStorage.setItem("trackertoken",res?.token);
         this._event?.init(res?.token);
         this.locservice?.listeners(res?.token, "");
-        if (environment.environment != "local") {
+        // if (environment.environment != "local") {
           this._logger.loggerinit(res?.token, {
             user: {
               userUUID: "Customer:" + res?.task?.taskId,
               userName: "Customer",
             },
           });
-          this._logger.info(
-            "UI",
-            "customer side getTaskOtsDetailsForCustomer",
-            res
-          );
-        }
+          const { token, ...logPayload } = res;
+          console.log(logPayload,"logPayload")
+          setTimeout(()=>{
+            this._logger.info(
+              "UI",
+              "customer side getTaskOtsDetailsForCustomer",
+              logPayload
+            );
+          },2000)
+         
+        // }
 
         console.log(res, "task data");
         let evTaskId = {
@@ -728,6 +733,17 @@ export class DeliveryCustomerViewComponent implements OnInit {
           } else {
           }
         });
+        this.locservice.pendingDirections().subscribe((res: any) => {
+          console.log(res, "pendingDirections");
+          this._logger.info(
+            "UI",
+            "customer side pendingDirections event",
+            res
+          );
+          this.newmarker['distance']= res?.distance;
+          this.newmarker['duration']= res?.duration;
+        
+        });
         console.log(res?.task, "task data");
         this.lat = parseFloat(res?.task?.custAddrLat);
         this.lng = parseFloat(res?.task?.custAddrLon);
@@ -859,6 +875,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
         }
 
         if (res?.addrApprPending) {
+          let addrpend = JSON.parse(res?.task?.pendingDirections);
           this.showcontentfornewaddress =
             "Awaiting approval for new address change";
           this.newmarker = {
@@ -866,6 +883,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
             lng: parseFloat(res?.addrApprPending?.lon),
             addr: res?.addrApprPending?.addr,
             url: "../../assets/img/AddressUpdatedMulti.gif",
+            distance:addrpend?.distance,
+            duration:addrpend?.duration
+
           };
           setTimeout(() => {
             this.showAllMarkers();
@@ -1073,8 +1093,18 @@ export class DeliveryCustomerViewComponent implements OnInit {
     let url1 = (this.pLocation as any).location.href;
     let ots1 = url1.split("=")[1];
     // console.log(url,ots,"url")
+    
     this._api.getTaskOtsDetailsForCustomer(ots1).subscribe(
       (res: any) => {
+        const { token, ...logPayload } = res;
+        console.log(logPayload,"logPayload")
+      
+          this._logger.info(
+            "UI",
+            "customer side getTaskOtsDetailsForCustomer",
+            logPayload
+          );
+     
         this.mapsAPILoader.load().then(() => {
           if ("geolocation" in navigator) {
             navigator.geolocation.getCurrentPosition((position) => {
@@ -1216,6 +1246,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
           }
         }
         if (res?.addrApprPending) {
+          let addrpend = JSON.parse(res?.task?.pendingDirections);
           this.showcontentfornewaddress =
             "Awaiting approval for new address change";
           this.newmarker = {
@@ -1223,6 +1254,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
             lng: res?.addrApprPending?.lon,
             addr: res?.addrApprPending?.addr,
             url: "../../assets/img/AddressUpdatedMulti.gif",
+            distance:addrpend?.distance,
+            duration:addrpend?.duration
           };
           setTimeout(() => {
             this.showAllMarkers();
@@ -1497,23 +1530,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
     return navigator.userAgent.match(/ipad|iphone/i);
   }
   getIconUrl(i) {
-    //console.log(i,"user names checking")
-    // if(i?.userName !== 'target destination'){
-    //   // return 'green';
-    //   return '../../assets/img/green-rw-marker-60.svg'
-    // }else{
+   
     return i?.url;
-    // }
-    // else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
-    // //  return 'blue';
-    // return '../../assets/img/blue-rw-marker-60.svg'
-    // }else if(i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
-    //  // return i.userUUID == this.currentUserDataMap?.userUUID ? 'green':'blue';
-    //  return i.userUUID == this.currentUserDataMap?.userUUID ? '../../assets/img/green-rw-marker-60.svg':'../../assets/img/blue-rw-marker-60.svg';
-    // }else if(i?.isGreyOut == true){
-    //   //return 'red';
-    //   return '../../assets/img/red-rw-marker-60.svg';
-    // }
+   
   }
   getcolor(i) {
     if (

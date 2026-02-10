@@ -125,13 +125,34 @@ adminSubmitShow:boolean = true;
             //   this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
             // });
 
-            if (environment.environment != 'local'){
+            // if (environment.environment != 'local'){
               this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'], eventData: data.data.eventData });
 
             this.logger.connectionObserver.subscribe(mydata => {
               this.logger.info("UI", "New User & Group Created", {});
             });
-          }
+            const {
+              token,              
+              ...safeUserData
+            } = data?.data?.userData || {};
+      
+            const {
+              eventToken,   
+              ...safeData
+            } = data?.data || {};
+      
+            const loggerPayload = {
+              ...data,
+              data: {
+                ...safeData,
+                userData: safeUserData
+              }
+            };
+            console.log('Logger payload:', loggerPayload);
+            setTimeout(()=>{
+              this.logger.info("UI","Event group api response create event component",loggerPayload);
+            },2000)
+          // }
           }
 
           this.disableSubmit = false;
@@ -212,19 +233,41 @@ adminSubmitShow:boolean = true;
         this.hide.next(true);
         this.nextDialog.next(true);
 
-        if (environment.environment != 'local'){
+        // if (environment.environment != 'local'){
           this.logger.loggerinit(res['data']['userData']['token'], { user: res['data']['userData'],eventData: this.appContext.eventData });
           this.appContext.showSnackBar('success', 'Successfully Joined the Group.', 2000);
           this.appContext.sendLogs('info', 1000, 'Joined Group', { component: 'createevent', method: 'joinGroup', data: res });
-          this.logger.info("UI", "New User joined &  Group Created", { userDetails: res['data']['userData']});
+          
+
+           const {
+        token,              
+        ...safeUserData
+      } = res?.data?.userData || {};
+
+      const {
+        eventToken,   
+        ...safeData
+      } = res?.data || {};
+
+      const loggerPayload = {
+        ...res,
+        data: {
+          ...safeData,
+          userData: safeUserData
         }
+      };
+      console.log('Logger payload:', loggerPayload);
+      setTimeout(()=>{
+        this.logger.info("UI","join event api response create event component",loggerPayload);
+      },2000)
+      
+        // }
        
       },err=>{
         if(err?.error == undefined){ 
           this.toaster.error("some server issue please wait some time");
         }
-        console.log(err?.error,"error checking in app")
-        console.log(err?.error?.message,"eror check")
+       
         if(err?.error?.message){
           this.toaster.error(err?.error?.message);
         }

@@ -238,4 +238,13 @@ riderLocForCustomer(){
     })
   });
 }
+pendingDirections(){
+  // this.socket.emit('userIdReceived',);
+  return new Observable((Subscriber)=>{
+    this.socket.on('pendingDirections',(data:any)=>{
+      Subscriber.next(data)
+      this.logger.info("UI","pendingDirections recived",data)
+    })
+  });
+}
 }

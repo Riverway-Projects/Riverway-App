@@ -507,6 +507,9 @@
 }" 
 (markerClick)="newclickedMarker()"  
  [latitude]="newmarker?.lat" [longitude]="newmarker?.lng">
+
+
+
  <agm-info-window  class="chat_box" >
   <div *ngIf="newmarker?.info">
   
@@ -553,18 +556,11 @@
                <span class="email-text">
                  {{customerDetails?.custMob}} 
                </span>
-                <!-- <span class="float-end">
-                  <button class="customer-mobile-edit" (click)="showMobileEdit()" matTooltip="Edit Mobile">
-                    <mat-icon class="customer-mobile-editIcon">edit</mat-icon>
-                  </button>
-                </span> -->
+               
               </p>
               
             </div>
   </div>
-
-
-
 
 
 <!--Editable email html end--> 
@@ -577,7 +573,13 @@
           </div>
       </div>
 <!--editable address and move marker html start-->                  
-   
+
+<div class="direction-pending-parent">
+  <div class="content-div">
+    <p class="content">Distance: <span>{{newmarker?.distance}}</span></p>
+    <p class="content">Duration: <span>{{newmarker?.duration}}</span></p>
+  </div>
+</div>
     
 
    

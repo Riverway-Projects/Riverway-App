@@ -1551,4 +1551,15 @@ exitGroup(data){
       error => this.error('get customer notification preferences unsuccessfully!', error)
     ));
   }
+
+  sendFeedBack(data){
+    let url = this.util.getApiUrl('feedback');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('rider info added sucessfully!', data),
+      error => this.error('rider info added unsucessfully!', error)
+    ))
+  }
+ 
 }
