@@ -36,7 +36,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
 
   isMobileDevice = false;
   userNameControl = new FormControl('');
-  emailControl = new FormControl('');
+  emailControl = new FormControl('', [Validators.required]);
   otpRegisterControl = new FormControl('');
   loginEmailControl = new FormControl('');
   loginotpControl = new FormControl('');
@@ -152,8 +152,8 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     //   this.common.createUser.next(true);
     // }
     this.showRegister = true;
-    this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
-    this.emailControl.setValue('');
+    // this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+    // this.emailControl.setValue('');
     if (!this.getvalue) {
       this.userNameControl.setValidators(Validators.required);
       this.userNameControl.setValue('');
@@ -166,6 +166,10 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     this.emailControl.updateValueAndValidity();
     this.trackerApi.triggerVerifyEmail('');
   }
+
+
+
+
   registerCancel() {
     this.emailAddress = '';
     this.otp = null;
@@ -180,6 +184,35 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
       this.userNameControl.updateValueAndValidity();
     }, 100);
   }
+
+
+  private applyDynamicValidation(control: FormControl,value: string) {
+    if (!value) {
+      control.setValidators([Validators.required]);
+    } 
+    else if (/^\d+$/.test(value)) {
+      // Only numbers → mobile validation
+      control.setValidators([
+        Validators.required,
+        // Validators.pattern(/^[6-9]\d{9}$/)
+        Validators.pattern(/^\d{10}$/)
+      ]);
+    } 
+    else {
+      // Otherwise treat as email
+      control.setValidators([
+        Validators.required,
+        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+      ]);
+    }
+  
+    control.updateValueAndValidity({ emitEvent: false });
+  }
+  isMobileInput(control: FormControl): boolean {
+    if (!control?.value) return false;
+    return /^\d+$/.test(control.value);
+  }
+  
   installPwa(): void {
     this.promptEvent.prompt();
   }
@@ -290,6 +323,13 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
       
     });
 
+    this.emailControl.valueChanges.subscribe(value => {
+      this.applyDynamicValidation(this.emailControl,value);
+    });
+    this.loginEmailControl.valueChanges.subscribe(value => {
+      this.applyDynamicValidation(this.loginEmailControl,value);
+    });
+
     // Note: Notification preferences are loaded in ngOnChanges when headerCompanyData becomes available
   }
 
@@ -369,9 +409,11 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
         this.isConfirmLoading = false;
         // this.registerFlow = 0;
         this.registerFlow = 1;
-        this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
-        this.otpRegisterControl.setValidators(Validators.required);
+        // this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+        // this.otpRegisterControl.setValidators(Validators.required);
+        this.emailControl.setValidators([Validators.required]);
         this.emailControl.updateValueAndValidity();
+        this.otpRegisterControl.reset();
         this.otpRegisterControl.updateValueAndValidity();
       }
       else {
@@ -411,9 +453,11 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
             this.isConfirmLoading = false;
             // this.registerFlow = 0;
             this.registerFlow = 1;
-            this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+            // this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+            this.otpRegisterControl.reset();
             this.otpRegisterControl.setValidators(Validators.required);
-            this.emailControl.updateValueAndValidity();
+            // this.emailControl.updateValueAndValidity();
+          
             this.otpRegisterControl.updateValueAndValidity();
           }else {
             this.isConfirmLoading = false;
@@ -463,9 +507,10 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
         // this.registerFlow = 0;
         // this.registerFlow = 1;
         // this.emailControl.setValidators([Validators.required, Validators.email]);
-        // this.otpRegisterControl.setValidators(Validators.required);
+        this.otpRegisterControl.reset();
+        this.otpRegisterControl.setValidators(Validators.required);
         // this.emailControl.updateValueAndValidity();
-        // this.otpRegisterControl.updateValueAndValidity();
+        this.otpRegisterControl.updateValueAndValidity();
       }
       else{
         this.isConfirmLoading = false;
@@ -487,12 +532,19 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     this._logger.info("UI", "registerMailWithOtp req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value});
     this.trackerApi.registerMailWithOtp(this.emailControl.value, this.otpRegisterControl.value).subscribe((e: any) => {
       this._logger.info("UI", "registerMailWithOtp res", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value,res:e});
-      if (e.statusCode == 201) {
+      if (e.statusCode == 200) {
         this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
         // this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailControl.value })
         //   .subscribe(e => {
             this.isConfirmLoading = false;
-            this.appContext.currentUser.email = this.emailControl.value;
+            // this.appContext.currentUser.email = this.emailControl.value;
+            const isMobile = /^[6-9]\d{9}$/.test(this.emailControl.value);
+
+              if (isMobile) {
+                this.appContext.currentUser['phone'] = `+91${this.emailControl.value}`;
+              } else {
+                this.appContext.currentUser['email'] = this.emailControl.value;
+              }
             this.appContext.showSnackBar('info', 'Email Updated', 2000);
             this.registerFlow = 0;
             this.otp = null;
@@ -523,6 +575,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
       if (e.statusCode == 200) {
         this.appContext.showSnackBar('info',e?.message, 2000);
         this.loginFlow = 1;
+        this.otpRegisterControl.reset();
         this.otpRegisterControl.setValidators(Validators.required);
         this.otpRegisterControl.updateValueAndValidity();
       }
@@ -539,7 +592,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   verifyOTP() {
     this.isLoginLoading = true
     this.trackerApi.verifyLoginWithOTP(this.loginEmailControl.value, this.loginotpControl.value).subscribe((e: any) => {
-      if (e.statusCode == 201) {
+      if (e?.status == "success") {
         this.appContext.showSnackBar('info',e?.message, 2000);
         localStorage.setItem("trackertoken",e?.data?.userToken);
         location.reload();
@@ -570,6 +623,7 @@ loginResendotp(){
       if (e.statusCode == 200) {
         this.appContext.showSnackBar('info',e?.message, 2000);
        // this.loginFlow = 1;
+       this.loginotpControl.reset();
         this.loginotpControl.setValidators(Validators.required);
         this.loginotpControl.updateValueAndValidity();
       }

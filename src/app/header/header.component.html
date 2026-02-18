@@ -166,7 +166,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test433</span></span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test434</span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -177,7 +177,7 @@
 
   <!-- (click)="verifyEmail()" 
   *ngIf="!appContext.currentUser?.verifiedemail" *ngIf="getvalue"-->
-  <button *ngIf="appContext.currentUser?.email == undefined" (click)="verifyEmail('')" mat-menu-item >
+  <button *ngIf="appContext.currentUser?.email == undefined && appContext.currentUser?.phone == undefined" (click)="verifyEmail('')" mat-menu-item >
     <div class="verify-email-button" >
       <i class="fa fa-envelope-o"></i>
       Register
@@ -198,7 +198,7 @@
     <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Login</span>
   </button>
-  <button *ngIf="appContext.currentUser?.email"  (click)="logout()"  mat-menu-item 
+  <button *ngIf="appContext.currentUser?.email || appContext.currentUser?.phone"  (click)="logout()"  mat-menu-item 
   >
    <img src="assets/img/qr_code-24px.svg" alt="" />
    <span>Logout</span>
@@ -228,12 +228,30 @@
         </div>
         <div class="form-row">
           <mat-form-field appearance="fill" class="w-100">
-            <mat-label>Email</mat-label>
-            <input matInput type="email" placeholder="name@example.com"
+            <mat-label>Email/Mobile</mat-label>
+            <input matInput type="email" placeholder="please enter email or mobile number"
                    [formControl]="emailControl"
                    id="emailAddress">
-            <mat-error *ngIf="emailControl.invalid && emailControl.touched">
+            <!-- <mat-error *ngIf="emailControl.invalid && emailControl.touched">
               Please enter a valid email.
+            </mat-error> -->
+            <mat-error *ngIf="emailControl.invalid && emailControl.touched">
+              <span *ngIf="emailControl.errors['required']">
+                Email or mobile number is required.
+              </span>
+              <!-- <span *ngIf="emailControl.errors['email']">
+                Please enter a valid email address.
+              </span>  -->
+              <span *ngIf="emailControl.errors['pattern']">
+                <ng-container *ngIf="isMobileInput(emailControl); else emailError">
+                  Please enter a valid 10-digit mobile number.
+                </ng-container>
+            
+                <!-- Else → email error -->
+                <ng-template #emailError>
+                  Please enter a valid email address.
+                </ng-template>
+              </span>
             </mat-error>
           </mat-form-field>
         </div>
@@ -249,16 +267,26 @@
       <div class="form-stack">
         <div class="form-row">
           <mat-form-field appearance="fill" class="w-100">
-            <mat-label>Email</mat-label>
-            <input matInput type="email" placeholder="name@example.com"
+            <mat-label>Email/Mobile</mat-label>
+            <input matInput type="text" placeholder="please enter email or mobile number"
                    [formControl]="emailControl"
                    id="emailAddress">
             <mat-error *ngIf="emailControl.invalid && emailControl.touched">
               <span *ngIf="emailControl.errors['required']">
-                Email is required.
+                Email or mobile number is required.
               </span>
-              <span *ngIf="emailControl.errors['email']">
+              <!-- <span *ngIf="emailControl.errors['email']">
                 Please enter a valid email address.
+              </span>  -->
+              <span *ngIf="emailControl.errors['pattern']">
+                <ng-container *ngIf="isMobileInput(emailControl); else emailError">
+                  Please enter a valid 10-digit mobile number.
+                </ng-container>
+            
+                <!-- Else → email error -->
+                <ng-template #emailError>
+                  Please enter a valid email address.
+                </ng-template>
               </span>
             </mat-error>
           </mat-form-field>
@@ -343,22 +371,40 @@
     <div *ngIf="loginFlow == 0" class="auth-modal">
       <div class="auth-head">
         <p class="auth-eyebrow">Welcome back</p>
-        <h3>Sign in with your email</h3>
+        <h3>Sign in with your Email/Mobile</h3>
         <p class="auth-sub">We will send a one-time code to verify it is you.</p>
       </div>
       <div class="form-stack">
         <mat-form-field appearance="fill" class="w-100">
-          <mat-label>Email</mat-label>
+          <mat-label>Email/Mobile</mat-label>
           <input 
             matInput 
-            placeholder="name@example.com" 
+            placeholder="Please enter email or mobile no" 
             autofocus 
             [formControl]="loginEmailControl" 
             id="emailAddress"
           >
-          <mat-error *ngIf="loginEmailControl.touched && loginEmailControl.invalid">
+          <!-- <mat-error *ngIf="loginEmailControl.touched && loginEmailControl.invalid">
             <span *ngIf="loginEmailControl.errors?.['required']">Email is required.</span>
             <span *ngIf="loginEmailControl.errors?.['pattern']">Please enter a valid email address.</span>
+          </mat-error> -->
+          <mat-error *ngIf="loginEmailControl.invalid && loginEmailControl.touched">
+            <span *ngIf="loginEmailControl.errors['required']">
+              email or Mobile number is required.
+            </span>
+            <!-- <span *ngIf="loginEmailControl.errors['email']">
+              Please enter a valid email address.
+            </span>  -->
+            <span *ngIf="loginEmailControl.errors['pattern']">
+              <ng-container *ngIf="isMobileInput(loginEmailControl); else emailError">
+                Please enter a valid 10-digit mobile number.
+              </ng-container>
+          
+              <!-- Else → email error -->
+              <ng-template #emailError>
+                Please enter a valid email address.
+              </ng-template>
+            </span>
           </mat-error>
         </mat-form-field>
         <div class="auth-inline">
@@ -370,23 +416,41 @@
 
     <div *ngIf="loginFlow == 1" class="auth-modal">
       <div class="auth-head">
-        <p class="auth-eyebrow success">Verify your email</p>
+        <p class="auth-eyebrow success">Verify your Email/Mobile</p>
         <h3>Enter the OTP we sent</h3>
         <p class="auth-sub">Code sent to <b>{{loginEmailControl?.value}}</b>.</p>
       </div>
       <div class="form-stack">
         <mat-form-field appearance="fill" class="w-100">
-          <mat-label>Email</mat-label>
+          <mat-label>Email/Mobile</mat-label>
           <input 
             matInput 
-            placeholder="name@example.com" 
+            placeholder="Please enter email or mobile no" 
             autofocus 
             [formControl]="loginEmailControl" 
             id="emailAddress"
           >
-          <mat-error *ngIf="loginEmailControl.touched && loginEmailControl.invalid">
+          <!-- <mat-error *ngIf="loginEmailControl.touched && loginEmailControl.invalid">
             <span *ngIf="loginEmailControl.errors?.['required']">Email is required.</span>
             <span *ngIf="loginEmailControl.errors?.['pattern']">Please enter a valid email address.</span>
+          </mat-error> -->
+          <mat-error *ngIf="loginEmailControl.invalid && loginEmailControl.touched">
+            <span *ngIf="loginEmailControl.errors['required']">
+              email or Mobile number is required.
+            </span>
+            <!-- <span *ngIf="loginEmailControl.errors['email']">
+              Please enter a valid email address.
+            </span>  -->
+            <span *ngIf="loginEmailControl.errors['pattern']">
+              <ng-container *ngIf="isMobileInput(loginEmailControl); else emailError">
+                Please enter a valid 10-digit mobile number.
+              </ng-container>
+          
+              <!-- Else → email error -->
+              <ng-template #emailError>
+                Please enter a valid email address.
+              </ng-template>
+            </span>
           </mat-error>
         </mat-form-field>
 

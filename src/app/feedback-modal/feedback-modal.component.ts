@@ -26,12 +26,26 @@ export class FeedbackModalComponent implements OnInit {
   ngOnInit() {
     //Form
 
+    // this.feedbackForm = this.formBuilder.group({
+    //   feedbackComment: ['', Validators.required],
+    //   rating:['',Validators.required],
+    //   feedbackFullName: ['', Validators.required],
+    //   feedbackPhoneno: ['',[Validators.pattern(/^\d{10}$/)]],
+    //   feedbackEmailId: ['', [Validators.required, Validators.email]],
+    // });
     this.feedbackForm = this.formBuilder.group({
-      feedbackComment: ['', Validators.required],
-      rating:['',Validators.required]
-      // feedbackFullName: ['', Validators.required],
-      // feedbackPhoneno: ['', [Validators.required]],
-      // feedbackEmailId: ['', [Validators.required, Validators.email]],
+      review: ['', Validators.required],
+      ratings: ['', Validators.required],
+      name: ['', Validators.required],
+      phone: ['', [Validators.pattern(/^\d{10}$/)]],
+      email: ['',
+          [
+              
+              Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)
+            ]
+      ]
+    }, {
+      validators: this.atLeastOneContactValidator
     });
 //     var rating_length;
 //     //RatingJS
@@ -54,6 +68,16 @@ export class FeedbackModalComponent implements OnInit {
 //     });
 //     this.rating = rating_length ? rating_length: 0;
 // console.log(this.rating,"this.rating")
+  }
+  atLeastOneContactValidator(group: any) {
+    const phone = group.get('phone')?.value;
+    const email = group.get('email')?.value;
+  
+    if (!phone && !email) {
+      return { contactRequired: true };
+    }
+  
+    return null;
   }
 
     // convenience getter for easy access to form fields
@@ -79,15 +103,23 @@ console.log(this.feedbackForm,"this.feedbackForm")
       }
       $('#isFeedbackModal').toggleClass('show in');
       console.log(this.feedbackForm.value);
-      let reqfeedback = 
-      {
-        "ratings": this.feedbackForm.value.rating,
-        "review": this.feedbackForm.value.feedbackComment,
-        "type": this._appContext?.eventData?.eventCreator == this._appContext?.currentUser?.userUUID ? 'admin':'rider'
-    }
-    console.log(reqfeedback,"reqfeedback")
-    this.logger.info("UI","feed back request input admin/rider web",reqfeedback);
-    this.trackerApiService.sendFeedBack(reqfeedback).subscribe((res:any)=>{
+    //   let reqfeedback = 
+    //   {
+    //     "ratings": this.feedbackForm.value.rating,
+    //     "review": this.feedbackForm.value.feedbackComment,
+    //     "type": this._appContext?.eventData?.eventCreator == this._appContext?.currentUser?.userUUID ? 'admin':'rider'
+    // }
+    const payload = {
+      ...this.feedbackForm.value,
+      type:
+        this._appContext?.eventData?.eventCreator ===
+        this._appContext?.currentUser?.userUUID
+          ? 'admin'
+          : 'rider'
+    };
+    console.log(this.feedbackForm.value,"reqfeedback")
+    this.logger.info("UI","feed back request input admin/rider web",payload);
+    this.trackerApiService.sendFeedBack(payload).subscribe((res:any)=>{
       this.logger.info("UI","feed back response admin/rider web",res);
       this.toastr.info(res?.message);
       this.feedbackForm.reset();

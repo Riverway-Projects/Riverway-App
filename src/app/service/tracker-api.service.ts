@@ -922,23 +922,77 @@ deleteGeoFence(fenceId: string) {
       )
     );
   }
-  registerMailForOtp(email) {
-    console.log(email,"email")
-    var url = this.util.getOTPUrl('sendRegOTP');
-    return this._http.post(url, { email: email }, {
+  // registerMailForOtp(email) {
+  //   console.log(email,"email")
+  //   var url = this.util.getOTPUrl('sendRegOTP');
+  //   return this._http.post(url, { email: email }, {
+  //     withCredentials: true
+  //   }).pipe(
+  //     tap( // Log the result or error
+  //       data => this.log('send mail', data),
+  //       error => this.error('error in send mail', error)
+  //     )
+  //   );
+  // }
+  registerMailForOtp(value: string) {
+
+    const isMobile = /^\d{10}$/.test(value);
+  
+    let endpoint: string;
+    let payload: any;
+  
+    if (isMobile) {
+      endpoint = this.util.getOTPUrl('sendRegSMS');
+      // Always attach +91
+      const formattedMobile = `+91${value}`;
+  
+      payload = { phone: formattedMobile };
+  
+    } else {
+      endpoint = this.util.getOTPUrl('sendRegOTP');
+      payload = { email: value };
+    }
+  
+    console.log("Endpoint:", endpoint);
+    console.log("Payload:", payload);
+  
+    return this._http.post(endpoint, payload, {
       withCredentials: true
     }).pipe(
-      tap( // Log the result or error
-        data => this.log('send mail', data),
-        error => this.error('error in send mail', error)
+      tap(
+        data => this.log('send OTP success', data),
+        error => this.error('send OTP error', error)
       )
     );
   }
 
-  registerMailWithOtp(email,otp) {
-    console.log(email,"email")
-    var url = this.util.getOTPUrl('register');
-    return this._http.post(url, { email: email,otp:otp }, {
+  registerMailWithOtp(value,otp) {
+    const isMobile = /^\d{10}$/.test(value);
+
+    let endpoint: string;
+    let payload: any;
+  
+    if (isMobile) {
+      endpoint = 'registerSMS';
+  
+      const formattedMobile = `+91${value}`;
+  
+      payload = {
+        phone: formattedMobile,
+        otp: otp
+      };
+  
+    } else {
+      endpoint = 'register';
+  
+      payload = {
+        email: value,
+        otp: otp
+      };
+    }
+  
+    const url = this.util.getOTPUrl(endpoint);
+    return this._http.post(url,payload, {
       withCredentials: true
     }).pipe(
       tap( // Log the result or error
@@ -959,16 +1013,28 @@ deleteGeoFence(fenceId: string) {
       )
     );
   }
-  registerOtp(email) {
-    var url = this.util.getOTPUrl('sendLoginOTP');
-    return this._http.post(url, { email: email }, {
-      withCredentials: true
-    }).pipe(
-      tap( // Log the result or error
-        data => this.log('send mail', data),
-        error => this.error('error in send mail', error)
-      )
-    );
+  registerOtp(value) {
+    const isMobile = /^\d{10}$/.test(value);
+
+  let url = '';
+  let body: any = {};
+
+ if (isMobile) {
+    url = this.util.getOTPUrl('sendLoginSMS');
+    body = { phone: `+91${value}` };
+  } else {
+    url = this.util.getOTPUrl('sendLoginOTP');
+    body = { email: value };
+  }
+
+  return this._http.post(url, body, {
+    withCredentials: true
+  }).pipe(
+    tap(
+      data => this.log('OTP sent', data),
+      error => this.error('Error sending OTP', error)
+    )
+  );
   }
   //login or sign up with google
   oauthGoogle (data) {
@@ -992,14 +1058,32 @@ deleteGeoFence(fenceId: string) {
     );
   }
   
-  verifyLoginWithOTP(email,otp) {
-    var url = this.util.getOTPUrl('login');
-    return this._http.post(url, { email: email,otp:otp }, {
+  verifyLoginWithOTP(value,otp) {
+    const isMobile = /^\d{10}$/.test(value); 
+  
+    let url = '';
+    let body: any = {};
+    if(isMobile) {
+      url = this.util.getOTPUrl('loginSMS'); 
+      body = { 
+        phone: `+91${value}`,
+        otp:otp
+      };
+    } 
+    else {
+      url = this.util.getOTPUrl('login');
+      body = { 
+        email: value,
+        otp:otp
+       };
+    }
+  
+    return this._http.post(url, body, {
       withCredentials: true
     }).pipe(
-      tap( // Log the result or error
-        data => this.log('send mail', data),
-        error => this.error('error in send mail', error)
+      tap(
+        data => this.log('verify OTP success', data),
+        error => this.error('verify OTP error', error)
       )
     );
   }
