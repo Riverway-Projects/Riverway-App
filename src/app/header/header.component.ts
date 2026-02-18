@@ -300,7 +300,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
         console.log(res,"res checking");
         this.appContext.showSnackBar('info',res?.message, 5000);
         setTimeout(()=>{
-          if (res.statusCode == 200) {
+          if (res?.status == "success") {
             localStorage.setItem("trackertoken",res?.data?.token);
             location.reload();
           }
@@ -404,7 +404,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
       this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
       console.log(e,"e checking")
-      if (e.statusCode == 200) {
+      if (e.status == "success") {
         this.appContext.showSnackBar('info',e?.message, 2000);
         this.isConfirmLoading = false;
         // this.registerFlow = 0;
@@ -448,7 +448,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
         this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
           this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
           console.log(e,"e checking")
-          if (e.statusCode == 200) {
+          if (e.status == "success") {
             this.appContext.showSnackBar('info',e?.message, 2000);
             this.isConfirmLoading = false;
             // this.registerFlow = 0;
@@ -501,7 +501,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
       this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
       console.log(e,"e checking")
-      if (e.statusCode == 200) {
+      if (e.status == "success") {
         this.appContext.showSnackBar('info',e?.message, 2000);
         this.isConfirmLoading = false;
         // this.registerFlow = 0;
@@ -532,7 +532,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     this._logger.info("UI", "registerMailWithOtp req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value});
     this.trackerApi.registerMailWithOtp(this.emailControl.value, this.otpRegisterControl.value).subscribe((e: any) => {
       this._logger.info("UI", "registerMailWithOtp res", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value,res:e});
-      if (e.statusCode == 200) {
+      if (e.status == "success") {
         this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
         // this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailControl.value })
         //   .subscribe(e => {
@@ -572,7 +572,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     this._logger.info("UI", "registerOtp req input", { component: "header",mail:this.loginEmailControl.value});
     this.trackerApi.registerOtp(this.loginEmailControl.value).subscribe((e: any) => {
       this.isLoginLoading = false;
-      if (e.statusCode == 200) {
+      if (e.status == "success") {
         this.appContext.showSnackBar('info',e?.message, 2000);
         this.loginFlow = 1;
         this.otpRegisterControl.reset();
@@ -620,7 +620,7 @@ loginResendotp(){
   this._logger.info("UI", "registerOtp resend req input", { component: "header",mail:this.loginEmailControl.value});
     this.trackerApi.registerOtp(this.loginEmailControl.value).subscribe((e: any) => {
       this.isLoginLoading = false;
-      if (e.statusCode == 200) {
+      if (e.status == "success") {
         this.appContext.showSnackBar('info',e?.message, 2000);
        // this.loginFlow = 1;
        this.loginotpControl.reset();
