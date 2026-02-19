@@ -1636,8 +1636,60 @@ exitGroup(data){
     ));
   }
 
-  sendFeedBack(data){
-    let url = this.util.getApiUrl('feedback');
+  // sendFeedBack(data,type){
+  //   let url:any;
+  //   if(type[0] == "admin"){
+  //    url = this.util.getApiUrl('feedback');
+  //   }else{
+  //     url = this.util.getCustomerUrl('feedback');
+  //     const headers = new HttpHeaders({
+  //       'Authorization': `Bearer ${type[1]?.token}`
+  //     });
+  //   }
+  //   return this._http.post(url, data, {
+  //     withCredentials: true
+  //   }).pipe(tap( // Log the result or error
+  //     data => this.log('rider info added sucessfully!', data),
+  //     error => this.error('rider info added unsucessfully!', error)
+  //   ))
+  // }
+  sendFeedBack(data: any, type: any) {
+
+    let url: any;
+    let options: any = {
+      withCredentials: true
+    };
+  
+    if (type[0] === "admin") {
+  
+      url = this.util.getApiUrl('feedback');
+  
+    } else {
+  
+      url = this.util.getCustomerUrl('feedback');
+  
+      const headers = new HttpHeaders({
+        'Authorization': `Bearer ${type[1]?.token}`
+      });
+  
+      options.headers = headers;   
+    }
+  
+    return this._http.post(url, data, options).pipe(
+      tap(
+        res => this.log('Feedback added successfully!', res),
+        error => this.error('Feedback failed!', error)
+      )
+    );
+  }
+  
+  reportissue(data,type){
+    let url:any;
+    if(type == "admin"){
+      url = this.util.getApiUrl('report');
+    }else{
+      url = this.util.getCustomerUrl('report');
+    }
     return this._http.post(url, data, {
       withCredentials: true
     }).pipe(tap( // Log the result or error

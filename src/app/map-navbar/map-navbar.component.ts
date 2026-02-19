@@ -28,6 +28,8 @@ import { GoogleMapsAPIWrapper, MapsAPILoader } from '@agm/core';
 import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.component';
+import { ReportIssueComponent } from '../report-issue/report-issue.component';
 
 
 export interface JavaScriptInterface {
@@ -1289,17 +1291,28 @@ cancelCopyConfirm() {
 
     // Manage Direction Modal Call
     if (ModalStatusCall === "isFeedbackModal") {
-      $('#isFeedbackModal').toggleClass('show in');
+      // $('#isFeedbackModal').toggleClass('show in');
       
-      this._appContext.feedbackModal = true;
+      // this._appContext.feedbackModal = true;
       // this.comingSoonPopup();
+      this.dialog.open(FeedbackModalComponent, {
+        data:['admin',''],
+          // panelClass: "review-coming-popup",
+    
+          });
     }
 
     // Manage Direction Modal Call
     if (ModalStatusCall === "isReportIssueModal") {
-      $('#isReportIssueModal').toggleClass('show in');
-      this._appContext.reportIssueModal = true;
+      // $('#isReportIssueModal').toggleClass('show in');
+      // this._appContext.reportIssueModal = true;
       // this.comingSoonPopup();
+      
+      this.dialog.open(ReportIssueComponent, {
+        data:'admin',
+        // panelClass: "review-coming-popup",
+  
+        });
     }
 
   }

@@ -154,7 +154,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   serverlocationsocketstatus = "";
   servereventsocketstatus = "";
   firstReload = false;
-  newmarker = null;
+  newmarker:any = null;
   //  showsocket:boolean = false;
   ngOnInit() {
     const currentUrl = window.location.href;
@@ -875,7 +875,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
         }
 
         if (res?.addrApprPending) {
-          let addrpend = JSON.parse(res?.task?.pendingDirections);
+          let addrpend = JSON.parse(res?.addrApprPending?.directions);
           this.showcontentfornewaddress =
             "Awaiting approval for new address change";
           this.newmarker = {
@@ -990,7 +990,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
     //   }
     // },30000)
 
-    // Initialize delivery progress tracking
+   
+    
   }
 
   //near by locations
@@ -1246,7 +1247,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
           }
         }
         if (res?.addrApprPending) {
-          let addrpend = JSON.parse(res?.task?.pendingDirections);
+          let addrpend = JSON.parse(res?.addrApprPending?.directions);
           this.showcontentfornewaddress =
             "Awaiting approval for new address change";
           this.newmarker = {
@@ -1360,12 +1361,18 @@ export class DeliveryCustomerViewComponent implements OnInit {
   }
 
   feedbackPopup() {
-    this.dialog.open(CustomerReviewPopup, {
-      width: "500px",
-      height: "500px",
-      panelClass: "review-coming-popup",
-      data: [this.customerDetails, this.headerCompanyData],
-    });
+    // this.dialog.open(CustomerReviewPopup, {
+    //   width: "500px",
+    //   height: "500px",
+    //   panelClass: "review-coming-popup",
+    //   data: [this.customerDetails, this.headerCompanyData],
+    // });
+    this.dialog.open(FeedbackModalComponent, {
+      data: ['customer', this.headerCompanyData]
+      // panelClass: "review-coming-popup",
+
+      });
+  
   }
   comingSoonPopup() {
     this.dialog.open(FeatureComingSoonComponent, {

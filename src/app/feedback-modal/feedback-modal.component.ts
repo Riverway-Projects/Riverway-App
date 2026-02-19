@@ -24,6 +24,7 @@ export class FeedbackModalComponent implements OnInit {
 
 
   ngOnInit() {
+    console.log(this.data,"feedback data")
     //Form
 
     // this.feedbackForm = this.formBuilder.group({
@@ -101,7 +102,6 @@ console.log(this.feedbackForm,"this.feedbackForm")
       if (this.feedbackForm.invalid) {
           return;
       }
-      $('#isFeedbackModal').toggleClass('show in');
       console.log(this.feedbackForm.value);
     //   let reqfeedback = 
     //   {
@@ -110,34 +110,43 @@ console.log(this.feedbackForm,"this.feedbackForm")
     //     "type": this._appContext?.eventData?.eventCreator == this._appContext?.currentUser?.userUUID ? 'admin':'rider'
     // }
     const payload = {
-      ...this.feedbackForm.value,
-      type:
-        this._appContext?.eventData?.eventCreator ===
-        this._appContext?.currentUser?.userUUID
-          ? 'admin'
-          : 'rider'
+      ...this.feedbackForm.value
+      
     };
+    if(this.data[0] == "admin"){
+      payload.type = this._appContext?.eventData?.eventCreator ===
+      this._appContext?.currentUser?.userUUID
+        ? 'admin'
+        : 'rider';
+     this.logger.info("UI",`feed back request input admin/rider web`,payload);
+    }else{
+      this.logger.info("UI",`feed back request input customer web`,payload);
+    }
     console.log(this.feedbackForm.value,"reqfeedback")
-    this.logger.info("UI","feed back request input admin/rider web",payload);
-    this.trackerApiService.sendFeedBack(payload).subscribe((res:any)=>{
+   
+
+    this.trackerApiService.sendFeedBack(payload,this.data).subscribe((res:any)=>{
       this.logger.info("UI","feed back response admin/rider web",res);
       this.toastr.info(res?.message);
       this.feedbackForm.reset();
       this.submitted = false;
+      this.dialogRef.close();
     },
     err=>{
+      this.dialogRef.close();
       this.toastr.error(err?.error?.message);
       this.logger.error("UI", "feed back error admin/rider web", err?.error);
     }
     )
-      
+  
     
     
    
     //   this._api.updateUserDetails(userobj).subscribe((res) => {
     //   console.log(res,'Feedback updated');
     // });
-    this.closeModalWithComponent('isFeedbackModal')
+    // this.closeModalWithComponent('isFeedbackModal')
+    
     }
 
   // FormFeedBackData(FeedbackComment: string, FeedbackProviderName: string, FeedbackProviderPhoneNo: string, FeedbackProviderEmailID: string) {

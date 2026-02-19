@@ -86,3 +86,11 @@
     height: 400px !important;
     }
   }
+  @media screen and (min-width: 992px) {
+    ::ng-deep .mat-dialog-container {
+        min-width: 0px !important;
+        max-height: 100% !important;
+        resize: none !important;
+    }
+}
+

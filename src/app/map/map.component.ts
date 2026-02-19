@@ -2933,7 +2933,7 @@ getTaskassignData(i,status,ind){
 //     this._event.taskSubscribe(evTaskId);
 //       this.locservice.taskSubscribe(evTaskId);
 //     }
-    this.userListData[ind]['taskAssignList']=res?.taskList;
+    this.userListData[ind]['taskAssignList']=res?.data;
     this.loading = false;
  
   },
