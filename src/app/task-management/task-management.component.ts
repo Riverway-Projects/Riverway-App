@@ -521,7 +521,7 @@ companyaddressPopupFun(){
       console.log(this._appContext,"this.appContext")
       this.trackerEventLocation.listeners(this._appContext.eventToken,this._appContext.currentUser?.trackFrom);
       this._event.init(this._appContext.eventToken); 
-      this._logger.loggerinit(localStorage.getItem("trackertoken"), { user: res?.data?.userData, eventData: this._appContext.eventData });
+      // this._logger.loggerinit(localStorage.getItem("trackertoken"), { user: res?.data?.userData, eventData: this._appContext.eventData });
         localStorage.setItem("trackereventtoken",res?.data?.eventToken);
         let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
         this._logger.info("UI","task-management Event groupEventsSubscribe",edata);
@@ -530,9 +530,6 @@ companyaddressPopupFun(){
            this.trackerEventLocation.groupEventsSubscribe(edata);
         this.getsocketListen();
         this._api.getAllUsersForEvent().subscribe((users:any) => {
-          console.log('🟢 USERS API RAW RESPONSE:', users);
-          console.log('🟢 USERS DATA ARRAY:', users?.data);
-
           this._logger.info("UI","task-management getAllUsersForEvent Api call",users);
           let user = [];
           for(let i = 0; i < users?.data?.length;i++){
@@ -540,7 +537,7 @@ companyaddressPopupFun(){
             console.log(this._appContext?.eventData,users?.data[i]?.userUUID,"match")
             let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['data'][i]['userUUID'], userUUID: users['data'][i]['userUUID'],
             eventName: this._appContext.eventData['eventName'], userName: users['data'][i]['userName'], source: "web" };
-            this._logger.info("UI","task-management userEventsSubscribe",udata);
+            // this._logger.info("UI","task-management userEventsSubscribe",udata);
            this._event.userEventsSubscribe(udata);
           // this.trackerEventLocation.userEventsSubscribe(udata);
             if(this._appContext?.eventData?.eventCreator == users?.data[i]?.userUUID){

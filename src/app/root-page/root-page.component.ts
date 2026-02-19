@@ -258,11 +258,32 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       console.log(this.appContext,"this.appContext")
       this.trackerEventLocation.listeners(this.appContext.eventToken,this.appContext.currentUser?.trackFrom);
       this.event.init(this.appContext.eventToken);
-      if (environment.environment != 'local'){
-        this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: res?.data?.userData, eventData: this.appContext.eventData });
-      }
+      // if (environment.environment != 'local'){
+        // this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: res?.data?.userData, eventData: this.appContext.eventData });
+      // }
       this.appContext["nextDialog"] = "tracker";
       this.showTrackerDialog = true;
+
+      const {
+        token,              
+        ...safeUserData
+      } = res?.data?.userData || {};
+
+      const {
+        eventToken,   
+        ...safeData
+      } = res?.data || {};
+
+      const loggerPayload = {
+        ...res,
+        data: {
+          ...safeData,
+          userData: safeUserData
+        }
+      };
+      console.log('Logger payload:', loggerPayload);
+      this.logger.info("UI","join event api response",loggerPayload);
+
     },err=>{
       console.log(err,"error")
       this.loading = false;

@@ -328,7 +328,10 @@ export class AppComponent implements OnInit {
       this.checkDataAvailable = true;
     // })
     // if (environment.environment != 'local'){
-      // this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: data, eventData: this.appContext.eventData });
+      this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: data, eventData: this.appContext.eventData });
+      setTimeout(()=>{
+        this.logger.info("UI","bootstrap api response",data);
+      },2000)
     // }
   }
 
