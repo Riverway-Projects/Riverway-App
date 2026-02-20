@@ -32,21 +32,28 @@ export class ReportIssueComponent implements OnInit {
     //   feedbackPhoneno: ['',[Validators.pattern(/^\d{10}$/)]],
     //   feedbackEmailId: ['', [Validators.required, Validators.email]],
     // });
+    let phone = this.data?.phone || '';
+    // Remove +91 if present
+    if (phone.startsWith('+91')) {
+      phone = phone.replace('+91', '');
+    }
     this.feedbackForm = this.formBuilder.group({
       issue: ['', Validators.required],
       image: [null],
       // ratings: ['', Validators.required],
-      name: ['', Validators.required],
-      phone: ['', [Validators.pattern(/^\d{10}$/)]],
-      email: ['',
+      name: [this.data?.name, Validators.required],
+      phone: [phone ? phone:"", [Validators.pattern(/^\d{10}$/)]],
+      email: [this.data?.email ? this.data?.email:"",
           [
               
               Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)
             ]
       ]
-    }, {
-      validators: this.atLeastOneContactValidator
-    });
+    }
+    // , {
+    //   validators: this.atLeastOneContactValidator
+    // }
+    );
 //     var rating_length;
 //     //RatingJS
 //     $('.rating-container i').on('click', function () {
@@ -125,7 +132,7 @@ console.log(this.feedbackForm,"this.feedbackForm")
       if (this.feedbackForm.invalid) {
           return;
       }
-      $('#isFeedbackModal').toggleClass('show in');
+      // $('#isFeedbackModal').toggleClass('show in');
       console.log(this.feedbackForm.value);
 
       const formData = new FormData();
@@ -154,7 +161,7 @@ console.log(this.feedbackForm,"this.feedbackForm")
       if (this.selectedFile) {
         formData.append('image', this.selectedFile);
       }
-    if(this.data == "admin"){
+    if(this.data?.type == "admin"){
 
     
       formData.append(
@@ -180,7 +187,7 @@ console.log(this.feedbackForm,"this.feedbackForm")
     err=>{
       this.dialogRef.close();
       this.toastr.error(err?.error?.message);
-      if(this.data == "admin"){
+      if(this.data?.type == "admin"){
         this.logger.error("UI", "feed back error admin/rider web", err?.error);
       }else{
         this.logger.error("UI", "feed back error customer", err?.error);

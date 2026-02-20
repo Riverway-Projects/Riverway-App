@@ -46,12 +46,12 @@
               </div>
             </div>
             <!-- Cross-field Error -->
-            <div
+            <!-- <div
             *ngIf="feedbackForm.errors?.contactRequired"
             class="text-danger mt-2"
           >
             Either Phone number or Email ID is required
-          </div>
+          </div> -->
          
             <div class="form-group">
               <label>Issue</label>
@@ -89,7 +89,7 @@
           </div>
         </div>
 
-        <div class="modal-footer p-0 m-0 mt-5 custom-pad">
+        <div class="modal-footer p-0 m-0 mt-5 custom-pad border-0">
      
           <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isFeedbackModal')" >Submit</button> -->
           <button   (click)="FormFeedBackData()"  [disabled]="!feedbackForm.valid"  class="btn btn-primary  w-100 float-right mbl-btn m-0">Submit</button>

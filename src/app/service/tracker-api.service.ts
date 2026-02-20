@@ -1660,16 +1660,12 @@ exitGroup(data){
       withCredentials: true
     };
   
-    if (type[0] === "admin") {
-  
+    if (type?.type == "admin") {
       url = this.util.getApiUrl('feedback');
-  
     } else {
-  
       url = this.util.getCustomerUrl('feedback');
-  
       const headers = new HttpHeaders({
-        'Authorization': `Bearer ${type[1]?.token}`
+        'Authorization': `Bearer ${type?.token}`
       });
   
       options.headers = headers;   
@@ -1684,18 +1680,28 @@ exitGroup(data){
   }
   
   reportissue(data,type){
-    let url:any;
-    if(type == "admin"){
-      url = this.util.getApiUrl('report');
-    }else{
-      url = this.util.getCustomerUrl('report');
-    }
-    return this._http.post(url, data, {
+    let url: any;
+    let options: any = {
       withCredentials: true
-    }).pipe(tap( // Log the result or error
-      data => this.log('rider info added sucessfully!', data),
-      error => this.error('rider info added unsucessfully!', error)
-    ))
+    };
+  
+    if (type?.type == "admin") {
+      url = this.util.getApiUrl('report');
+    } else {
+      url = this.util.getCustomerUrl('report');
+      const headers = new HttpHeaders({
+        'Authorization': `Bearer ${type?.token}`
+      });
+  
+      options.headers = headers;   
+    }
+  
+    return this._http.post(url, data, options).pipe(
+      tap(
+        res => this.log('Feedback added successfully!', res),
+        error => this.error('Feedback failed!', error)
+      )
+    );
   }
  
 }

@@ -3,7 +3,7 @@
     <!--Company Details Popup Header HTML start-->  
 
       <div class="close-icon-div row position-relative">
-        <div class="popup-heading col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">Contact Us</div>       
+        <div class="popup-heading col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">Contact {{data?.company?.comName ? data?.company?.comName:'Company name is currently unavailable'}}</div>       
         <div class="hr"></div>
         <mat-icon class="close-btn" matDialogClose >close </mat-icon>  
       </div>
@@ -13,13 +13,17 @@
     <!--Company Details Popup Body HTML Start -->  
 
     <div  class="row content-scroll mt-3">
-    <!--Logo  HTML Start -->               
-    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">    
-        <div class="popup-logo-div">        
+    <!--Logo  HTML Start --> 
+    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6"> 
+      <button class="apply-btn apply-bg" color="primary" (click)="reportAIssuePopup()"><mat-icon class="mat-icon">report_problem</mat-icon> Report Technical Issues</button>       
+       </div>              
+    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">    
+        <div class="popup-logo-div"> 
             <img class="company-logo company-logo-popup m-0 p-0" src="{{data?.company?.comLogo ? data?.company?.comLogo:'../../assets/img/companyLogo-BG.svg'}}">
-            <p class="company-name-popup text-dark">{{data?.company?.comName ? data?.company?.comName:'Company Name Will Be Here Soon'}}</p>
-                <!-- {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}} -->
+            <!-- <p class="company-name-popup text-dark">{{data?.company?.comName ? data?.company?.comName:'Company name is currently unavailable'}}</p> -->
+                <!-- {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company name is currently unavailable'}} -->
         </div>  
+
       </div>
       <!-- <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
         <p>Compan Name: <span>Apple</span></p>
@@ -31,21 +35,21 @@
         <div class="row">
             <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                 <p class="lable-text">Mobile number</p>
-                <p class="lable-content">{{data?.company?.comPhone ? data?.company?.comPhone:'We will provide a mobile number shortly'}} 
+                <p class="lable-content">{{data?.company?.comPhone ? data?.company?.comPhone:'Mobile number is currently unavailable'}} 
                   <!-- {{data?.company?.comPhone ? data?.company?.comPhone:'We will provide an mobile number shortly'}} -->
                 </p>    
              </div>
              <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                 <p class="lable-text">Email</p>
-                <p class="lable-content">{{data?.company?.comEmail ? data?.company?.comEmail:'We will provide a email ID shortly'}}</p>
+                <p class="lable-content">{{data?.company?.comEmail ? data?.company?.comEmail:'Email address is currently unavailable'}}</p>
               </div>
               <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6 mt-2">
                 <p class="lable-text">Company Description</p>
-                <p class="lable-content">{{data?.company?.comDesc ? data?.company?.comDesc:'We will provide a description shortly'}}</p>
+                <p class="lable-content">{{data?.company?.comDesc ? data?.company?.comDesc:'Company description is currently unavailable'}}</p>
             </div>
               <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6 mt-2">
                 <p class="lable-text">Address</p>
-                <p class="lable-content">{{data?.company?.comAddr?.address  ? data?.company?.comAddr?.address :'We will provide a address shortly'}}</p>
+                <p class="lable-content">{{data?.company?.comAddr?.address  ? data?.company?.comAddr?.address :'Address information is currently unavailable'}}</p>
              </div>                      
         </div>                            
     </div>

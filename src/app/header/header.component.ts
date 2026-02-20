@@ -19,6 +19,7 @@ import {
   GoogleLoginProvider
 } from '@abacritt/angularx-social-login';
 import { Subscription } from "rxjs";
+import { ReportIssueComponent } from "../report-issue/report-issue.component";
 declare global {
   interface Window { google: any; }
 }
@@ -1261,10 +1262,27 @@ logout(){
 })
 
 export class CompanyDetailsPopup implements OnInit {
-  constructor(@Inject(MAT_DIALOG_DATA) public data: any) { }
+  constructor( public dialog: MatDialog,@Inject(MAT_DIALOG_DATA) public data: any,
+  public dialogRef: MatDialogRef<CompanyDetailsPopup>) { }
 
   ngOnInit() {
     console.log(this.data, "Customer data checking")
+  }
+  reportAIssuePopup(){
+    
+    let data ={
+      type:'customer',
+      name:this.data?.task?.custName,
+      phone:this.data?.task?.custMob,
+      email:this.data?.task?.custEmail,
+      token:this.data?.token
+    }
+  let reportdialog = this.dialog.open(ReportIssueComponent, {
+      data:data,
+      // panelClass: "review-coming-popup",
+
+      });
+      this.dialogRef.close();
   }
 
 

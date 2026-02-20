@@ -34,20 +34,27 @@ export class FeedbackModalComponent implements OnInit {
     //   feedbackPhoneno: ['',[Validators.pattern(/^\d{10}$/)]],
     //   feedbackEmailId: ['', [Validators.required, Validators.email]],
     // });
+    let phone = this.data?.phone || '';
+  // Remove +91 if present
+  if (phone.startsWith('+91')) {
+    phone = phone.replace('+91', '');
+  }
     this.feedbackForm = this.formBuilder.group({
       review: ['', Validators.required],
       ratings: ['', Validators.required],
-      name: ['', Validators.required],
-      phone: ['', [Validators.pattern(/^\d{10}$/)]],
-      email: ['',
+      name: [this.data?.name, Validators.required],
+      phone: [phone ? phone:"", [Validators.pattern(/^\d{10}$/)]],
+      email: [this.data.email ? this.data.email:"",
           [
               
               Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)
             ]
       ]
-    }, {
-      validators: this.atLeastOneContactValidator
-    });
+    }
+    // , {
+    //   validators: this.atLeastOneContactValidator
+    // }
+    );
 //     var rating_length;
 //     //RatingJS
 //     $('.rating-container i').on('click', function () {
@@ -113,7 +120,7 @@ console.log(this.feedbackForm,"this.feedbackForm")
       ...this.feedbackForm.value
       
     };
-    if(this.data[0] == "admin"){
+    if(this.data?.type == "admin"){
       payload.type = this._appContext?.eventData?.eventCreator ===
       this._appContext?.currentUser?.userUUID
         ? 'admin'

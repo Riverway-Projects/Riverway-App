@@ -1295,8 +1295,15 @@ cancelCopyConfirm() {
       
       // this._appContext.feedbackModal = true;
       // this.comingSoonPopup();
+      let data ={
+        type:'admin',
+        name:this.appContext?.currentUser?.userName,
+        phone:this.appContext?.currentUser?.phone,
+        email:this.appContext?.currentUser?.email,
+        token:''
+      }
       this.dialog.open(FeedbackModalComponent, {
-        data:['admin',''],
+        data:data,
           // panelClass: "review-coming-popup",
     
           });
@@ -1307,9 +1314,15 @@ cancelCopyConfirm() {
       // $('#isReportIssueModal').toggleClass('show in');
       // this._appContext.reportIssueModal = true;
       // this.comingSoonPopup();
-      
+      let data ={
+        type:'admin',
+        name:this.appContext?.currentUser?.userName,
+        phone:this.appContext?.currentUser?.phone,
+        email:this.appContext?.currentUser?.email,
+        token:''
+      }
       this.dialog.open(ReportIssueComponent, {
-        data:'admin',
+        data:data,
         // panelClass: "review-coming-popup",
   
         });
