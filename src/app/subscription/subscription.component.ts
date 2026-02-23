@@ -1,139 +1,89 @@
-import { Component, Inject, OnInit, ViewChild } from '@angular/core';
-import { ContextService } from '../service/context.service';
-import { TrackerApiService } from '../service/tracker-api.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
-import { Platform } from '@angular/cdk/platform';
+import { Component, Inject, OnInit, ViewChild } from "@angular/core";
+import { ContextService } from "../service/context.service";
+import { TrackerApiService } from "../service/tracker-api.service";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogRef,
+} from "@angular/material/dialog";
+import { HttpClient } from "@angular/common/http";
+import { Router } from "@angular/router";
+import { Platform } from "@angular/cdk/platform";
 
 declare var Razorpay: any;
 @Component({
-  selector: 'app-subscription',
-  templateUrl: './subscription.component.html',
-  styleUrls: ['./subscription.component.scss'],
+  selector: "app-subscription",
+  templateUrl: "./subscription.component.html",
+  styleUrls: ["./subscription.component.scss"],
 })
 export class SubscriptionComponent implements OnInit {
   userForm: FormGroup;
   planData;
-  loading:boolean= false;
+  loading: boolean = false;
   plansLoading = true;
   ctaLoading: string | null = null;
   pendingPlan: any = null;
   showFreeConfirm = false;
-  successBanner = { visible: false, message: '' };
+  successBanner = { visible: false, message: "" };
   successRedirectPending = false;
-  constructor(public dialog: MatDialog, public _appContext?: ContextService,
-    private _api?: TrackerApiService, private http?: HttpClient, private router?: Router,
-    public platform?: Platform) { }
+  constructor(
+    public dialog: MatDialog,
+    public _appContext?: ContextService,
+    private _api?: TrackerApiService,
+    private http?: HttpClient,
+    private router?: Router,
+    public platform?: Platform,
+  ) {}
 
   ngOnInit() {
-    console.log(this._appContext?.currentUser, "this.appContext?.currentUser")
+    console.log(this._appContext?.currentUser, "this.appContext?.currentUser");
     this._api.getSubscriptionlist().subscribe({
       next: (res: any) => {
-        console.log(res, "res checking")
+        console.log(res, "res checking");
         this.planData = res.data;
+        this.planData = this.planData.sort((a, b) => a.order - b.order);
         this.plansLoading = false;
       },
       error: (err) => {
         console.error("Failed to load plans", err);
         this.plansLoading = false;
-      }
-    })
-
-
+      },
+    });
   }
   userPopup(item) {
     const dialogRef = this.dialog.open(UserDetailsPopup, {
-      width: '400px !important',
-      height: '400px',
-      panelClass: 'user-details-popup'
+      width: "400px !important",
+      height: "400px",
+      panelClass: "user-details-popup",
     });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe((result) => {
       if (result) {
-        console.log('User Form Data:', item);
+        console.log("User Form Data:", item);
         // Do something with the returned data
         // this.paynow(result,item);
       }
     });
-
   }
 
-  // paynow(item,price,type, planId?){
-
-  //   const payload = {
-  //     ...item,
-  //     plan: type,
-  //     project:"Tracker",
-  //     amount: price // convert to paise
-  //   };
-  //     // ✅ If planId is passed, include it
-  // if (planId) {
-  //   payload.planId = planId;
-  // }
-  //   console.log(payload,"paylod req")
-  //   this.http.post<any>('http://localhost:3000/dev/order', payload)
-  //   .subscribe((order) => {
-  //     console.log(order,"order response")
-  //     const options = {
-  //       key: order.key,
-  //       amount: price,
-  //       currency: "INR",
-  //       name: "Tracker",
-  //       project:"Tracker",
-  //       description: type + " Subscription",
-  //       order_id: order.orderId,
-  //       notes: {                          // ✅ Add here
-  //         project: "Tracker",
-  //         plan: type,
-  //         customer_email: item.email
-  //       },
-  //       prefill: {
-  //         name: item.name,
-  //         email: item.email,
-  //         contact: item.mobile
-  //       },
-  //       handler: function (response: any) {
-  //         console.log(response,"response handler")
-  //         alert("Payment Success: " + response);
-  //       }
-  //     };
-
-  //     const rzp = new Razorpay(options);
-  //     rzp.open();
-  //   });
-
-
-
-  //   // const options: any = {
-  //   //   key: 'rzp_test_RIHqJiOFqMCuDH',
-  //   //   amount: 50000,
-  //   //   currency: 'INR',
-  //   //   name: 'Your App',
-  //   //   description: 'Test Transaction',
-  //   //   prefill: {
-  //   //     name: "venu",
-  //   //     email: "abc@gmail.com",
-  //   //     contact: "9182735315"
-  //   //   },
-  //   //   handler: (response: any) => {
-  //   //     console.log("Payment success:", response);
-  //   //   }
-  //   // };
-  //   // const rzp1 = new (window as any).Razorpay(options);
-  //   // rzp1.open();
-  // }
   paynow(plan: any, confirmed: boolean = false) {
-    console.log(plan, this._appContext?.currentUser, "→ Selected item and plan");
+    console.log(
+      plan,
+      this._appContext?.currentUser,
+      "→ Selected item and plan",
+    );
 
     if (this._appContext?.currentUser?.email === undefined) {
-      this._api.triggerVerifyEmail('show');
+      this._api.triggerVerifyEmail("show");
       return;
     }
 
     // Free/trial confirmation before activating
-    if ((plan?.price === 0 || plan?.name?.toLowerCase().includes('free')) && !confirmed) {
+    if (
+      (plan?.price === 0 || plan?.name?.toLowerCase().includes("free")) &&
+      !confirmed
+    ) {
       this.pendingPlan = plan;
       this.showFreeConfirm = true;
       return;
@@ -143,154 +93,179 @@ export class SubscriptionComponent implements OnInit {
     this.loading = true;
 
     const payload = {
-      ...this._appContext?.currentUser,
-      project: "Tracker",
-      plan: plan
+      planId: plan.id,
+      rpPlanId: plan.razorpayPlanId,
     };
+    
     console.log(payload, "payload checking");
 
-    this._api.createOrderByLambda(payload)
-      .subscribe({
-        next: (response: any) => {
-          // Free or trial plan — no payment required
-          if (response?.data?.data?.paymentId == null && response?.data?.data?.status == "active") {
-            this.loading = false;
-            this.ctaLoading = null;
-            this.successBanner = { visible: true, message: 'Free or trial plan activated successfully!' };
-            this.successRedirectPending = true;
-            console.log("Free plan activation:", response);
-            return;
-          }
-
-          const options = {
-            key: response.key,
-            subscription_id: response.subscriptionId,
-            name: "Tracker",
-            description:
-              "ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month until 24 Sep 2125. showing like this only will need add this one You can cancel your subscription anytime.",
-            notes: {
-              project: "Tracker",
-              plan: plan.name,
-              planId: plan.razorpayPlanId,
-              customer_email: this._appContext?.currentUser.email,
-            },
-            prefill: {
-              name: this._appContext?.currentUser.userName,
-              email: this._appContext?.currentUser.email,
-            },
-            theme: {
-              color: "#3399cc",
-            },
-            handler: (paymentResponse: any) => {
-              console.log("Payment Success:", paymentResponse);
-              console.log(paymentResponse?.razorpay_subscription_id, "paymentResponse?.razorpay_subscription_id");
-              this.ctaLoading = null;
-              this.loading = false;
-              this.pollSubscriptionStatus(paymentResponse?.razorpay_subscription_id);
-            }
+    this._api.createOrderByLambda(payload).subscribe({
+      next: (response: any) => {
+        // Free or trial plan — no payment required
+        if (
+          response?.data?.data?.paymentId == null &&
+          response?.data?.data?.status == "active"
+        ) {
+          this.loading = false;
+          this.ctaLoading = null;
+          this.successBanner = {
+            visible: true,
+            message: "Free or trial plan activated successfully!",
           };
-
-          const rzp = new Razorpay(options);
-          rzp.open();
-          this.loading = false;
-          this.ctaLoading = null;
-        },
-        error: (error) => {
-          console.error("Payment Error:", error);
-          this.loading = false;
-          this.ctaLoading = null;
+          this.successRedirectPending = true;
+          console.log("Free plan activation:", response);
+          return;
         }
-      });
+
+        const options = {
+          key: response.key,
+          subscription_id: response.subscriptionId,
+          name: "Tracker",
+          description:
+            "ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month until 24 Sep 2125. showing like this only will need add this one You can cancel your subscription anytime.",
+          notes: {
+            project: "Tracker",
+            plan: plan.name,
+            planId: plan.razorpayPlanId,
+            customer_email: this._appContext?.currentUser.email,
+          },
+          prefill: {
+            name: this._appContext?.currentUser.userName,
+            email: this._appContext?.currentUser.email,
+          },
+          theme: {
+            color: "#3399cc",
+          },
+          handler: (paymentResponse: any) => {
+            console.log("Payment Success:", paymentResponse);
+            console.log(
+              paymentResponse?.razorpay_subscription_id,
+              "paymentResponse?.razorpay_subscription_id",
+            );
+            this.ctaLoading = null;
+            this.loading = false;
+            this.pollSubscriptionStatus(
+              paymentResponse?.razorpay_subscription_id,
+            );
+          },
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+        this.loading = false;
+        this.ctaLoading = null;
+      },
+      error: (error) => {
+        console.error("Payment Error:", error);
+        this.loading = false;
+        this.ctaLoading = null;
+      },
+    });
   }
 
-  pollSubscriptionStatus(subscriptionId: string, maxAttempts = 15, delayMs = 10000) {
+  pollSubscriptionStatus(
+    subscriptionId: string,
+    maxAttempts = 15,
+    delayMs = 10000,
+  ) {
     let attempt = 0;
-  this.loading = true;
+    this.loading = true;
     const checkStatus = () => {
       attempt++;
       console.log(`🔁 Checking subscription status (attempt ${attempt})...`);
-  //need to add tracker endpoint here
-      this._api.getSubscriptionByEmail(this._appContext.currentUser?.email).subscribe({
-        next: (res: any) => {
-          console.log(res,subscriptionId,"subscription res checking")
-          if (res?.data?.subscriptionId == subscriptionId) {
-            this.loading = false;
-            console.log("✅ Subscription activated via webhook:", res);
-              this.successBanner = { visible: true, message: 'Subscription activated successfully!' };
-            this.successRedirectPending = true;
-          } else if (attempt < maxAttempts) {
-            console.log("⏳ Still processing, retrying...");
-            setTimeout(checkStatus, delayMs);
-          } else {
-            this.loading = false;
-            console.warn("⚠️ Subscription still not active after waiting. Please refresh later.");
-            this.successBanner = { visible: true, message: 'Payment received. Activation is processing — please refresh in a few seconds.' };
-          }
-        },
-        error: (err) => {
-          console.error("❌ Error fetching subscription:", err);
-          if (attempt < maxAttempts) {
-            setTimeout(checkStatus, delayMs);
-          } else {
-            this.successBanner = { visible: true, message: 'Something went wrong while verifying subscription.' };
-            this.loading = false;
-          }
-        }
-      });
+      //need to add tracker endpoint here
+      this._api
+        .getSubscriptionByEmail(this._appContext.currentUser?.email)
+        .subscribe({
+          next: (res: any) => {
+            console.log(res, subscriptionId, "subscription res checking");
+            if (res?.data?.subscriptionId == subscriptionId) {
+              this.loading = false;
+              console.log("✅ Subscription activated via webhook:", res);
+              this.successBanner = {
+                visible: true,
+                message: "Subscription activated successfully!",
+              };
+              this.successRedirectPending = true;
+            } else if (attempt < maxAttempts) {
+              console.log("⏳ Still processing, retrying...");
+              setTimeout(checkStatus, delayMs);
+            } else {
+              this.loading = false;
+              console.warn(
+                "⚠️ Subscription still not active after waiting. Please refresh later.",
+              );
+              this.successBanner = {
+                visible: true,
+                message:
+                  "Payment received. Activation is processing — please refresh in a few seconds.",
+              };
+            }
+          },
+          error: (err) => {
+            console.error("❌ Error fetching subscription:", err);
+            if (attempt < maxAttempts) {
+              setTimeout(checkStatus, delayMs);
+            } else {
+              this.successBanner = {
+                visible: true,
+                message: "Something went wrong while verifying subscription.",
+              };
+              this.loading = false;
+            }
+          },
+        });
     };
-  
+
     checkStatus();
   }
-  
 
   cancelSubscription(item) {
-
     const dialogRef = this.dialog.open(CancelSubscriptionPopup, {
-      width: '600px !important',
-      height: '500px',
-      panelClass: 'cancelSubscription-popup'
+      width: "600px !important",
+      height: "500px",
+      panelClass: "cancelSubscription-popup",
     });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe((result) => {
       if (result?.type === "submit") {
-        console.log('User Form Data:', item);
-
+        console.log("User Form Data:", item);
 
         const cancel = {
-          subscription_id: this._appContext?.currentUser?.subscription?.subscriptionId
-        }
+          subscription_id:
+            this._appContext?.currentUser?.subscription?.subscriptionId,
+        };
         // this.http.post<any>('https://qyhgvxwnu1.execute-api.ap-south-1.amazonaws.com/dev/cancel-subscription', cancel)
-        this._api.cancelSubscriptionByLambda(cancel)
-          .subscribe((response) => {
-            // console.log(response, "cancel response")
-            this.router.navigate([""]);
-          })
+        this._api.cancelSubscriptionByLambda(cancel).subscribe((response) => {
+          // console.log(response, "cancel response")
+          this.router.navigate([""]);
+        });
       }
     });
   }
 
-  shareMail(){
+  shareMail() {
     // const subject = `${this.EVENTNAME} - Join the Tracker`;
     // const body = `Hi,\n\nPlease join ${this.EVENTNAME} using the link below:\n\n${this.SHARE_URL}\n\nThanks,\nTracker Team`;
-    const to = 'abc@gmail.com'
+    const to = "abc@gmail.com";
     if (!this.platform.ANDROID && !this.platform.IOS) {
-            // window.open(`https://mail.google.com/mail/u/0/?fs=1
-            // &body=${encodeURIComponent( this.SHARE_URL)}&tf=cm`);
-            window.open(
-              `https://mail.google.com/mail/u/0/?fs=1&tf=cm` +
-              `&to=${encodeURIComponent(to)}` +
-              `&subject=${encodeURIComponent('')}` +
-              `&body=${encodeURIComponent('')}`
-            );
-            // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
-          } else if (this.platform.ANDROID || this.platform.IOS) {
-            // const subject = `${this.EVENTNAME} - Join the Tracker`;
-            // const body = `You are invited to join ${this.EVENTNAME}.\n\nClick the link below to join:\n${this.SHARE_URL}\n\nThanks.`;
-            
-            window.open(
-              `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('')}&body=${encodeURIComponent('')}`
-            );
-          }
+      // window.open(`https://mail.google.com/mail/u/0/?fs=1
+      // &body=${encodeURIComponent( this.SHARE_URL)}&tf=cm`);
+      window.open(
+        `https://mail.google.com/mail/u/0/?fs=1&tf=cm` +
+          `&to=${encodeURIComponent(to)}` +
+          `&subject=${encodeURIComponent("")}` +
+          `&body=${encodeURIComponent("")}`,
+      );
+      // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
+    } else if (this.platform.ANDROID || this.platform.IOS) {
+      // const subject = `${this.EVENTNAME} - Join the Tracker`;
+      // const body = `You are invited to join ${this.EVENTNAME}.\n\nClick the link below to join:\n${this.SHARE_URL}\n\nThanks.`;
+
+      window.open(
+        `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("")}&body=${encodeURIComponent("")}`,
+      );
+    }
   }
 
   confirmFreeTrial() {
@@ -306,32 +281,28 @@ export class SubscriptionComponent implements OnInit {
   }
 
   dismissSuccess() {
-    this.successBanner = { visible: false, message: '' };
+    this.successBanner = { visible: false, message: "" };
     if (this.successRedirectPending) {
       this.successRedirectPending = false;
       this.router.navigate([""]);
     }
   }
-
-
-
 }
 //User Details Popup Start
 
 @Component({
-  selector: 'user-details',
-  templateUrl: './user-details-popup.html',
-  styleUrls: ['./subscription.component.scss', '../map/style-iw.css']
+  selector: "user-details",
+  templateUrl: "./user-details-popup.html",
+  styleUrls: ["./subscription.component.scss", "../map/style-iw.css"],
 })
-
 export class UserDetailsPopup implements OnInit {
   userForm: FormGroup;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
     private dialogRef: MatDialogRef<UserDetailsPopup>,
-    private formBuilder: FormBuilder
-  ) { }
+    private formBuilder: FormBuilder,
+  ) {}
 
   ngOnInit() {
     this.createUserForm();
@@ -345,26 +316,26 @@ export class UserDetailsPopup implements OnInit {
     this.userForm = this.formBuilder.group({
       name: [null, [Validators.required]],
       email: [null, [Validators.required, Validators.pattern(emailRegex)]],
-      mobile: [null, [Validators.required, Validators.pattern(mobilePattern)]]
+      mobile: [null, [Validators.required, Validators.pattern(mobilePattern)]],
     });
   }
 
   getErrorEmail() {
-    const emailControl = this.userForm.get('email');
-    return emailControl.hasError('required')
-      ? 'Email is required'
-      : emailControl.hasError('pattern')
-        ? 'Not a valid email address'
-        : '';
+    const emailControl = this.userForm.get("email");
+    return emailControl.hasError("required")
+      ? "Email is required"
+      : emailControl.hasError("pattern")
+        ? "Not a valid email address"
+        : "";
   }
 
   getErrorMobile() {
-    const mobileControl = this.userForm.get('mobile');
-    return mobileControl.hasError('required')
-      ? 'Mobile is required'
-      : mobileControl.hasError('pattern')
-        ? 'Not a valid mobile number'
-        : '';
+    const mobileControl = this.userForm.get("mobile");
+    return mobileControl.hasError("required")
+      ? "Mobile is required"
+      : mobileControl.hasError("pattern")
+        ? "Not a valid mobile number"
+        : "";
   }
 
   cancelUserForm() {
@@ -374,7 +345,7 @@ export class UserDetailsPopup implements OnInit {
 
   submitUserForm() {
     if (this.userForm.valid) {
-      console.log('Form Submitted:', this.userForm.value);
+      console.log("Form Submitted:", this.userForm.value);
       this.dialogRef.close(this.userForm.value); // Send data back to parent
     }
   }
@@ -384,21 +355,18 @@ export class UserDetailsPopup implements OnInit {
 //Cancel Subscription Popup Start
 
 @Component({
-  selector: 'cancelSubscription-popup',
-  templateUrl: './cancelSubscription-popup.html',
-  styleUrls: ['./subscription.component.scss', '../map/style-iw.css']
+  selector: "cancelSubscription-popup",
+  templateUrl: "./cancelSubscription-popup.html",
+  styleUrls: ["./subscription.component.scss", "../map/style-iw.css"],
 })
-
 export class CancelSubscriptionPopup implements OnInit {
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private dialogRef: MatDialogRef<CancelSubscriptionPopup>
-  ) { }
+    private dialogRef: MatDialogRef<CancelSubscriptionPopup>,
+  ) {}
 
-  ngOnInit() {
-
-  }
+  ngOnInit() {}
   cancelSubscription() {
-    this.dialogRef.close({ type: "submit", data: this.data })
+    this.dialogRef.close({ type: "submit", data: this.data });
   }
 }
