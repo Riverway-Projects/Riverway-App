@@ -8,9 +8,13 @@
   </div>
   <div class="main-container-holder">
 
-    <app-header></app-header>
+    <app-header [planDaysRemaining]="planDaysRemaining"></app-header>
 
     <div class="root-page align-items-center">
+      <div class="plan-expire-notification" *ngIf="planDaysRemaining !== null && planDaysRemaining <= 3">
+         Your {{ appContext.currentUser?.entitlement?.planId }} plan will renew in
+        {{ planDaysRemaining }} day{{ planDaysRemaining === 1 ? '' : 's' }}
+      </div>
       <!-- *ngIf="appContext.currentUser" -->
       <!--Udhay sir told to hide this meeting app UI on 5-12-2022 start-->
       <!-- <div class="meeting-handles">

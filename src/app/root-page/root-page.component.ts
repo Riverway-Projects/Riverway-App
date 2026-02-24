@@ -98,6 +98,19 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   disableJoinButtons = false;
   allEventsData = [];
   newCreateUser:boolean = false;
+
+  // Computes remaining days for current entitlement; null when unavailable/invalid.
+  get planDaysRemaining(): number | null {
+    const expiresAt = this.appContext?.currentUser?.entitlement?.expiresAt;
+    if (!expiresAt) return null;
+
+    const expiry = moment(expiresAt);
+    if (!expiry.isValid()) return null;
+
+    const today = moment().startOf("day");
+    const daysLeft = expiry.startOf("day").diff(today, "days");
+    return daysLeft >= 0 ? daysLeft : 0;
+  }
   constructor(
     private router: Router,
     private rtc: RtcService,

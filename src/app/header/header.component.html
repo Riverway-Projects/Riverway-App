@@ -164,6 +164,13 @@
     <i class="fa fa-user"></i>
     <span>Hi {{appContext.currentUser?.userName}}</span>  
   </button>
+  <button mat-menu-item *ngIf="appContext.currentUser?.entitlement?.planId">
+    <i class="fa fa-money"></i>
+    <span>
+      {{appContext.currentUser?.entitlement?.planId}} - {{appContext.currentUser?.entitlement?.status}}
+      <span *ngIf="planDaysRemaining !== null"> ({{ planDaysRemaining }} day{{ planDaysRemaining === 1 ? '' : 's' }} left)</span>
+    </span>
+  </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
     <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test438</span></span>  

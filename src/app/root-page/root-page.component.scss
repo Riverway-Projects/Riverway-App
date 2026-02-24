@@ -18,13 +18,13 @@
     width: 100%;
     // grid-template-rows: $header-height 0 calc(100vh - #{$header-height});
   }
-.custom-btn-handles{
+  .custom-btn-handles {
     // width: 100%;
     width: clamp(200px, 30%, 350px);
     display: grid;
     grid-template-columns: none;
     grid-gap: 0;
-}
+  }
   .sidebar-backdrop {
     height: 100%;
     width: 100%;
@@ -164,9 +164,22 @@
   img {
     width: 150px;
   }
-.full-width{
-  width: 100%;
-}
+
+  .plan-expire-notification {
+    position: absolute;
+    background: #f68619;
+    text-align: center;
+    padding: 5px 0;
+    top: 52px;
+    width: 100%;
+    left: 0;
+    color: white;
+    font-weight: bold;
+  }
+
+  .full-width {
+    width: 100%;
+  }
   .welcome-sub {
     font-size: 22px;
     font-weight: 400;
@@ -257,7 +270,7 @@
         }
 
         &:disabled {
-          background: #EBEBE4;
+          background: #ebebe4;
           color: #3337;
           cursor: not-allowed;
           pointer-events: none;

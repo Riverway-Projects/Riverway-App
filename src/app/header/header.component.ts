@@ -13,6 +13,7 @@ import { DomSanitizer } from "@angular/platform-browser";
 import { LoggerService } from "../service/logger/logger.service";
 import { FormControl, Validators } from "@angular/forms";
 import { LocationEventService } from "../service/tracker-location.service";
+import * as moment from "moment";
 import {
   SocialAuthService,
   SocialUser,
@@ -95,6 +96,18 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   registerError = false;
   @Output() customerUpdateAddress = new EventEmitter<any>();
   private verifyEmailSub?: Subscription;
+
+  get planDaysRemaining(): number | null {
+    const expiresAt = this.appContext?.currentUser?.entitlement?.expiresAt;
+    if (!expiresAt) return null;
+
+    const expiry = moment(expiresAt);
+    if (!expiry.isValid()) return null;
+
+    const today = moment().startOf("day");
+    const daysLeft = expiry.startOf("day").diff(today, "days");
+    return daysLeft >= 0 ? daysLeft : 0;
+  }
   constructor(
     public appContext: ContextService,
     // private dialog: MatDialog,

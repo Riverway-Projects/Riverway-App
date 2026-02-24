@@ -1577,8 +1577,8 @@ exitGroup(data){
       error => this.error('rider info added unsucessfully!', error)
     ))
   }
-  getSubscriptionByEmail(email){
-    let url = this.util.getTrackerApiSocketUrl(`payment/subscription?email=${email}`);
+  getSubscription(userUUID){
+    let url = this.util.getTrackerApiSocketUrl(`payment/subscription?userUUID=${userUUID}`);
     return this._http.get(url, {
       withCredentials: true
     }).pipe(
