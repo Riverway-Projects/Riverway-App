@@ -104,6 +104,7 @@ usersLoaded = false;
   @ViewChild('addressInput') addressInput!: ElementRef<HTMLInputElement>;
   @ViewChild('pickupInput') pickupInput!: ElementRef<HTMLInputElement>;
   @ViewChildren('tabLabel') tabLabels!: QueryList<ElementRef>;
+  isLocationDenied: boolean;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
     private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService,
@@ -178,25 +179,25 @@ usersLoaded = false;
   
       // })
       //get nearest places with user allowed or denied location
-this.mapsAPILoader.load().then(() => {
-  if ("geolocation" in navigator) {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        // ✅ User allowed location
-        this.initializeLocation(position.coords.latitude, position.coords.longitude);
+// this.mapsAPILoader.load().then(() => {
+//   if ("geolocation" in navigator) {
+//     navigator.geolocation.getCurrentPosition(
+//       (position) => {
+//         // ✅ User allowed location
+//         this.initializeLocation(position.coords.latitude, position.coords.longitude);
        
        
-      },
-      (error) => {
-        console.warn("User denied location — getting IP-based location...");
-        this.getLocationFromIP(''); // 🧠 Dynamic fallback
-      },
-      { timeout: 7000 }
-    );
-  } else {
-    this.getLocationFromIP('');
-  }
-});
+//       },
+//       (error) => {
+//         console.warn("User denied location — getting IP-based location...");
+//         this.getLocationFromIP(''); // 🧠 Dynamic fallback
+//       },
+//       { timeout: 7000 }
+//     );
+//   } else {
+//     this.getLocationFromIP('');
+//   }
+// });
     
       this.filteredOptions = this.myControl.valueChanges
       .pipe(
@@ -348,25 +349,234 @@ closeRejectedList(item: any) {
 //reject task list end
 
    //near by locations
-   initializeLocation(lat: number, lng: number) {
+  //  initializeLocation(lat: number, lng: number) {
+  //   const OFFSET = 0.1;
+  //   const bounds = new google.maps.LatLngBounds(
+  //     new google.maps.LatLng(lat - OFFSET, lng - OFFSET),
+  //     new google.maps.LatLng(lat + OFFSET, lng + OFFSET)
+  //   );
+
+  //   this.autocompleteOptions = {
+  //     location: new google.maps.LatLng(lat, lng),
+  //     radius: 60000, // 60km bias
+  //     bounds: bounds,
+  //     strictBounds: false,
+  //   };
+
+  //   console.log("✅ Using location:", lat, lng);
+    
+  // }
+
+  // getLocationFromIP(type) {
+  //   this.http.get("https://ipapi.co/json/").subscribe({
+  //     next: (res: any) => {
+  //       console.log(res,"res location")
+  //       if (res && res.latitude && res.longitude) {
+  //         if(type === 'pickup'){
+  //           this.mapService.getGeoLocation({ lat: res.latitude, lng: res.longitude })
+  //           .pipe(catchError(() => of('')))
+  //           .subscribe(address => {
+  //            console.log(address,"address checking")
+  //            this.pickupCurrentLocation = {
+  //             lat:res.latitude,
+  //             lon:res.longitude,
+  //             address:address
+  //           }
+  //           this.currentAddrespickup = {
+  //             lat:res.latitude,
+  //             lon:res.longitude,
+  //             addr:address
+  //           }
+  //           console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
+  //           this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
+  //           this.showPredefined = false;
+  //           this.noAddressFoundpickup = false;
+  //           this.finaladdrshowpickup = false;
+
+  //           });
+          
+  //         }else{
+  //         this.initializeLocation(res.latitude, res.longitude);
+  //       }
+  //       } else {
+  //         console.warn("IP location not available");
+  //       }
+  //     },
+  //     error: (err) => {
+  //       console.error("Failed to get IP location:", err);
+  //     }
+  //   });
+  // }
+ 
+  // pickupCurrentLoc() {
+  //   // Trigger immediately (non-blocking)
+  //   this.mapsAPILoader.load().then(() => {
+  
+  //     if (!("geolocation" in navigator)) {
+  //       this.getLocationFromIP('pickup');
+  //       return;
+  //     }
+  
+  //     navigator.geolocation.getCurrentPosition(
+  
+  //       async (position) => {
+  //         console.log(position, "position checking");
+  
+  //         const address = await firstValueFrom(
+  //           this.mapService.getGeoLocation({
+  //             lat: position.coords.latitude,
+  //             lng: position.coords.longitude
+  //           }).pipe(catchError(() => of('')))
+  //         );
+  
+  //         // Update ONLY if user has not typed already
+  //         if (!this.assignTaskForm.get('pickupaddress')?.value) {
+  
+  //           this.pickupCurrentLocation = {
+  //             lat: position.coords.latitude,
+  //             lon: position.coords.longitude,
+  //             address
+  //           };
+  
+  //           this.currentAddrespickup = {
+  //             lat: position.coords.latitude,
+  //             lon: position.coords.longitude,
+  //             addr: address
+  //           };
+  
+  //           this.assignTaskForm
+  //             .get('pickupaddress')
+  //             ?.setValue(address);
+  
+  //           this.showPredefined = false;
+  //           this.noAddressFoundpickup = false;
+  //           this.finaladdrshowpickup = false;
+  //         }
+  //       },
+  
+  //       (error) => {
+  //         console.warn('Geolocation error:', error.code);
+  
+  //         // 🚫 fallback ONLY if user denied
+  //         if (error.code === error.PERMISSION_DENIED) {
+  //           this.getLocationFromIP('pickup');
+  //         }
+  //       },
+  
+  //       {
+  //         enableHighAccuracy: true
+  //         // ❌ no timeout here
+  //       }
+  //     );
+  //   });
+  // }
+
+
+   initializeLocation(lat?: number, lng?: number) {
+
+    // If no lat/lng → No bias (normal global search)
+    if (!lat || !lng) {
+      console.log("⚠️ No location bias applied");
+      this.autocompleteOptions = {
+        strictBounds: false
+      };
+      return;
+    }
+  
     const OFFSET = 0.1;
+  
     const bounds = new google.maps.LatLngBounds(
       new google.maps.LatLng(lat - OFFSET, lng - OFFSET),
       new google.maps.LatLng(lat + OFFSET, lng + OFFSET)
     );
-
+  
     this.autocompleteOptions = {
       location: new google.maps.LatLng(lat, lng),
-      radius: 60000, // 60km bias
+      radius: 60000,
       bounds: bounds,
       strictBounds: false,
     };
-
+  
     console.log("✅ Using location:", lat, lng);
-    
-  }
 
+  }
+  
+  getBrowserLocation() {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        this.isLocationDenied = false;
+        this.initializeLocation(position.coords.latitude, position.coords.longitude);
+      },
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          this.isLocationDenied = true;
+        }
+        this.initializeLocation();
+      },
+      { timeout: 7000 }
+    );
+  }
+  
+  pickupCurrentLoc() {
+    this.mapsAPILoader.load().then(() => {
+  
+      // If browser does not support geolocation
+      if (!("geolocation" in navigator)) {
+        this.isLocationDenied = true;
+        return;
+      }
+  
+      // If already denied earlier, block
+      if (this.isLocationDenied) {
+        return;
+      }
+  
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+  
+          this.isLocationDenied = false; // permission allowed
+  
+          const address = await firstValueFrom(
+            this.mapService.getGeoLocation({
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude
+            }).pipe(catchError(() => of('')))
+          );
+  
+          if (!this.assignTaskForm.get('pickupaddress')?.value) {
+            this.pickupCurrentLocation = {
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              address
+            };
+  
+            this.currentAddrespickup = {
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              addr: address
+            };
+  
+            this.assignTaskForm.get('pickupaddress')?.setValue(address);
+            this.showPredefined = false;
+            this.noAddressFoundpickup = false;
+            this.finaladdrshowpickup = false;
+          }
+        },
+        (error) => {
+          console.warn('Geolocation error:', error.code);
+  
+          if (error.code === error.PERMISSION_DENIED) {
+            this.isLocationDenied = true; // 🚫 mark denied
+          }
+        },
+        { enableHighAccuracy: true }
+      );
+  
+    });
+  }
+  
   getLocationFromIP(type) {
+    // 🌐 Use a free IP geolocation API (dynamic)
     this.http.get("https://ipapi.co/json/").subscribe({
       next: (res: any) => {
         console.log(res,"res location")
@@ -395,6 +605,8 @@ closeRejectedList(item: any) {
             });
           
           }else{
+
+      
           this.initializeLocation(res.latitude, res.longitude);
         }
         } else {
@@ -404,69 +616,6 @@ closeRejectedList(item: any) {
       error: (err) => {
         console.error("Failed to get IP location:", err);
       }
-    });
-  }
- 
-  pickupCurrentLoc() {
-    // Trigger immediately (non-blocking)
-    this.mapsAPILoader.load().then(() => {
-  
-      if (!("geolocation" in navigator)) {
-        this.getLocationFromIP('pickup');
-        return;
-      }
-  
-      navigator.geolocation.getCurrentPosition(
-  
-        async (position) => {
-          console.log(position, "position checking");
-  
-          const address = await firstValueFrom(
-            this.mapService.getGeoLocation({
-              lat: position.coords.latitude,
-              lng: position.coords.longitude
-            }).pipe(catchError(() => of('')))
-          );
-  
-          // Update ONLY if user has not typed already
-          if (!this.assignTaskForm.get('pickupaddress')?.value) {
-  
-            this.pickupCurrentLocation = {
-              lat: position.coords.latitude,
-              lon: position.coords.longitude,
-              address
-            };
-  
-            this.currentAddrespickup = {
-              lat: position.coords.latitude,
-              lon: position.coords.longitude,
-              addr: address
-            };
-  
-            this.assignTaskForm
-              .get('pickupaddress')
-              ?.setValue(address);
-  
-            this.showPredefined = false;
-            this.noAddressFoundpickup = false;
-            this.finaladdrshowpickup = false;
-          }
-        },
-  
-        (error) => {
-          console.warn('Geolocation error:', error.code);
-  
-          // 🚫 fallback ONLY if user denied
-          if (error.code === error.PERMISSION_DENIED) {
-            this.getLocationFromIP('pickup');
-          }
-        },
-  
-        {
-          enableHighAccuracy: true
-          // ❌ no timeout here
-        }
-      );
     });
   }
   
@@ -567,24 +716,62 @@ companyaddressPopupFun(){
           
               //     })
               //get nearest places with user allowed or denied location
-this.mapsAPILoader.load().then(() => {
-  if ("geolocation" in navigator) {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        // ✅ User allowed location
-        this.initializeLocation(position.coords.latitude, position.coords.longitude);
+// this.mapsAPILoader.load().then(() => {
+//   if ("geolocation" in navigator) {
+//     navigator.geolocation.getCurrentPosition(
+//       (position) => {
+//         // ✅ User allowed location
+//         this.initializeLocation(position.coords.latitude, position.coords.longitude);
         
        
-      },
-      (error) => {
-        console.warn("User denied location — getting IP-based location...");
-        this.getLocationFromIP(''); // 🧠 Dynamic fallback
-      },
-      { timeout: 7000 }
-    );
-  } else {
-    this.getLocationFromIP('');
+//       },
+//       (error) => {
+//         console.warn("User denied location — getting IP-based location...");
+//         this.getLocationFromIP(''); // 🧠 Dynamic fallback
+//       },
+//       { timeout: 7000 }
+//     );
+//   } else {
+//     this.getLocationFromIP('');
+//   }
+// });
+this.mapsAPILoader.load().then(async () => {
+
+  if (!('geolocation' in navigator)) {
+    this.isLocationDenied = true;
+    this.initializeLocation();
+    return;
   }
+
+  try {
+    const permission = await navigator.permissions.query({
+      name: 'geolocation' as PermissionName
+    });
+
+    console.log('Permission state:', permission.state);
+
+    if (permission.state === 'granted') {
+      // Already allowed
+      this.getBrowserLocation();
+    }
+
+    else if (permission.state === 'prompt') {
+      // Only now trigger popup
+      this.getBrowserLocation();
+    }
+
+    else if (permission.state === 'denied') {
+      // Permanently denied → DO NOT call getCurrentPosition
+      this.isLocationDenied = true;
+      this.initializeLocation();
+      console.log("🚫 Location permanently denied");
+    }
+
+  } catch (err) {
+    console.error("Permission API not supported", err);
+    this.initializeLocation();
+  }
+
 });
             }else{
               let taskri = users?.data[i];
