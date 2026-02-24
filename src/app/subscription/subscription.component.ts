@@ -141,7 +141,7 @@ export class SubscriptionComponent implements OnInit {
               "paymentResponse?.razorpay_subscription_id",
             );
             this.ctaLoading = null;
-            this.loading = false;
+            // this.loading = false;
             this.pollSubscriptionStatus(
               paymentResponse?.razorpay_subscription_id,
             );
@@ -150,7 +150,7 @@ export class SubscriptionComponent implements OnInit {
 
         const rzp = new Razorpay(options);
         rzp.open();
-        this.loading = false;
+        // this.loading = false;
         this.ctaLoading = null;
       },
       error: (error) => {
@@ -163,7 +163,7 @@ export class SubscriptionComponent implements OnInit {
 
   pollSubscriptionStatus(
     subscriptionId: string,
-    maxAttempts = 15,
+    maxAttempts = 5,
     delayMs = 10000,
   ) {
     let attempt = 0;
