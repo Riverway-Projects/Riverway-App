@@ -161,6 +161,7 @@ import { PrivacyComponent } from './privacy/privacy.component';
 import { FaqComponent } from './faq/faq.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatBadgeModule } from '@angular/material/badge';
+import { SuReportComponent } from './su-report/su-report.component';
 import {
   SocialLoginModule,
   SocialAuthServiceConfig,
@@ -219,6 +220,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     AfterDeliverdOrderComponent,
     TaskManagementComponent,
     ReportsComponent,
+    SuReportComponent,
     DonutChartComponent,
     LineChartComponent,
     MarkerComponent,

@@ -1589,6 +1589,18 @@ exitGroup(data){
     );
   }
 
+  getSuReport() {
+    const url = `${this.util.apiURL}/su/report`;
+    return this._http.get(url, {
+      withCredentials: true
+    }).pipe(
+      tap(
+        data => this.log('get su report', data),
+        error => this.error('get su report', error)
+      )
+    );
+  }
+
 
   // Customer Notification Preference Methods
   setCustomerNotificationPreferences(data: any, token: string) {

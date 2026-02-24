@@ -1,0 +1,121 @@
+<div class="su-report">
+  <div class="heading">
+    <div>
+      <h2>SU Report</h2>
+      <p class="subtitle" *ngIf="currentEvent">
+        Viewing {{ currentEvent.eventName }} ({{ currentEvent.eventUUID }})
+      </p>
+    </div>
+    <button class="ghost" type="button" (click)="loadReport()" [disabled]="loading">
+      {{ loading ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="info">Loading report...</div>
+  <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+  <div *ngIf="!loading && !events.length" class="info">No events found.</div>
+
+  <div *ngIf="!loading && events.length" class="filters">
+    <label class="filter">
+      <span>Event</span>
+      <select [(ngModel)]="selectedEventId" (ngModelChange)="onEventChange($event)">
+        <option *ngFor="let event of events" [value]="event.eventUUID">
+          {{ event.eventName || event.eventUUID }}
+        </option>
+      </select>
+    </label>
+
+    <label class="filter">
+      <span>User</span>
+      <select [(ngModel)]="selectedUserId" (ngModelChange)="onUserChange($event)">
+        <option value="all">All users</option>
+        <option *ngFor="let user of userOptions" [value]="user.userUUID">
+          {{ user.userName }} ({{ user.userUUID }})
+        </option>
+      </select>
+    </label>
+
+    <label class="filter">
+      <span>Task</span>
+      <select [(ngModel)]="selectedTaskId" (ngModelChange)="onTaskChange($event)">
+        <option value="all">All tasks</option>
+        <option *ngFor="let task of taskOptions" [value]="task.taskId">
+          {{ task.orderId || task.taskId }}
+        </option>
+      </select>
+    </label>
+  </div>
+
+  <div *ngIf="summary" class="summary">
+    <div class="summary-card">
+      <div class="label">Total</div>
+      <div class="value">{{ summary.total || 0 }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Assigned</div>
+      <div class="value">{{ summary.assigned || 0 }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">In Progress</div>
+      <div class="value">{{ summary.inProgress || 0 }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Completed</div>
+      <div class="value">{{ summary.completed || 0 }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Closed</div>
+      <div class="value">{{ summary.closed || 0 }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Unassigned</div>
+      <div class="value">{{ summary.unassigned || 0 }}</div>
+    </div>
+  </div>
+
+  <div class="table-wrapper" *ngIf="filteredTasks.length; else noTasks">
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Order</th>
+          <th>User</th>
+          <th>Status</th>
+          <th>Customer</th>
+          <th>Location</th>
+          <th>Created</th>
+          <th>Updated</th>
+          <th>OTS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let task of filteredTasks">
+          <td>
+            <div class="mono">{{ task.taskId }}</div>
+            <div class="meta">{{ task.eventName }}</div>
+          </td>
+          <td>{{ task.orderId || '—' }}</td>
+          <td>{{ task.ownerName || '—' }}</td>
+          <td>{{ displayStatus(task.taskStatus) }}</td>
+          <td>{{ task.custName || '—' }}</td>
+          <td>
+            <div>{{ task.custAddr || '—' }}</div>
+            <div class="meta" *ngIf="task.custAddrLat && task.custAddrLon">
+              {{ task.custAddrLat }}, {{ task.custAddrLon }}
+            </div>
+          </td>
+          <td>{{ formatTimestamp(task.createdAt) }}</td>
+          <td>{{ formatTimestamp(task.updatedAt) }}</td>
+          <td>
+            <a *ngIf="task.otsUrl" [href]="task.otsUrl" target="_blank" rel="noopener noreferrer">Link</a>
+            <span *ngIf="!task.otsUrl">—</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ng-template #noTasks>
+    <div class="info">No tasks found for the selected filters.</div>
+  </ng-template>
+</div>

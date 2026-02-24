@@ -13,6 +13,7 @@ import { TermsAndconditionsComponent } from './terms-andconditions/terms-andcond
 import { PrivacyComponent } from './privacy/privacy.component';
 import { FaqComponent } from './faq/faq.component';
 import { SubscriptionComponent } from './subscription/subscription.component';
+import { SuReportComponent } from './su-report/su-report.component';
 
 
 const routes: Routes = [
@@ -28,6 +29,7 @@ const routes: Routes = [
   {path:'task',component:DeliveryCustomerViewComponent},
   {path: 'taskManagement', component:TaskManagementComponent},
   {path: 'reports', component:ReportsComponent},
+  { path: 'surep', component: SuReportComponent },
   {path: 'subscription', component:SubscriptionComponent},
   {path: 'contact', component:ContactComponent},
   {path: 'terms', component:TermsAndconditionsComponent},
