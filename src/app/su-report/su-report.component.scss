@@ -276,6 +276,10 @@ tr.clickable.active {
   font-weight: 700;
 }
 
+::ng-deep .ion-page {
+    overflow: auto !important;
+}
+
 .task-detail {
   border: 1px solid #e5e7eb;
   border-radius: 10px;
