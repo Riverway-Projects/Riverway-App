@@ -249,6 +249,15 @@
             <div class="label">Description</div>
             <div class="value">{{ activeTask.description }}</div>
           </div>
+          <div class="audit-block">
+            <div class="label">Audit Logs</div>
+            <div class="audit-logs" *ngIf="activeTask.auditLogs?.length; else noLogs">
+              <div class="audit-line" *ngFor="let log of activeTask.auditLogs">{{ log }}</div>
+            </div>
+            <ng-template #noLogs>
+              <div class="value">—</div>
+            </ng-template>
+          </div>
         </div>
       </div>
 

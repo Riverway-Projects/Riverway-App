@@ -263,6 +263,32 @@ tr.clickable.active {
   gap: 12px;
 }
 
+.audit-block {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.audit-logs {
+  max-height: 200px;
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.audit-line {
+  font-family: Menlo, Consolas, Monaco, monospace;
+  font-size: 13px;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
 .task-detail .label {
   color: #1f2937;
 }

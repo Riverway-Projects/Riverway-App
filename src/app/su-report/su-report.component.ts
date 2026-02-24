@@ -55,6 +55,7 @@ interface SuReportTask {
   otsUrl?: string;
   isBroadcast?: string;
   durationMs?: number | null;
+  auditLogs?: string[];
 }
 
 interface TaskSummary {
