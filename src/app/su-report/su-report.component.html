@@ -19,6 +19,7 @@
   <div *ngIf="currentEvent" class="event-card">
     <div class="event-main">
       <div class="badge">Current Event</div>
+      <div class="pill" *ngIf="currentEvent.isSimulation">Simulation</div>
       <div class="event-name">{{ currentEvent.eventName || 'Untitled Event' }}</div>
       <div class="event-uuid mono">{{ currentEvent.eventUUID }}</div>
     </div>

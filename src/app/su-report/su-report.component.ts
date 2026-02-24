@@ -24,6 +24,7 @@ interface SuReportEvent {
   eventCreatorName?: string;
   otu?: string;
   otuUrl?: string;
+  isSimulation?: boolean;
   users?: SuReportUser[];
   taskSummary?: TaskSummary;
 }
