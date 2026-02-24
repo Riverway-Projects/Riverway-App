@@ -119,8 +119,7 @@ export class SubscriptionComponent implements OnInit {
           key: response.key,
           subscription_id: response.subscriptionId,
           name: "Tracker",
-          description:
-            `A payment of ₹${plan.price} will be charged now. Tracker, will then charge ₹${plan.price} every month. You can cancel your subscription anytime.`,
+          description: `A payment of ₹${plan.price} will be charged now. Tracker, will then charge ₹${plan.price} every month. You can cancel your subscription anytime.`,
           notes: {
             project: "Tracker",
             plan: plan.name,
@@ -146,10 +145,19 @@ export class SubscriptionComponent implements OnInit {
               paymentResponse?.razorpay_subscription_id,
             );
           },
+
+          modal: {
+            ondismiss: () => {
+              console.log("Payment popup closed by user");
+              this.loading = false;
+              this.ctaLoading = null;
+            },
+          },
         };
 
         const rzp = new Razorpay(options);
         rzp.open();
+
         // this.loading = false;
         this.ctaLoading = null;
       },
@@ -176,7 +184,12 @@ export class SubscriptionComponent implements OnInit {
         .getSubscription(this._appContext.currentUser?.userUUID)
         .subscribe({
           next: (res: any) => {
-            console.log(res, subscriptionId, res?.data?.RPSubId, "subscription res checking");
+            console.log(
+              res,
+              subscriptionId,
+              res?.data?.RPSubId,
+              "subscription res checking",
+            );
             if (res?.data?.RPSubId == subscriptionId) {
               this.loading = false;
               console.log("✅ Subscription activated via webhook:", res);

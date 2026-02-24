@@ -164,6 +164,10 @@
     <i class="fa fa-user"></i>
     <span>Hi {{appContext.currentUser?.userName}}</span>  
   </button>
+  <button mat-menu-item *ngIf="appContext.currentUser?.userName">
+    <i class="fa fa-money"></i>
+    <span>{{appContext.currentUser?.entitlement?.planId}} - {{appContext.currentUser?.entitlement?.status}}</span>  
+  </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
     <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test437</span></span>  
