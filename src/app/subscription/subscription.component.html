@@ -37,7 +37,7 @@
                   <div class="plan-header">
                     <div>
                       <p class="plan-label">{{ item.name }}</p>
-                      <div class="plan-status" *ngIf="item?.name === _appContext?.currentUser?.subscription?.planName">
+                      <div class="plan-status" *ngIf="item?.id === _appContext?.currentUser?.subscription?.planId">
                         <span class="badge-current"><i class="lni lni-checkmark-circle"></i>Current plan</span>
                         <span class="badge-live">{{ _appContext?.currentUser?.subscription?.subscriptionStatus }}</span>
                       </div>
@@ -78,10 +78,9 @@
                     <button
                       *ngIf="item?.name !== 'Enterprise'"
                       class="btn btn-success primary-btn"
-                      [disabled]="item?.name === _appContext?.currentUser?.subscription?.planName || ctaLoading === item?.name"
                       (click)="paynow(item)">
-                      <span class="btn-spinner" *ngIf="ctaLoading === item?.name"></span>
-                      <span>{{ ctaLoading === item?.name ? 'Preparing checkout...' : (item?.name === _appContext?.currentUser?.subscription?.planName ? 'Current plan' : 'Get Started') }}</span>
+                      <span class="btn-spinner" *ngIf="ctaLoading === item?.id"></span>
+                      <span>{{ ctaLoading === item?.id ? 'Preparing checkout...' : (item?.id === _appContext?.currentUser?.subscription?.planId ? 'Current plan' : 'Get Started') }}</span>
                     </button>
 
                     <button

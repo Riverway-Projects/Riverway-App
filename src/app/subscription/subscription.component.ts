@@ -96,24 +96,22 @@ export class SubscriptionComponent implements OnInit {
       planId: plan.id,
       rpPlanId: plan.razorpayPlanId,
     };
-    
+
     console.log(payload, "payload checking");
 
     this._api.createOrderByLambda(payload).subscribe({
       next: (response: any) => {
+        console.log("css", response);
+
         // Free or trial plan — no payment required
-        if (
-          response?.data?.data?.paymentId == null &&
-          response?.data?.data?.status == "active"
-        ) {
+        if (plan.id == "free" && response?.status == "success") {
           this.loading = false;
           this.ctaLoading = null;
           this.successBanner = {
             visible: true,
-            message: "Free or trial plan activated successfully!",
+            message: response.message || "Free plan activated successfully!",
           };
           this.successRedirectPending = true;
-          console.log("Free plan activation:", response);
           return;
         }
 
@@ -122,7 +120,7 @@ export class SubscriptionComponent implements OnInit {
           subscription_id: response.subscriptionId,
           name: "Tracker",
           description:
-            "ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month until 24 Sep 2125. showing like this only will need add this one You can cancel your subscription anytime.",
+            `A payment of ₹${plan.price} will be charged now. Tracker, will then charge ₹${plan.price} every month. You can cancel your subscription anytime.`,
           notes: {
             project: "Tracker",
             plan: plan.name,
@@ -175,11 +173,11 @@ export class SubscriptionComponent implements OnInit {
       console.log(`🔁 Checking subscription status (attempt ${attempt})...`);
       //need to add tracker endpoint here
       this._api
-        .getSubscriptionByEmail(this._appContext.currentUser?.email)
+        .getSubscription(this._appContext.currentUser?.userUUID)
         .subscribe({
           next: (res: any) => {
-            console.log(res, subscriptionId, "subscription res checking");
-            if (res?.data?.subscriptionId == subscriptionId) {
+            console.log(res, subscriptionId, res?.data?.RPSubId, "subscription res checking");
+            if (res?.data?.RPSubId == subscriptionId) {
               this.loading = false;
               console.log("✅ Subscription activated via webhook:", res);
               this.successBanner = {
@@ -192,13 +190,10 @@ export class SubscriptionComponent implements OnInit {
               setTimeout(checkStatus, delayMs);
             } else {
               this.loading = false;
-              console.warn(
-                "⚠️ Subscription still not active after waiting. Please refresh later.",
-              );
               this.successBanner = {
                 visible: true,
                 message:
-                  "Payment received. Activation is processing — please refresh in a few seconds.",
+                  "Activation is processing — please refresh in a few seconds.",
               };
             }
           },
