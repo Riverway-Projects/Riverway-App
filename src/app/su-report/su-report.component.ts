@@ -1,6 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { TrackerApiService } from '../service/tracker-api.service';
 
+const TASK_STATUSES_MSG: Record<string, string> = {
+  '-1': 'unassigned',
+  0: 'assigned',
+  1: 'accepted',
+  2: 'completed',
+  3: 'in-progress',
+  4: 'closed'
+};
+
 interface SuReportResponse {
   data?: {
     events?: SuReportEvent[];
@@ -80,10 +89,21 @@ export class SuReportComponent implements OnInit {
   selectedEventId: string | null = null;
   selectedUserId = 'all';
   selectedTaskId = 'all';
+  selectedStatus = 'all';
   summary: TaskSummary | null = null;
   userOptions: SuReportUser[] = [];
   taskOptions: TaskRow[] = [];
   filteredTasks: TaskRow[] = [];
+  activeTask: TaskRow | null = null;
+  readonly statusOptions = [
+    { value: 'all', label: 'All statuses' },
+    { value: '-1', label: TASK_STATUSES_MSG['-1'] },
+    { value: '0', label: TASK_STATUSES_MSG['0'] },
+    { value: '1', label: TASK_STATUSES_MSG['1'] },
+    { value: '2', label: TASK_STATUSES_MSG['2'] },
+    { value: '3', label: TASK_STATUSES_MSG['3'] },
+    { value: '4', label: TASK_STATUSES_MSG['4'] }
+  ];
 
   constructor(private trackerApi: TrackerApiService) {}
 
@@ -97,11 +117,14 @@ export class SuReportComponent implements OnInit {
 
     this.trackerApi.getSuReport().subscribe({
       next: (res: SuReportResponse) => {
-        const events = res?.data?.events || [];
+        const events = [...(res?.data?.events || [])].sort((a, b) =>
+          this.normalizeTimestamp(b.eventCreatedTS) - this.normalizeTimestamp(a.eventCreatedTS)
+        );
         this.events = events;
         this.selectedEventId = events.length ? events[0].eventUUID : null;
         this.selectedUserId = 'all';
         this.selectedTaskId = 'all';
+        this.selectedStatus = 'all';
         this.refreshFilters();
         this.loading = false;
       },
@@ -116,17 +139,24 @@ export class SuReportComponent implements OnInit {
     this.selectedEventId = eventUUID;
     this.selectedUserId = 'all';
     this.selectedTaskId = 'all';
+    this.selectedStatus = 'all';
     this.refreshFilters();
   }
 
   onUserChange(userUUID: string): void {
     this.selectedUserId = userUUID;
     this.selectedTaskId = 'all';
+    this.selectedStatus = 'all';
     this.refreshFilters();
   }
 
   onTaskChange(taskId: string): void {
     this.selectedTaskId = taskId;
+    this.refreshFilters();
+  }
+
+  onStatusChange(status: string): void {
+    this.selectedStatus = status;
     this.refreshFilters();
   }
 
@@ -155,9 +185,17 @@ export class SuReportComponent implements OnInit {
 
     this.taskOptions = baseTasks;
 
+    let filtered = baseTasks;
+
+    if (this.selectedStatus !== 'all') {
+      filtered = filtered.filter(task => this.normalizeStatus(task.taskStatus) === this.selectedStatus);
+    }
+
     this.filteredTasks = this.selectedTaskId !== 'all'
-      ? baseTasks.filter(task => task.taskId === this.selectedTaskId)
-      : baseTasks;
+      ? filtered.filter(task => task.taskId === this.selectedTaskId)
+      : filtered;
+
+    this.activeTask = null;
   }
 
   formatTimestamp(ts?: string): string {
@@ -173,7 +211,45 @@ export class SuReportComponent implements OnInit {
     return new Date(parsed).toLocaleString();
   }
 
+  private normalizeTimestamp(ts?: string): number {
+    if (!ts) {
+      return 0;
+    }
+
+    const numeric = Number(ts);
+    if (!Number.isNaN(numeric) && numeric > 0) {
+      return numeric;
+    }
+
+    const parsed = Date.parse(ts);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+
   displayStatus(status?: string): string {
-    return status || '—';
+    const key = this.normalizeStatus(status);
+    return TASK_STATUSES_MSG[key] || status || '—';
+  }
+
+  onTaskRowClick(task: TaskRow): void {
+    this.activeTask = this.activeTask?.taskId === task.taskId ? null : task;
+  }
+
+  formatDurationMinutes(durationMs?: number | null): string {
+    const numeric = Number(durationMs);
+    if (!Number.isFinite(numeric) || numeric <= 0) {
+      return '—';
+    }
+
+    const minutes = numeric / 60000;
+    return `${Math.round(minutes)} min`;
+  }
+
+  private normalizeStatus(status?: string | number | null): string {
+    if (status === null || status === undefined) {
+      return '';
+    }
+
+    const key = typeof status === 'number' ? status.toString() : status.toString().trim();
+    return key;
   }
 }

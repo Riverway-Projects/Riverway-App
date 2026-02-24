@@ -1,121 +1,272 @@
 <div class="su-report">
-  <div class="heading">
+  <div class="top-bar">
     <div>
-      <h2>SU Report</h2>
-      <p class="subtitle" *ngIf="currentEvent">
-        Viewing {{ currentEvent.eventName }} ({{ currentEvent.eventUUID }})
-      </p>
+      <p class="eyebrow">Admin · SU Report</p>
+      <h1>Service Units</h1>
+      <p class="subtitle">Select an event to view its tasks, owners, and activity.</p>
     </div>
-    <button class="ghost" type="button" (click)="loadReport()" [disabled]="loading">
-      {{ loading ? 'Refreshing...' : 'Refresh' }}
-    </button>
+    <div class="actions">
+      <button class="ghost" type="button" (click)="loadReport()" [disabled]="loading">
+        {{ loading ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
   </div>
 
   <div *ngIf="loading" class="info">Loading report...</div>
   <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
   <div *ngIf="!loading && !events.length" class="info">No events found.</div>
 
-  <div *ngIf="!loading && events.length" class="filters">
-    <label class="filter">
-      <span>Event</span>
-      <select [(ngModel)]="selectedEventId" (ngModelChange)="onEventChange($event)">
-        <option *ngFor="let event of events" [value]="event.eventUUID">
-          {{ event.eventName || event.eventUUID }}
-        </option>
-      </select>
-    </label>
-
-    <label class="filter">
-      <span>User</span>
-      <select [(ngModel)]="selectedUserId" (ngModelChange)="onUserChange($event)">
-        <option value="all">All users</option>
-        <option *ngFor="let user of userOptions" [value]="user.userUUID">
-          {{ user.userName }} ({{ user.userUUID }})
-        </option>
-      </select>
-    </label>
-
-    <label class="filter">
-      <span>Task</span>
-      <select [(ngModel)]="selectedTaskId" (ngModelChange)="onTaskChange($event)">
-        <option value="all">All tasks</option>
-        <option *ngFor="let task of taskOptions" [value]="task.taskId">
-          {{ task.orderId || task.taskId }}
-        </option>
-      </select>
-    </label>
-  </div>
-
-  <div *ngIf="summary" class="summary">
-    <div class="summary-card">
-      <div class="label">Total</div>
-      <div class="value">{{ summary.total || 0 }}</div>
+  <div *ngIf="currentEvent" class="event-card">
+    <div class="event-main">
+      <div class="badge">Current Event</div>
+      <div class="event-name">{{ currentEvent.eventName || 'Untitled Event' }}</div>
+      <div class="event-uuid mono">{{ currentEvent.eventUUID }}</div>
     </div>
-    <div class="summary-card">
-      <div class="label">Assigned</div>
-      <div class="value">{{ summary.assigned || 0 }}</div>
-    </div>
-    <div class="summary-card">
-      <div class="label">In Progress</div>
-      <div class="value">{{ summary.inProgress || 0 }}</div>
-    </div>
-    <div class="summary-card">
-      <div class="label">Completed</div>
-      <div class="value">{{ summary.completed || 0 }}</div>
-    </div>
-    <div class="summary-card">
-      <div class="label">Closed</div>
-      <div class="value">{{ summary.closed || 0 }}</div>
-    </div>
-    <div class="summary-card">
-      <div class="label">Unassigned</div>
-      <div class="value">{{ summary.unassigned || 0 }}</div>
+    <div class="event-meta">
+      <div>
+        <div class="label">Created</div>
+        <div class="value">{{ formatTimestamp(currentEvent.eventCreatedTS) }}</div>
+      </div>
+      <div>
+        <div class="label">Creator</div>
+        <div class="value">{{ currentEvent.eventCreatorName || currentEvent.eventCreator || '—' }}</div>
+      </div>
+      <div *ngIf="currentEvent.otuUrl">
+        <div class="label">OTU</div>
+        <div class="value">
+          <a [href]="currentEvent.otuUrl" target="_blank" rel="noopener noreferrer">Open OTU</a>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="table-wrapper" *ngIf="filteredTasks.length; else noTasks">
-    <table>
-      <thead>
-        <tr>
-          <th>Task</th>
-          <th>Order</th>
-          <th>User</th>
-          <th>Status</th>
-          <th>Customer</th>
-          <th>Location</th>
-          <th>Created</th>
-          <th>Updated</th>
-          <th>OTS</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let task of filteredTasks">
-          <td>
-            <div class="mono">{{ task.taskId }}</div>
-            <div class="meta">{{ task.eventName }}</div>
-          </td>
-          <td>{{ task.orderId || '—' }}</td>
-          <td>{{ task.ownerName || '—' }}</td>
-          <td>{{ displayStatus(task.taskStatus) }}</td>
-          <td>{{ task.custName || '—' }}</td>
-          <td>
-            <div>{{ task.custAddr || '—' }}</div>
-            <div class="meta" *ngIf="task.custAddrLat && task.custAddrLon">
-              {{ task.custAddrLat }}, {{ task.custAddrLon }}
+  <div *ngIf="!loading && events.length" class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Filters</div>
+        <div class="panel-hint">Choose event, user, and task to refine results.</div>
+      </div>
+    </div>
+    <div class="filters">
+      <label class="filter">
+        <span>Event</span>
+        <select [(ngModel)]="selectedEventId" (ngModelChange)="onEventChange($event)">
+          <option *ngFor="let event of events" [value]="event.eventUUID">
+            {{ event.eventName || event.eventUUID }} · {{ formatTimestamp(event.eventCreatedTS) }}
+          </option>
+        </select>
+      </label>
+
+      <label class="filter">
+        <span>User</span>
+        <select [(ngModel)]="selectedUserId" (ngModelChange)="onUserChange($event)">
+          <option value="all">All users</option>
+          <option *ngFor="let user of userOptions" [value]="user.userUUID">
+            {{ user.userName }} ({{ user.userUUID }})
+          </option>
+        </select>
+      </label>
+
+      <label class="filter">
+        <span>Task</span>
+        <select [(ngModel)]="selectedTaskId" (ngModelChange)="onTaskChange($event)">
+          <option value="all">All tasks</option>
+          <option *ngFor="let task of taskOptions" [value]="task.taskId">
+            {{ task.orderId || task.taskId }}
+          </option>
+        </select>
+      </label>
+
+      <label class="filter">
+        <span>Status</span>
+        <select [(ngModel)]="selectedStatus" (ngModelChange)="onStatusChange($event)">
+          <option *ngFor="let status of statusOptions" [value]="status.value">
+            {{ status.label }}
+          </option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div *ngIf="summary" class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Task Summary</div>
+        <div class="panel-hint">Snapshot of task load and state for the selected event.</div>
+      </div>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="label">Total</div>
+        <div class="value">{{ summary.total || 0 }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Assigned</div>
+        <div class="value">{{ summary.assigned || 0 }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">In Progress</div>
+        <div class="value">{{ summary.inProgress || 0 }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Completed</div>
+        <div class="value">{{ summary.completed || 0 }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Closed</div>
+        <div class="value">{{ summary.closed || 0 }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Unassigned</div>
+        <div class="value">{{ summary.unassigned || 0 }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" *ngIf="filteredTasks.length; else noTasks">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Tasks</div>
+        <div class="panel-hint">Detailed view of tasks filtered above.</div>
+      </div>
+    </div>
+
+    <div class="task-layout">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Order</th>
+              <th>User</th>
+              <th>Status</th>
+              <th>Customer</th>
+              <th>Location</th>
+              <th>Created</th>
+              <th>Updated</th>
+              <th>OTS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let task of filteredTasks"
+              class="clickable"
+              [class.active]="activeTask?.taskId === task.taskId"
+              (click)="onTaskRowClick(task)"
+            >
+              <td>
+                <div class="mono">{{ task.taskId }}</div>
+                <div class="meta">{{ task.eventName }}</div>
+              </td>
+              <td>{{ task.orderId || '—' }}</td>
+              <td>{{ task.ownerName || '—' }}</td>
+              <td>{{ displayStatus(task.taskStatus) }}</td>
+              <td>{{ task.custName || '—' }}</td>
+              <td>
+                <div>{{ task.custAddr || '—' }}</div>
+                <div class="meta" *ngIf="task.custAddrLat && task.custAddrLon">
+                  {{ task.custAddrLat }}, {{ task.custAddrLon }}
+                </div>
+              </td>
+              <td>{{ formatTimestamp(task.createdAt) }}</td>
+              <td>{{ formatTimestamp(task.updatedAt) }}</td>
+              <td>
+                <a *ngIf="task.otsUrl" [href]="task.otsUrl" target="_blank" rel="noopener noreferrer">Link</a>
+                <span *ngIf="!task.otsUrl">—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="task-detail" *ngIf="activeTask; else detailPlaceholder">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Task Details</div>
+            <div class="panel-hint">Full details for {{ activeTask.taskId }}</div>
+          </div>
+          <button class="ghost" type="button" (click)="activeTask = null">Clear</button>
+        </div>
+        <div class="detail-grid">
+          <div>
+            <div class="label">Task ID</div>
+            <div class="value mono">{{ activeTask.taskId }}</div>
+          </div>
+          <div>
+            <div class="label">Order ID</div>
+            <div class="value mono">{{ activeTask.orderId || '—' }}</div>
+          </div>
+          <div>
+            <div class="label">Status</div>
+            <div class="value">{{ displayStatus(activeTask.taskStatus) }}</div>
+          </div>
+          <div>
+            <div class="label">Event</div>
+            <div class="value">{{ activeTask.eventName || '—' }}</div>
+          </div>
+          <div>
+            <div class="label">Owner</div>
+            <div class="value">{{ activeTask.ownerName || '—' }}</div>
+            <div class="meta mono" *ngIf="activeTask.ownerUUID">{{ activeTask.ownerUUID }}</div>
+          </div>
+          <div>
+            <div class="label">Creator</div>
+            <div class="value">{{ activeTask.taskCreator || '—' }}</div>
+          </div>
+          <div>
+            <div class="label">Created</div>
+            <div class="value">{{ formatTimestamp(activeTask.createdAt) }}</div>
+          </div>
+          <div>
+            <div class="label">Updated</div>
+            <div class="value">{{ formatTimestamp(activeTask.updatedAt) }}</div>
+          </div>
+          <div>
+            <div class="label">Duration (min)</div>
+            <div class="value">{{ formatDurationMinutes(activeTask.durationMs) }}</div>
+          </div>
+          <div>
+            <div class="label">Customer</div>
+            <div class="value">{{ activeTask.custName || '—' }}</div>
+            <div class="meta">{{ activeTask.custEmail || '' }}</div>
+            <div class="meta">{{ activeTask.custMob || '' }}</div>
+          </div>
+          <div>
+            <div class="label">Customer Address</div>
+            <div class="value">{{ activeTask.custAddr || '—' }}</div>
+            <div class="meta" *ngIf="activeTask.custAddrLat && activeTask.custAddrLon">
+              {{ activeTask.custAddrLat }}, {{ activeTask.custAddrLon }}
             </div>
-          </td>
-          <td>{{ formatTimestamp(task.createdAt) }}</td>
-          <td>{{ formatTimestamp(task.updatedAt) }}</td>
-          <td>
-            <a *ngIf="task.otsUrl" [href]="task.otsUrl" target="_blank" rel="noopener noreferrer">Link</a>
-            <span *ngIf="!task.otsUrl">—</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          </div>
+          <div>
+            <div class="label">OTS</div>
+            <div class="value">
+              <a *ngIf="activeTask.otsUrl" [href]="activeTask.otsUrl" target="_blank" rel="noopener noreferrer">Open OTS</a>
+              <span *ngIf="!activeTask.otsUrl">—</span>
+            </div>
+          </div>
+          <div *ngIf="activeTask.description">
+            <div class="label">Description</div>
+            <div class="value">{{ activeTask.description }}</div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #detailPlaceholder>
+        <div class="task-detail placeholder">
+          <div class="panel-title">Task Details</div>
+          <div class="panel-hint">Select a task to see its full details.</div>
+        </div>
+      </ng-template>
+    </div>
   </div>
 
   <ng-template #noTasks>
-    <div class="info">No tasks found for the selected filters.</div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Tasks</div>
+        <div class="panel-hint">No tasks found for the selected filters.</div>
+      </div>
+    </div>
   </ng-template>
 </div>
