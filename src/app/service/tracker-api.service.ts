@@ -1589,9 +1589,9 @@ exitGroup(data){
     );
   }
 
-  getSuReport() {
+  getSuReport(includeSim = false) {
     const url = `${this.util.apiURL}/su/report`;
-    return this._http.get(url, {
+    return this._http.post(url, { includeSim }, {
       withCredentials: true
     }).pipe(
       tap(

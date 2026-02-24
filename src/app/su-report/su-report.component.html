@@ -46,6 +46,14 @@
         <div class="panel-title">Filters</div>
         <div class="panel-hint">Choose event, user, and task to refine results.</div>
       </div>
+      <label class="toggle">
+        <input
+          type="checkbox"
+          [checked]="includeSim"
+          (change)="onIncludeSimChange($event.target.checked)"
+        />
+        <span>Include Simulator</span>
+      </label>
     </div>
     <div class="filters">
       <label class="filter">

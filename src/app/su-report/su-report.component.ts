@@ -90,6 +90,7 @@ export class SuReportComponent implements OnInit {
   selectedEventId: string | null = null;
   selectedUserId = 'all';
   selectedTaskId = 'all';
+  includeSim = false;
   selectedStatus = 'all';
   summary: TaskSummary | null = null;
   userOptions: SuReportUser[] = [];
@@ -116,7 +117,7 @@ export class SuReportComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    this.trackerApi.getSuReport().subscribe({
+    this.trackerApi.getSuReport(this.includeSim).subscribe({
       next: (res: SuReportResponse) => {
         const events = [...(res?.data?.events || [])].sort((a, b) =>
           this.normalizeTimestamp(b.eventCreatedTS) - this.normalizeTimestamp(a.eventCreatedTS)
@@ -134,6 +135,11 @@ export class SuReportComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  onIncludeSimChange(checked: boolean): void {
+    this.includeSim = checked;
+    this.loadReport();
   }
 
   onEventChange(eventUUID: string): void {
