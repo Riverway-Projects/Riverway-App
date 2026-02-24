@@ -23,6 +23,7 @@
 }
 ::ng-deep .ion-page {
         display: block !important;
+        overflow-y: auto;
     }
 .delivered-parent{
         overflow: auto;
