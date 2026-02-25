@@ -992,6 +992,7 @@
     -o-object-fit: scale-down;
     object-fit: scale-down;
     margin-left: 15px;
+    margin-top: 7px !important;
     // float: left;
     // padding: 5px 5px 0px 0px;
 
@@ -1093,6 +1094,11 @@
     float: right;
     font-weight: 500;
     margin-top: 10px;
+    .mat-icon{
+      font-size: 18px;
+      position: relative;
+      top: 3px;
+    }
   }
   .apply-bg{
     border: 1px solid #0077b6;

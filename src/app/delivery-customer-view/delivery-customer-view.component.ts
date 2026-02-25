@@ -46,6 +46,7 @@ import { environment } from "src/environments/environment";
 import { FeatureComingSoonComponent } from "../feature-coming-soon/feature-coming-soon.component";
 import { LatLngBounds } from "ngx-google-places-autocomplete/objects/latLngBounds";
 import { HttpClient } from "@angular/common/http";
+import { ReportIssueComponent } from "../report-issue/report-issue.component";
 
 @Component({
   selector: "app-delivery-customer-view",
@@ -154,7 +155,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   serverlocationsocketstatus = "";
   servereventsocketstatus = "";
   firstReload = false;
-  newmarker = null;
+  newmarker:any = null;
   //  showsocket:boolean = false;
   ngOnInit() {
     const currentUrl = window.location.href;
@@ -875,7 +876,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
         }
 
         if (res?.addrApprPending) {
-          let addrpend = JSON.parse(res?.task?.pendingDirections);
+          let addrpend = JSON.parse(res?.addrApprPending?.directions);
           this.showcontentfornewaddress =
             "Awaiting approval for new address change";
           this.newmarker = {
@@ -990,7 +991,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
     //   }
     // },30000)
 
-    // Initialize delivery progress tracking
   }
 
   //near by locations
@@ -1246,7 +1246,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
           }
         }
         if (res?.addrApprPending) {
-          let addrpend = JSON.parse(res?.task?.pendingDirections);
+          let addrpend = JSON.parse(res?.addrApprPending?.directions);
           this.showcontentfornewaddress =
             "Awaiting approval for new address change";
           this.newmarker = {
@@ -1360,13 +1360,27 @@ export class DeliveryCustomerViewComponent implements OnInit {
   }
 
   feedbackPopup() {
-    this.dialog.open(CustomerReviewPopup, {
-      width: "500px",
-      height: "500px",
-      panelClass: "review-coming-popup",
-      data: [this.customerDetails, this.headerCompanyData],
-    });
+    // this.dialog.open(CustomerReviewPopup, {
+    //   width: "500px",
+    //   height: "500px",
+    //   panelClass: "review-coming-popup",
+    //   data: [this.customerDetails, this.headerCompanyData],
+    // });
+    let data ={
+      type:'customer',
+      name:this.headerCompanyData?.task?.custName,
+      phone:this.headerCompanyData?.task?.custMob,
+      email:this.headerCompanyData?.task?.custEmail,
+      token:this.headerCompanyData?.token
+    }
+    this.dialog.open(FeedbackModalComponent, {
+      data: data
+      // panelClass: "review-coming-popup",
+
+      });
+  
   }
+
   comingSoonPopup() {
     this.dialog.open(FeatureComingSoonComponent, {
       width: "400px",

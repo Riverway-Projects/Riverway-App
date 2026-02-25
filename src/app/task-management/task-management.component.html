@@ -128,19 +128,28 @@
 
             <!-- Predefined Address List (only on click) -->
             <div *ngIf="showPredefined" #predefinedDropdown class="google-dropdown">
-              <div class="google-item" (click)="pickupCurrentLoc()">
+              <!-- <div class="google-item" (click)="pickupCurrentLoc()">
                 <span class="google-text">Current location</span>
-              </div>
-              <div class="google-item" *ngFor="let item of _appContext?.configAddress"
+              </div> -->
+              <div 
+              class="google-item"
+              (click)="!isLocationDenied && pickupCurrentLoc()"
+              [class.disabled-currentlocation-item]="isLocationDenied"
+            >
+              <span class="google-text noLocationContent">
+                {{ isLocationDenied ? 'Location disabled. Enable in browser settings.' : 'Current location' }}<mat-icon *ngIf="isLocationDenied" class="noLocationIcon"> location_off</mat-icon>
+              </span>
+            </div>
+              <div class="google-item border-address-list" *ngFor="let item of _appContext?.configAddress"
                 (click)="selectPredefined(item)">
                 <span class="google-icon"></span>
 
                 <span class="google-text">{{ item.address }}</span>
 
               </div>
-              <div class="google-footer">
+              <!-- <div class="google-footer">
 
-              </div>
+              </div> -->
             </div>
 
             <div

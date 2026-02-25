@@ -6585,28 +6585,31 @@ p{
 /* Main dropdown */
 .google-dropdown {
   position: absolute;
-  width: 50%;
+  width: 94%;
   background: #fff;
   border-radius: 0 0 4px 4px;
   border: 1px solid #dfe1e5;
   border-top: none;
   box-shadow: 0 2px 6px rgba(32, 33, 36, 0.28);
   z-index: 9999;
+  padding: 5px;
+  max-height: 150px;
+  overflow-y: auto;
 }
 
 /* Each item */
-.google-item {
-  display: flex;
-  align-items: center;
-  padding: 10px 14px;
-  cursor: pointer;
-  border-bottom: 1px solid #eee;
-  font-size: 14px;
-  color: #202124;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+// .google-item {
+//   display: flex;
+//   align-items: center;
+//   padding: 10px 14px;
+//   cursor: pointer;
+//   border-bottom: 1px solid #eee;
+//   font-size: 14px;
+//   color: #202124;
+//   white-space: nowrap;
+//   overflow: hidden;
+//   text-overflow: ellipsis;
+// }
 
 /* Hover effect */
 .google-item:hover {
@@ -6788,7 +6791,28 @@ p{
 }
 }
 
-
-
+.disabled-currentlocation-item {
+  pointer-events: none;
+  opacity: 0.5;
+  cursor: not-allowed;
+  padding: 5px;
+}
+// .noLocationContent{
+//    position: relative;
+//     top: 5px;
+//     font-weight: 600;
+//     font-size: 12px;
+// }
+.noLocationIcon{
+   color: red;
+    position: relative;
+    top: 5px;
+    font-size: 19px;
+}
+.border-address-list{
+  border-top: 1px solid gray;
+  opacity: 0.7;
+  padding: 5px 0px;
+}
 
 // rejected task list feature style end

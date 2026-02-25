@@ -1,29 +1,39 @@
-
-<div class="homepage-container h-100 m-0 " [class.sidebar-active]="_appContext.sidebarActive"
-  [class.home-grid]="!_appContext.isMobile">
-  <div class="sidebar-backdrop" *ngIf="_appContext?.isMobile && _appContext?.sidebarActive"
-    (click)="_appContext.sidebarActive = false">
-  </div>
+<div
+  class="homepage-container h-100 m-0"
+  [class.sidebar-active]="_appContext.sidebarActive"
+  [class.home-grid]="!_appContext.isMobile"
+>
+  <div
+    class="sidebar-backdrop"
+    *ngIf="_appContext?.isMobile && _appContext?.sidebarActive"
+    (click)="_appContext.sidebarActive = false"
+  ></div>
   <!--Sidebar HTML START-->
-  <div class="sidebar-holder" [class.home-fixed]="_appContext?.isMobile"> 
+  <div class="sidebar-holder" [class.home-fixed]="_appContext?.isMobile">
     <app-sidebar></app-sidebar>
   </div>
   <!--Sidebar HTML END-->
   <div class="main-container-holder">
     <!--Header HTML START-->
     <app-header></app-header>
-     <!--Header HTML END-->
+    <!--Header HTML END-->
     <div class="root-page align-items-center">
       <div class="tracker-handles full-width pos-abs">
         <div class="custom-container">
-          <link rel="stylesheet" href="https://cdn.lineicons.com/3.0/lineicons.css">
+          <link
+            rel="stylesheet"
+            href="https://cdn.lineicons.com/3.0/lineicons.css"
+          />
 
           <section class="subscription-section" id="pricing">
             <div class="container">
               <div class="subscription-hero text-center">
                 <p class="eyebrow">Flexible billing • Cancel anytime</p>
                 <h2>Subscription Plans</h2>
-                <p class="subtitle">Pick the plan that suits your rollout. Switch tiers or cancel in seconds.</p>
+                <p class="subtitle">
+                  Pick the plan that suits your rollout. Switch tiers or cancel
+                  in seconds.
+                </p>
                 <div class="hero-badges">
                   <span class="badge-soft">Auto-renew with reminders</span>
                   <span class="badge-soft">GST invoices</span>
@@ -32,83 +42,164 @@
               </div>
 
               <ng-container *ngIf="!plansLoading; else plansLoadingTpl">
-              <div class="plan-grid">
-                <div class="plan-card" *ngFor="let item of planData" [class.is-active]="item?.name === _appContext?.currentUser?.subscription?.planName">
-                  <div class="plan-header">
-                    <div>
-                      <p class="plan-label">{{ item.name }}</p>
-                      <div class="plan-status" *ngIf="item?.name === _appContext?.currentUser?.subscription?.planName">
-                        <span class="badge-current"><i class="lni lni-checkmark-circle"></i>Current plan</span>
-                        <span class="badge-live">{{ _appContext?.currentUser?.subscription?.subscriptionStatus }}</span>
+                <div class="plan-grid">
+                  <div
+                    class="plan-card"
+                    *ngFor="let item of planData"
+                    [class.is-active]="
+                      item?.name ===
+                      _appContext?.currentUser?.subscription?.planName
+                    "
+                  >
+                    <div class="plan-header">
+                      <div>
+                        <p class="plan-label">{{ item.name }}</p>
+                        <div
+                          class="plan-status"
+                          *ngIf="
+                            item?.id ===
+                            _appContext?.currentUser?.subscription?.planId
+                          "
+                        >
+                          <span class="badge-current"
+                            ><i class="lni lni-checkmark-circle"></i>Current
+                            plan</span
+                          >
+                          <span class="badge-live">{{
+                            _appContext?.currentUser?.subscription
+                              ?.subscriptionStatus
+                          }}</span>
+                        </div>
+                      </div>
+                      <div
+                        class="plan-pill"
+                        *ngIf="item?.name === 'Enterprise'"
+                      >
+                        Talk to us
                       </div>
                     </div>
-                    <div class="plan-pill" *ngIf="item?.name === 'Enterprise'">Talk to us</div>
-                  </div>
 
-                  <div class="plan-price" *ngIf="item?.name !== 'Enterprise'">
-                    <span class="currency">{{ item.currency }}</span>
-                    <span class="amount">{{ item.price }}</span>
-                    <span class="period">/month</span>
-                  </div>
-                  <div class="plan-price" *ngIf="item?.name === 'Enterprise'">
-                    <span class="amount">Custom</span>
-                    <span class="period">Perpetual license</span>
-                  </div>
+                    <div class="plan-price" *ngIf="item?.name !== 'Enterprise'">
+                      <span class="currency">{{ item.currency }}</span>
+                      <span class="amount">{{ item.price }}</span>
+                      <span class="period">/month</span>
+                    </div>
+                    <div class="plan-price" *ngIf="item?.name === 'Enterprise'">
+                      <span class="amount">Custom</span>
+                      <span class="period">Perpetual license</span>
+                    </div>
 
-                  <ul class="feature-list">
-                    <li>
+                    <ul class="feature-list">
+                      <li>
+                        <i class="lni lni-checkmark-circle"></i>
+                        Access:
+                        {{
+                          item?.name !== "Enterprise"
+                            ? item.durationDays
+                            : "Perpetual"
+                        }}
+                        days
+                      </li>
+                      <li>
+                        <i class="lni lni-checkmark-circle"></i>
+                        Riders:
+                        {{
+                          item?.name !== "Enterprise"
+                            ? item.maxRiders
+                            : "Unlimited"
+                        }}
+                      </li>
+                      <li>
+                        <i class="lni lni-checkmark-circle"></i>
+                        {{
+                          item?.name !== "Enterprise"
+                            ? item.description
+                            : "Unlimited riders and events included"
+                        }}
+                      </li>
+                      <li *ngIf="item?.razorpayPlanId">
+                        <i class="lni lni-checkmark-circle"></i>
+                        ℹ Pay ₹99 to start. Tracker renews monthly; cancel any
+                        time in two clicks.
+                      </li>
+                    </ul>
+
+                    <div
+                      class="plan-actions"
+                      [class.has-cancel]="
+                        item?.razorpayPlanId &&
+                        _appContext?.currentUser?.subscription
+                          ?.subscriptionId &&
+                        _appContext?.currentUser?.subscription
+                          ?.subscriptionStatus === 'active'
+                      "
+                    >
+                      <button
+                        *ngIf="item?.name !== 'Enterprise'"
+                        class="btn btn-success primary-btn"
+                        [disabled]="
+                          (_appContext?.currentUser?.subscription?.planId ==
+                            'pro' &&
+                            item?.id === 'free') ||
+                          item?.id ===
+                            _appContext?.currentUser?.subscription?.planId ||
+                          ctaLoading === item?.id
+                        "
+                        (click)="paynow(item)"
+                      >
+                        <span
+                          class="btn-spinner"
+                          *ngIf="ctaLoading === item?.id"
+                        ></span>
+                        <span>{{
+                          ctaLoading === item?.id
+                            ? "Preparing checkout..."
+                            : item?.id ===
+                                _appContext?.currentUser?.subscription?.planId
+                              ? "Current plan"
+                              : "Get Started"
+                        }}</span>
+                      </button>
+
+                      <button
+                        *ngIf="item?.name === 'Enterprise'"
+                        class="btn btn-success primary-btn"
+                        (click)="shareMail()"
+                      >
+                        Contact Us
+                      </button>
+
+                      <button
+                        *ngIf="
+                          item?.razorpayPlanId &&
+                          _appContext?.currentUser?.subscription
+                            ?.subscriptionId &&
+                          _appContext?.currentUser?.subscription
+                            ?.subscriptionStatus === 'active'
+                        "
+                        class="btn btn-outline-danger secondary-btn"
+                        (click)="cancelSubscription(item)"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+
+                    <div
+                      class="active-note"
+                      *ngIf="
+                        item?.name ===
+                        _appContext?.currentUser?.subscription?.planName
+                      "
+                    >
                       <i class="lni lni-checkmark-circle"></i>
-                      Access: {{ item?.name !== 'Enterprise' ? item.durationDays : 'Perpetual' }} days
-                    </li>
-                    <li>
-                      <i class="lni lni-checkmark-circle"></i>
-                      Riders: {{ item?.name !== 'Enterprise' ? item.maxRiders : 'Unlimited' }}
-                    </li>
-                    <li>
-                      <i class="lni lni-checkmark-circle"></i>
-                      {{ item?.name !== 'Enterprise' ? item.description : 'Unlimited riders and events included' }}
-                    </li>
-                    <li *ngIf="item?.razorpayPlanId">
-                      <i class="lni lni-checkmark-circle"></i>
-                      ℹ Pay ₹99 to start. Tracker renews monthly; cancel any time in two clicks.
-                    </li>
-                  </ul>
-
-                  <div class="plan-actions" [class.has-cancel]="item?.razorpayPlanId && _appContext?.currentUser?.subscription?.subscriptionId && _appContext?.currentUser?.subscription?.subscriptionStatus === 'active'">
-                    <button
-                      *ngIf="item?.name !== 'Enterprise'"
-                      class="btn btn-success primary-btn"
-                      [disabled]="item?.name === _appContext?.currentUser?.subscription?.planName || ctaLoading === item?.name"
-                      (click)="paynow(item)">
-                      <span class="btn-spinner" *ngIf="ctaLoading === item?.name"></span>
-                      <span>{{ ctaLoading === item?.name ? 'Preparing checkout...' : (item?.name === _appContext?.currentUser?.subscription?.planName ? 'Current plan' : 'Get Started') }}</span>
-                    </button>
-
-                    <button
-                      *ngIf="item?.name === 'Enterprise'"
-                      class="btn btn-success primary-btn"
-                      (click)="shareMail()">
-                      Contact Us
-                    </button>
-
-                    <button
-                      *ngIf="item?.razorpayPlanId && _appContext?.currentUser?.subscription?.subscriptionId && _appContext?.currentUser?.subscription?.subscriptionStatus === 'active'"
-                      class="btn btn-outline-danger secondary-btn"
-                      (click)="cancelSubscription(item)">
-                      Cancel
-                    </button>
-                  </div>
-
-                  <div class="active-note" *ngIf="item?.name === _appContext?.currentUser?.subscription?.planName">
-                    <i class="lni lni-checkmark-circle"></i>
-                    You are on this plan now.
+                      You are on this plan now.
+                    </div>
                   </div>
                 </div>
-              </div>
               </ng-container>
               <ng-template #plansLoadingTpl>
                 <div class="plan-grid loading">
-                  <div class="plan-card skeleton" *ngFor="let i of [1,2,3]">
+                  <div class="plan-card skeleton" *ngFor="let i of [1, 2, 3]">
                     <div class="skeleton-bar w-50"></div>
                     <div class="skeleton-bar w-70"></div>
                     <div class="skeleton-bar w-60"></div>
@@ -131,8 +222,12 @@
               <h4>Activate Free Trial?</h4>
               <p>Start your free access now. No charges will be made.</p>
               <div class="overlay-actions">
-                <button class="btn ghost" (click)="dismissFreeTrial()">Not now</button>
-                <button class="btn solid" (click)="confirmFreeTrial()">Yes, activate</button>
+                <button class="btn ghost" (click)="dismissFreeTrial()">
+                  Not now
+                </button>
+                <button class="btn solid" (click)="confirmFreeTrial()">
+                  Yes, activate
+                </button>
               </div>
             </div>
           </div>
@@ -145,7 +240,9 @@
               <h4>All set!</h4>
               <p>{{ successBanner.message }}</p>
               <div class="overlay-actions single">
-                <button class="btn solid" (click)="dismissSuccess()">Got it</button>
+                <button class="btn solid" (click)="dismissSuccess()">
+                  Got it
+                </button>
               </div>
             </div>
           </div>
@@ -153,6 +250,9 @@
       </div>
     </div>
   </div>
-  </div>
+</div>
 
-  <ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>
+<ngx-loading
+  [show]="loading"
+  [config]="{ backdropBorderRadius: '3px' }"
+></ngx-loading>

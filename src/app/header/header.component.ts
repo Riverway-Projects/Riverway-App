@@ -13,12 +13,14 @@ import { DomSanitizer } from "@angular/platform-browser";
 import { LoggerService } from "../service/logger/logger.service";
 import { FormControl, Validators } from "@angular/forms";
 import { LocationEventService } from "../service/tracker-location.service";
+import * as moment from "moment";
 import {
   SocialAuthService,
   SocialUser,
   GoogleLoginProvider
 } from '@abacritt/angularx-social-login';
 import { Subscription } from "rxjs";
+import { ReportIssueComponent } from "../report-issue/report-issue.component";
 declare global {
   interface Window { google: any; }
 }
@@ -94,6 +96,18 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   registerError = false;
   @Output() customerUpdateAddress = new EventEmitter<any>();
   private verifyEmailSub?: Subscription;
+
+  get planDaysRemaining(): number | null {
+    const expiresAt = this.appContext?.currentUser?.entitlement?.expiresAt;
+    if (!expiresAt) return null;
+
+    const expiry = moment(expiresAt);
+    if (!expiry.isValid()) return null;
+
+    const today = moment().startOf("day");
+    const daysLeft = expiry.startOf("day").diff(today, "days");
+    return daysLeft >= 0 ? daysLeft : 0;
+  }
   constructor(
     public appContext: ContextService,
     // private dialog: MatDialog,
@@ -1261,10 +1275,27 @@ logout(){
 })
 
 export class CompanyDetailsPopup implements OnInit {
-  constructor(@Inject(MAT_DIALOG_DATA) public data: any) { }
+  constructor( public dialog: MatDialog,@Inject(MAT_DIALOG_DATA) public data: any,
+  public dialogRef: MatDialogRef<CompanyDetailsPopup>) { }
 
   ngOnInit() {
     console.log(this.data, "Customer data checking")
+  }
+  reportAIssuePopup(){
+    
+    let data ={
+      type:'customer',
+      name:this.data?.task?.custName,
+      phone:this.data?.task?.custMob,
+      email:this.data?.task?.custEmail,
+      token:this.data?.token
+    }
+  let reportdialog = this.dialog.open(ReportIssueComponent, {
+      data:data,
+      // panelClass: "review-coming-popup",
+
+      });
+      this.dialogRef.close();
   }
 
 

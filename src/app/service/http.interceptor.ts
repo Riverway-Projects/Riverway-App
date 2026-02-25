@@ -39,6 +39,7 @@ export class APIInterceptor implements HttpInterceptor {
     if(httpRequest?.url.includes("customer/taskInfo?ots") || 
       httpRequest?.url.includes("customer/updateDetails") ||
       httpRequest?.url.includes("customer/feedback") ||
+      httpRequest?.url.includes("customer/report") ||
       httpRequest?.url.includes("oauth/google") ||
       httpRequest?.url.includes("customer/setPreferences") ||
       httpRequest?.url.includes("customer/updatePreferences") ||
@@ -65,6 +66,7 @@ export class APIInterceptor implements HttpInterceptor {
       httpRequest?.url.includes("tracker/updateRider") ||
       httpRequest?.url.includes("tracker/updateEventDetails") ||
       httpRequest?.url.includes("tracker/feedback") ||
+      httpRequest?.url.includes("tracker/report") ||
       httpRequest?.url.includes("task/getTasksOf") ||
       httpRequest?.url.includes("tracker/getAllUsers")){
       token = localStorage.getItem("trackereventtoken");

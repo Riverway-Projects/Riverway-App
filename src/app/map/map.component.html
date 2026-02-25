@@ -942,10 +942,19 @@
 
                               <!-- Predefined Address List (only on click) -->
                               <div *ngIf="showPredefined" #predefinedDropdown class="google-dropdown">
-                                <div class="google-item" (click)="pickupCurrentLoc()">
+                                <!-- <div class="google-item" (click)="pickupCurrentLoc()">
                                   <span class="google-text">Current location</span>
-                                </div>
-                                <div class="google-item" *ngFor="let item of _appContext?.configAddress"
+                                </div> -->
+                                <div 
+                                    class="google-item"
+                                    (click)="!isLocationDenied && pickupCurrentLoc()"
+                                    [class.disabled-currentlocation-item]="isLocationDenied"
+                                  >
+                                    <span class="google-text noLocationContent">
+                                      {{ isLocationDenied ? 'Location disabled. Enable in browser settings.' : 'Current location' }}<mat-icon *ngIf="isLocationDenied" class="noLocationIcon"> location_off</mat-icon>
+                                    </span>
+                                  </div>
+                                <div class="google-item border-address-list" *ngFor="let item of _appContext?.configAddress"
                                   (click)="selectPredefined(item)">
                                   <span class="google-icon"></span>
 
@@ -1402,7 +1411,7 @@
 </agm-map> -->
   <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
-  <map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData" [lat]="lat" [lng]="lng"
+  <map-navbar *ngIf="userListData?.length > 0" (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData" [mapnavloc]="currentPosition"
     (showAllMarkersEmit)="showAllMarkers()" (configaddressclose)="configaddressclose($event)"></map-navbar>
   <!-- <ng-template #markerContainer></ng-template> -->
   <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
