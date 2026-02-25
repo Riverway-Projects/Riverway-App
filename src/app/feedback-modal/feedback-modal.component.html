@@ -19,7 +19,7 @@
       <form  class="row popup-body-scroll" [formGroup]="feedbackForm" >
         <div class="modal-body body-content px-4">
           <div class="feedback-report-modal-wrapper feedback-modal-wrapper">
-            <div class="form-group">
+            <!-- <div class="form-group">
               <label>Name</label>
               <input id="feedbackFullName" type="text" class="form-control" formControlName="name"
                 [ngClass]="{  'is-invalid': f.name.invalid && f.name.touched }" placeholder="Enter Name" />
@@ -41,10 +41,10 @@
               <input id="feedbackEmailId" type="text" class="form-control" placeholder="Enter Email ID" formControlName="email"
                [ngClass]="{ 'is-invalid': ((f.email.invalid && f.email.touched) || feedbackForm.errors?.contactRequired) }" />
               <div *ngIf="f.email.invalid && f.email.touched" class="invalid-feedback">
-                <!-- <div *ngIf="f.feedbackEmailId.errors.required">Email is required</div> -->
+                !-- <div *ngIf="f.feedbackEmailId.errors.required">Email is required</div> --
                 <div *ngIf="f.email.errors.pattern">Please enter valid email</div>
               </div>
-            </div>
+            </div> -->
             <!-- Cross-field Error -->
             <!-- <div
             *ngIf="feedbackForm.errors?.contactRequired"

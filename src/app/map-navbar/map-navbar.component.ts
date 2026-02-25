@@ -1918,8 +1918,11 @@ nearbyPlaces: any[] = [];
     this.companySettingsFormVal();
     this.getcompanyDetails();
     console.log(this.data,"data map-na")
-this.initializeLocation(this.data?.lat,this.data?.lng)
+this.initializeLocation(this.data?.coords?.latitude,this.data?.coords?.longitude);
 
+  }
+  ngOnchanges(){
+    this.initializeLocation(this.data?.coords?.latitude,this.data?.coords?.longitude);
   }
   initializeLocation(lat?: number, lng?: number) {
 
@@ -2233,8 +2236,11 @@ export class CompanyAddressPopup implements OnInit {
 
     this.companySettingsFormVal();
     this.getaddressdetails();
-    this.initializeLocation(this.data?.lat,this.data?.lng);
+    this.initializeLocation(this.data?.coords?.latitude,this.data?.coords?.longitude);
       
+  }
+  ngOnchanges(){
+    this.initializeLocation(this.data?.coords?.latitude,this.data?.coords?.longitude);
   }
   initializeLocation(lat?: number, lng?: number) {
 

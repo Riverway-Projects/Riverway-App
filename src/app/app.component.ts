@@ -133,7 +133,7 @@ export class AppComponent implements OnInit {
             
           });
         } else {
-          if(params?.ots){
+          if(params?.ots || params?.taskId){
             this.checkDataAvailable = true;
           }
           else{

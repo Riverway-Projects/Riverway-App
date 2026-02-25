@@ -1648,63 +1648,46 @@ closeRejectedList(item:any) {
   //     );
   //   });
   // }
-  pickupCurrentLoc() {
-    this.mapsAPILoader.load().then(() => {
+  async pickupCurrentLoc() {
+
+    await this.mapsAPILoader.load();
   
-      // If browser does not support geolocation
-      if (!("geolocation" in navigator)) {
-        this.isLocationDenied = true;
-        return;
-      }
+    // ❌ If no position available yet
+    if (!this.lastPosition) {
+      console.warn("Location not available yet");
+      return;
+    }
   
-      // If already denied earlier, block
-      if (this.isLocationDenied) {
-        return;
-      }
+    const lat = this.lastPosition.coords.latitude;
+    const lng = this.lastPosition.coords.longitude;
   
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
+    const address = await firstValueFrom(
+      this.mapService.getGeoLocation({ lat, lng })
+        .pipe(catchError(() => of('')))
+    );
   
-          this.isLocationDenied = false; // permission allowed
+    if (!this.assignTaskForm.get('pickupaddress')?.value) {
   
-          const address = await firstValueFrom(
-            this.mapService.getGeoLocation({
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude
-            }).pipe(catchError(() => of('')))
-          );
+      this.pickupCurrentLocation = {
+        lat,
+        lon: lng,
+        address
+      };
   
-          if (!this.assignTaskForm.get('pickupaddress')?.value) {
-            this.pickupCurrentLocation = {
-              lat: pos.coords.latitude,
-              lon: pos.coords.longitude,
-              address
-            };
+      this.currentAddrespickup = {
+        lat,
+        lon: lng,
+        addr: address
+      };
   
-            this.currentAddrespickup = {
-              lat: pos.coords.latitude,
-              lon: pos.coords.longitude,
-              addr: address
-            };
+      this.assignTaskForm.get('pickupaddress')?.setValue(address);
   
-            this.assignTaskForm.get('pickupaddress')?.setValue(address);
-            this.showPredefined = false;
-            this.noAddressFoundpickup = false;
-            this.finaladdrshowpickup = false;
-          }
-        },
-        (error) => {
-          console.warn('Geolocation error:', error.code);
-  
-          if (error.code === error.PERMISSION_DENIED) {
-            this.isLocationDenied = true; // 🚫 mark denied
-          }
-        },
-        { enableHighAccuracy: true }
-      );
-  
-    });
+      this.showPredefined = false;
+      this.noAddressFoundpickup = false;
+      this.finaladdrshowpickup = false;
+    }
   }
+  
   
   
   /** Map eventType → color */
@@ -1850,7 +1833,7 @@ getaddressdetails(){
         backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
        
         panelClass: 'customer-settings-popup', 
-        data:this.mapnavloc
+        data:this.currentPosition
       });
       dialogRef.afterClosed().subscribe((result:any) => {
         if(result?.events == 'submit'){

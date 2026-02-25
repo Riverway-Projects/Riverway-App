@@ -34,22 +34,22 @@ export class FeedbackModalComponent implements OnInit {
     //   feedbackPhoneno: ['',[Validators.pattern(/^\d{10}$/)]],
     //   feedbackEmailId: ['', [Validators.required, Validators.email]],
     // });
-    let phone = this.data?.phone || '';
-  // Remove +91 if present
-  if (phone.startsWith('+91')) {
-    phone = phone.replace('+91', '');
-  }
+  //   let phone = this.data?.phone || '';
+  // // Remove +91 if present
+  // if (phone.startsWith('+91')) {
+  //   phone = phone.replace('+91', '');
+  // }
     this.feedbackForm = this.formBuilder.group({
       review: ['', Validators.required],
       ratings: ['', Validators.required],
-      name: [this.data?.name, Validators.required],
-      phone: [phone ? phone:"", [Validators.pattern(/^\d{10}$/)]],
-      email: [this.data.email ? this.data.email:"",
-          [
+      // name: [this.data?.name, Validators.required],
+      // phone: [phone ? phone:"", [Validators.pattern(/^\d{10}$/)]],
+      // email: [this.data.email ? this.data.email:"",
+      //     [
               
-              Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)
-            ]
-      ]
+      //         Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)
+      //       ]
+      // ]
     }
     // , {
     //   validators: this.atLeastOneContactValidator

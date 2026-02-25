@@ -13,6 +13,7 @@ import { TermsAndconditionsComponent } from './terms-andconditions/terms-andcond
 import { PrivacyComponent } from './privacy/privacy.component';
 import { FaqComponent } from './faq/faq.component';
 import { SubscriptionComponent } from './subscription/subscription.component';
+import { FeedbackComponent } from './feedback/feedback.component';
 
 
 const routes: Routes = [
@@ -26,6 +27,7 @@ const routes: Routes = [
   { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
   { path: 'app', component: RootPageComponent },
   {path:'task',component:DeliveryCustomerViewComponent},
+  {path:'feedback',component:FeedbackComponent},
   {path: 'taskManagement', component:TaskManagementComponent},
   {path: 'reports', component:ReportsComponent},
   {path: 'subscription', component:SubscriptionComponent},
