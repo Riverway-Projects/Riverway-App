@@ -58,7 +58,8 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   private timeThresholdSubscription?: Subscription;
   
   // Notification dialog tracking
-  private currentNotificationDialog?: MatDialogRef<DeliveryNotificationModal>;
+  private currentDistanceNotificationDialog?: MatDialogRef<DeliveryNotificationModal>;
+  private currentTimeNotificationDialog?: MatDialogRef<DeliveryNotificationModal>;
   
   // Form controls for notification settings
   distanceControl = new FormControl('', [Validators.required, Validators.min(0.1), Validators.max(50)]);
@@ -1124,12 +1125,24 @@ logout(){
     try {
       // Subscribe to distance threshold notifications
       this.distanceThresholdSubscription = this._event.custPrefDistanceThreshold().subscribe((data: any) => {
-        this.showDeliveryNotification('distance', data);
+        if (this.headerCompanyData?.task?.taskStatus != '2') {
+          const distanceKey = `delivery_distance_notif_${this.headerCompanyData?.task?.taskId || 'default'}`;
+          if (!sessionStorage.getItem(distanceKey)) {
+            sessionStorage.setItem(distanceKey, 'shown');
+            this.showDeliveryNotification('distance', data);
+          }
+        }
       });
 
       // Subscribe to time threshold notifications
       this.timeThresholdSubscription = this._event.custPrefTimeThreshold().subscribe((data: any) => {
-        this.showDeliveryNotification('time', data);
+        if (this.headerCompanyData?.task?.taskStatus != '2') {
+          const timeKey = `delivery_time_notif_${this.headerCompanyData?.task?.taskId || 'default'}`;
+          if (!sessionStorage.getItem(timeKey)) {
+            sessionStorage.setItem(timeKey, 'shown');
+            this.showDeliveryNotification('time', data);
+          }
+        }
       });
     } catch (error) {
     }
@@ -1141,8 +1154,7 @@ logout(){
     let title = 'Delivery Update';
     
     if (type === 'distance') {
-      // Handle string format like "1 KM" or numeric values
-      let distance = data.distance || data.distanceRemaining || data.distanceThreshold || data.value || 500;
+      let distance = data.distanceInMeters || 500;
       
       // Parse string distances like "1 KM", "500 M"
       if (typeof distance === 'string') {
@@ -1152,7 +1164,7 @@ logout(){
           const unit = distanceMatch[2].toLowerCase();
           distance = unit.startsWith('k') ? value * 1000 : value; // Convert to meters
         } else {
-          distance = 500; // fallback
+          distance = 0; // fallback
         }
       }
       
@@ -1160,9 +1172,10 @@ logout(){
       const miles = (distance / 1609.34).toFixed(1);
       message = `🚚 Your delivery is now within ${kilometers} km (${miles} miles) of your location!`;
       title = 'Delivery Approaching';
+
     } else if (type === 'time') {
       // Handle string format like "11 Minutes" or numeric values
-      let time = data.time || data.timeRemaining || data.timeThreshold || data.duration || data.value || 300;
+      let time = data.timeInSeconds || 300;
       
       // Parse string times like "11 Minutes", "5 Hours"
       if (typeof time === 'string') {
@@ -1188,10 +1201,10 @@ logout(){
     }
 
     // Show a more prominent notification modal
-    this.showDeliveryAlertModal(title, message, data);
+    this.showDeliveryAlertModal(title, message, data, type);
   }
 
-  private showDeliveryAlertModal(title: string, message: string, data: any) {
+  private showDeliveryAlertModal(title: string, message: string, data: any, type: 'distance' | 'time' = 'distance') {
     // Extract and parse distance and time from data - handle string formats
     let distance = data?.distance || data?.distanceRemaining || data?.distanceThreshold || data?.value;
     let time = data?.time || data?.timeRemaining || data?.timeThreshold || data?.duration || data?.value;
@@ -1233,14 +1246,24 @@ logout(){
     };
 
     try {
-      // Close any existing notification dialog before opening a new one
-      if (this.currentNotificationDialog) {
-        this.currentNotificationDialog.close();
-        this.currentNotificationDialog = undefined;
+      const isDistance = type === 'distance';
+      // Stack only when both are visible; otherwise use the default top position
+      const otherIsOpen = isDistance
+        ? !!this.currentTimeNotificationDialog
+        : !!this.currentDistanceNotificationDialog;
+      const topPosition = isDistance ? '70px' : (otherIsOpen ? '270px' : '70px');
+
+      // Close the existing dialog of the same type only
+      if (isDistance && this.currentDistanceNotificationDialog) {
+        this.currentDistanceNotificationDialog.close();
+        this.currentDistanceNotificationDialog = undefined;
+      } else if (!isDistance && this.currentTimeNotificationDialog) {
+        this.currentTimeNotificationDialog.close();
+        this.currentTimeNotificationDialog = undefined;
       }
       
-      // Open the new notification dialog
-      this.currentNotificationDialog = this.dialog.open(DeliveryNotificationModal, {
+      // Open the notification dialog for this type
+      const dialogRef = this.dialog.open(DeliveryNotificationModal, {
         width: '280px',
         height: 'auto',
         maxHeight: '180px',
@@ -1251,18 +1274,26 @@ logout(){
         autoFocus: false,
         hasBackdrop: false,
         position: {
-          top: '70px',
+          top: topPosition,
           right: '20px'
         }
       });
-      
-      // Clear the reference when the dialog is closed
-      this.currentNotificationDialog.afterClosed().subscribe(() => {
-        this.currentNotificationDialog = undefined;
-      });
+
+      if (isDistance) {
+        this.currentDistanceNotificationDialog = dialogRef;
+        dialogRef.afterClosed().subscribe(() => {
+          this.currentDistanceNotificationDialog = undefined;
+        });
+      } else {
+        this.currentTimeNotificationDialog = dialogRef;
+        dialogRef.afterClosed().subscribe(() => {
+          this.currentTimeNotificationDialog = undefined;
+        });
+      }
     } catch (error) {
       // Error opening notification modal - fail silently
-      this.currentNotificationDialog = undefined;
+      this.currentDistanceNotificationDialog = undefined;
+      this.currentTimeNotificationDialog = undefined;
     }
   }
 }

@@ -34,14 +34,14 @@
           </div> 
           </span>
           <!-- Notification Bell Button -->
-          <div class="notification-bell-container" *ngIf="type === 'deliverycomp'">
+          <div class="notification-bell-container" *ngIf="type === 'deliverycomp' && headerCompanyData?.task?.taskStatus != '2'">
             <button (click)="openNotificationDialog()" class="notification-bell-btn" 
                     [class.notifications-active]="hasActiveNotifications"
                     [attr.data-bs-toggle]="'tooltip'" 
                     [attr.title]="hasActiveNotifications ? 'Manage delivery notifications' : 'Let me know when it\'s near'">
               <i class="fa fa-bell" [class.fa-bell-slash]="!hasActiveNotifications"></i>
-              <span class="bell-text">
-                {{ hasActiveNotifications ? 'Notifications Active' : 'Let me know when it\'s near' }}
+              <span class="bell-text"> 
+               {{ hasActiveNotifications ? 'Notifications Active' : 'Let me know when it\'s near' }}
               </span>
               <span class="notification-indicator" *ngIf="hasActiveNotifications">
                 <i class="fa fa-check-circle"></i>
