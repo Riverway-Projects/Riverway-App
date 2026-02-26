@@ -9,10 +9,10 @@ export const environment = {
   rtcSocketURL: 'http://localhost:3100',
   // rtcSocketURL: 'https://rtc.riverway.in',
   conferenceServer:'https://mediat.riverway.in',
+  iotURL: 'https://iot.riverway.in', 
 
   // Server URLs
   apiURL: 'https://tracker-dev-api.riverway.in',
-  iotURL: 'https://iot.riverway.in', 
   eventSocketURL: 'https://tracker-dev-event.riverway.in', //'//localhost:9899',
   trackerEventSocketURL: 'https://tracker-dev-event.riverway.in',
   loggerSocketURL: 'https://tracker-dev-log.riverway.in',
