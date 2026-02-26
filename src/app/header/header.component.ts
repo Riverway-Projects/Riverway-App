@@ -948,6 +948,11 @@ logout(){
         // Reload preferences to ensure form stays in sync with saved data
         this.preferencesLoaded = false;
         this.loadNotificationPreferences();
+        const distanceKey = `delivery_distance_notif_${this.headerCompanyData?.task?.taskId || 'default'}`;
+        const timeKey = `delivery_time_notif_${this.headerCompanyData?.task?.taskId || 'default'}`;
+
+        sessionStorage.removeItem(distanceKey);
+        sessionStorage.removeItem(timeKey);
       },
       error: (error) => {
         // If update fails, try setting new preferences
