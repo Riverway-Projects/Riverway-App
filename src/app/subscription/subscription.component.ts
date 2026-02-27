@@ -1,6 +1,7 @@
 import { Component, Inject, OnInit, ViewChild } from "@angular/core";
 import { ContextService } from "../service/context.service";
 import { TrackerApiService } from "../service/tracker-api.service";
+import { LoggerService } from "./../service/logger/logger.service";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import {
   MAT_DIALOG_DATA,
@@ -31,6 +32,7 @@ export class SubscriptionComponent implements OnInit {
     public dialog: MatDialog,
     public _appContext?: ContextService,
     private _api?: TrackerApiService,
+    private logger?: LoggerService,
     private http?: HttpClient,
     private router?: Router,
     public platform?: Platform,
@@ -68,6 +70,12 @@ export class SubscriptionComponent implements OnInit {
   }
 
   paynow(plan: any, confirmed: boolean = false) {
+    this.logger?.info("Subscription", "User initiated subscription change", {
+      planId: plan?.id,
+      planName: plan?.name,
+      userEmail: this._appContext?.currentUser?.email,
+    });
+
     console.log(
       plan,
       this._appContext?.currentUser,
@@ -75,6 +83,12 @@ export class SubscriptionComponent implements OnInit {
     );
 
     if (this._appContext?.currentUser?.email === undefined) {
+      this.logger?.info("Subscription", "User not registered.", {
+        planId: plan?.id,
+        planName: plan?.name,
+        userEmail: this._appContext?.currentUser?.email,
+      });
+
       this._api.triggerVerifyEmail("show");
       return;
     }
@@ -84,6 +98,12 @@ export class SubscriptionComponent implements OnInit {
       (plan?.price === 0 || plan?.name?.toLowerCase().includes("free")) &&
       !confirmed
     ) {
+      this.logger?.info("Subscription", "Confirm free plan.", {
+        planId: plan?.id,
+        planName: plan?.name,
+        userEmail: this._appContext?.currentUser?.email,
+      });
+
       this.pendingPlan = plan;
       this.showFreeConfirm = true;
       return;
@@ -112,7 +132,27 @@ export class SubscriptionComponent implements OnInit {
             message: response.message || "Free plan activated successfully!",
           };
           this.successRedirectPending = true;
+
+          this.logger?.info("Subscription", "Labmda: Created free plan order", {
+            planId: plan?.id,
+            planName: plan?.name,
+            userEmail: this._appContext?.currentUser?.email,
+          });
           return;
+        }
+
+        if (plan.id != "free") {
+          this.logger?.info(
+            "Subscription",
+            `Labmda: Created ${plan?.id} plan order`,
+            {
+              planId: plan?.id,
+              planName: plan?.name,
+              userEmail: this._appContext?.currentUser?.email,
+              subscription_id: response.subscriptionId,
+              key: response.key,
+            },
+          );
         }
 
         const options = {
@@ -144,6 +184,14 @@ export class SubscriptionComponent implements OnInit {
             this.pollSubscriptionStatus(
               paymentResponse?.razorpay_subscription_id,
             );
+
+            this.logger?.info("Subscription", `Razorpay: payment success`, {
+              planId: plan?.id,
+              planName: plan?.name,
+              userEmail: this._appContext?.currentUser?.email,
+              subscription_id: paymentResponse.razorpay_subscription_id,
+              razorpay_payment_id: paymentResponse.razorpay_payment_id,
+            });
           },
 
           modal: {
@@ -151,6 +199,14 @@ export class SubscriptionComponent implements OnInit {
               console.log("Payment popup closed by user");
               this.loading = false;
               this.ctaLoading = null;
+
+              this.logger?.info("Subscription", `Razorpay: Dialog closed`, {
+                planId: plan?.id,
+                planName: plan?.name,
+                userEmail: this._appContext?.currentUser?.email,
+                subscription_id: response.subscriptionId,
+                key: response.key,
+              });
             },
           },
         };
@@ -158,10 +214,24 @@ export class SubscriptionComponent implements OnInit {
         const rzp = new Razorpay(options);
         rzp.open();
 
+        this.logger?.info("Subscription", `Razorpay: Dialog opened`, {
+          planId: plan?.id,
+          planName: plan?.name,
+          userEmail: this._appContext?.currentUser?.email,
+          subscription_id: response.subscriptionId,
+          key: response.key,
+        });
         // this.loading = false;
         this.ctaLoading = null;
       },
       error: (error) => {
+        this.logger?.info("Subscription", `Lambda: Error creating order`, {
+          planId: plan?.id,
+          planName: plan?.name,
+          userEmail: this._appContext?.currentUser?.email,
+          error: error?.message || "Unknown error",
+        });
+
         console.error("Payment Error:", error);
         this.loading = false;
         this.ctaLoading = null;
