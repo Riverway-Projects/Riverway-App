@@ -96,7 +96,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   registerError = false;
   @Output() customerUpdateAddress = new EventEmitter<any>();
   private verifyEmailSub?: Subscription;
-
+profileedit;
   get planDaysRemaining(): number | null {
     const expiresAt = this.appContext?.currentUser?.entitlement?.expiresAt;
     if (!expiresAt) return null;
@@ -154,7 +154,142 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
       location.href = event;
     }
   }
+  editprofilebysms(type){
 
+    if(type === 'editsms'){
+      this.closeLogin();
+    }
+   
+    this.showRegister = true;
+   this.profileedit = "sms";
+    this.emailControl.setValidators(Validators.required);
+    this.emailControl.updateValueAndValidity();
+    this.trackerApi.triggerVerifyEmail('');
+  }
+
+  reSendOtpeditsms(){
+    let editotpsms = {
+      "phone": `+91${this.emailControl.value}`
+  }
+  this._logger.info("UI", "req input for resendOtpeditsms", { component: "header", userUUID: this.appContext.currentUser['userUUID'],phone:this.emailControl.value});
+    this.trackerApi.sendotpeditsms(editotpsms).subscribe((e:any)=>{
+      this.isConfirmLoading = true;
+      this.registerError = false;
+    
+        this._logger.info("UI", "resendOtpeditsms resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+        console.log(e,"e checking")
+       
+          this.appContext.showSnackBar('info',e?.message, 2000);
+          this.isConfirmLoading = false;
+          this.otpRegisterControl.reset();
+          this.otpRegisterControl.updateValueAndValidity();
+       
+      },err=>{
+        console.log(err,"err checking")
+        
+        this._logger.error("UI", "resendOtpeditsms error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+        // this.registerCancel();
+        // if(err?.error?.statusCode == 409){
+        
+          // this.isConfirmLoading = false;
+          // this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
+          // this.registerCancel();
+        // }else{
+          this.isConfirmLoading = false;
+          this.appContext.showSnackBar('error',err?.error?.message, 5000);
+        //   this.registerCancel();
+        // }
+  
+      })
+  
+  }
+  sendOtpeditsms(){
+    let editotpsms = {
+      "phone": `+91${this.emailControl.value}`
+  }
+  this._logger.info("UI", "req input for sendOtpeditsms", { component: "header", userUUID: this.appContext.currentUser['userUUID'],phone:this.emailControl.value});
+    this.trackerApi.sendotpeditsms(editotpsms).subscribe((e:any)=>{
+      this.isConfirmLoading = true;
+      this.registerError = false;
+    
+        this._logger.info("UI", "sendOtpeditsms resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+        console.log(e,"e checking")
+       
+          this.appContext.showSnackBar('info',e?.message, 2000);
+          this.isConfirmLoading = false;
+          // this.registerFlow = 0;
+          this.registerFlow = 1;
+          // this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+          // this.otpRegisterControl.setValidators(Validators.required);
+          this.emailControl.setValidators([Validators.required]);
+          this.emailControl.updateValueAndValidity();
+          this.otpRegisterControl.reset();
+          this.otpRegisterControl.updateValueAndValidity();
+       
+      },err=>{
+        console.log(err,"err checking")
+        
+        this._logger.error("UI", "sendOtpeditsms error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+        // this.registerCancel();
+        // if(err?.error?.statusCode == 409){
+        
+          // this.isConfirmLoading = false;
+          // this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
+          // this.registerCancel();
+        // }else{
+          this.isConfirmLoading = false;
+          this.appContext.showSnackBar('error',err?.error?.message, 5000);
+        //   this.registerCancel();
+        // }
+  
+      })
+  
+  }
+  OTPVerifyeditsms(){
+    this.isConfirmLoading = true;
+    this._logger.info("UI", "OTPVerifyeditsms req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value});
+    let otpsms = {
+      "phone": `+91${this.emailControl.value}`,
+      "otp": this.otpRegisterControl.value
+  }
+  
+    this.trackerApi.verifyotpeditsms(otpsms).subscribe((e: any) => {
+      this._logger.info("UI", "OTPVerifyeditsms res", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value,res:e});
+      if (e.status == "success") {
+        this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
+        // this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailControl.value })
+        //   .subscribe(e => {
+            this.isConfirmLoading = false;
+            // // this.appContext.currentUser.email = this.emailControl.value;
+            // const isMobile = /^[6-9]\d{9}$/.test(this.emailControl.value);
+
+            //   if (isMobile) {
+            //     this.appContext.currentUser['phone'] = `+91${this.emailControl.value}`;
+            //   } else {
+            //     this.appContext.currentUser['email'] = this.emailControl.value;
+            //   }
+            // this.appContext.showSnackBar('info', 'Email Updated', 2000);
+            // this.registerFlow = 0;
+            // this.otp = null;
+            // this.emailAddress = '';
+            // this.showRegister = false;
+            location.reload();
+          // })
+      } else {
+        this.isConfirmLoading = false;
+        this.registerError = true;
+        this.registerErrorMessage = "Entered OTP is incorrect/ expired.";
+        this.appContext.showSnackBar('error', "Error", 2000);
+        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:"Entered OTP is incorrect/ expired."});
+        
+      }
+    },err=>{
+      this.isConfirmLoading = false;
+      this.appContext.showSnackBar('error',err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+    })
+
+  }
   verifyEmail(type) {
     if(type === 'donthaveaccount'){
       this.closeLogin();
@@ -200,30 +335,78 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   }
 
 
-  private applyDynamicValidation(control: FormControl,value: string) {
-    if (!value) {
-      control.setValidators([Validators.required]);
-    } 
-    else if (/^\d+$/.test(value)) {
-      // Only numbers → mobile validation
+  // private applyDynamicValidation(control: FormControl,value: string) {
+  //   if(this.profileedit == "sms"){
+  //     // Only numbers → mobile validation
+  //     control.setValidators([
+  //       Validators.required,
+  //       // Validators.pattern(/^[6-9]\d{9}$/)
+  //       Validators.pattern(/^\d{10}$/)
+  //     ]);
+  // }
+  //   else if (!value) {
+  //     control.setValidators([Validators.required]);
+  //   } 
+  //   else if (/^\d+$/.test(value)) {
+  //     // Only numbers → mobile validation
+  //     control.setValidators([
+  //       Validators.required,
+  //       // Validators.pattern(/^[6-9]\d{9}$/)
+  //       Validators.pattern(/^\d{10}$/)
+  //     ]);
+  //   } 
+  
+  //   else {
+  //     // Otherwise treat as email
+  //     control.setValidators([
+  //       Validators.required,
+  //       Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+  //     ]);
+  //   }
+  
+  //   control.updateValueAndValidity({ emitEvent: false });
+  // }
+
+  private applyDynamicValidation(control: FormControl, value: string) {
+
+    // 🔥 SMS mode → Always mobile validation only
+    if (this.profileedit === "sms") {
       control.setValidators([
         Validators.required,
-        // Validators.pattern(/^[6-9]\d{9}$/)
-        Validators.pattern(/^\d{10}$/)
+        Validators.pattern(/^\d{10}$/) // strictly 10 digits only
       ]);
-    } 
+    }
+  
+    // Normal mode logic
     else {
-      // Otherwise treat as email
-      control.setValidators([
-        Validators.required,
-        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
-      ]);
+      if (!value) {
+        control.setValidators([Validators.required]);
+      } 
+      else if (/^\d+$/.test(value)) {
+        // Only numbers → mobile validation
+        control.setValidators([
+          Validators.required,
+          Validators.pattern(/^\d{10}$/)
+        ]);
+      } 
+      else {
+        // Email validation
+        control.setValidators([
+          Validators.required,
+          Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+        ]);
+      }
     }
   
     control.updateValueAndValidity({ emitEvent: false });
   }
+  
   isMobileInput(control: FormControl): boolean {
+    if (this.profileedit === "sms") {
+      return true;
+    }
     if (!control?.value) return false;
+  
     return /^\d+$/.test(control.value);
   }
   

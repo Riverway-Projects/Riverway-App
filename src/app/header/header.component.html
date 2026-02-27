@@ -164,6 +164,10 @@
     <i class="fa fa-user"></i>
     <span>Hi {{appContext.currentUser?.userName}}</span>  
   </button>
+  <button mat-menu-item *ngIf="appContext?.currentUser?.phone || appContext?.currentUser?.email" (click)="editprofilebysms('editsms')">
+    <i class="fa fa-edit"></i>
+    <span> ReregisterWithMobile(Session)</span>  
+  </button>
   <button mat-menu-item *ngIf="appContext.currentUser?.entitlement?.planId">
     <i class="fa fa-money"></i>
     <span>
@@ -173,7 +177,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test440</span></span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test441</span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -217,7 +221,7 @@
   <ng-container *nzModalContent>
     <div class="auth-modal" *ngIf="registerFlow == 0">
       <div class="auth-head">
-        <p class="auth-eyebrow">Create your account</p>
+        <p class="auth-eyebrow">{{profileedit === "sms" ? 'edit your account by mobile':'Create your account'}}</p>
         <h3>Welcome to Tracker</h3>
         <p class="auth-sub">Enter your details to receive a one-time code.</p>
       </div>
@@ -235,7 +239,7 @@
         </div>
         <div class="form-row">
           <mat-form-field appearance="fill" class="w-100">
-            <mat-label>Email/Mobile</mat-label>
+            <mat-label>{{profileedit === "sms" ? 'Mobile':'Email/Mobile'}}</mat-label>
             <input matInput type="email" placeholder="please enter email or mobile number"
                    [formControl]="emailControl"
                    id="emailAddress">
@@ -244,7 +248,7 @@
             </mat-error> -->
             <mat-error *ngIf="emailControl.invalid && emailControl.touched">
               <span *ngIf="emailControl.errors['required']">
-                Email or mobile number is required.
+                {{profileedit === "sms" ? 'mobile number is required.':'Email or mobile number is required.'}}
               </span>
               <!-- <span *ngIf="emailControl.errors['email']">
                 Please enter a valid email address.
@@ -274,13 +278,13 @@
       <div class="form-stack">
         <div class="form-row">
           <mat-form-field appearance="fill" class="w-100">
-            <mat-label>Email/Mobile</mat-label>
+            <mat-label>{{profileedit === "sms" ? 'Mobile':'Email/Mobile'}}</mat-label>
             <input matInput type="text" placeholder="please enter email or mobile number"
                    [formControl]="emailControl"
                    id="emailAddress">
             <mat-error *ngIf="emailControl.invalid && emailControl.touched">
               <span *ngIf="emailControl.errors['required']">
-                Email or mobile number is required.
+                {{profileedit === "sms" ? 'mobile number is required.':'Email or mobile number is required.'}}
               </span>
               <!-- <span *ngIf="emailControl.errors['email']">
                 Please enter a valid email address.
@@ -347,19 +351,32 @@
     </div>
     <div class="auth-actions">
       <button nz-button nzType="default" (click)="registerCancel()" class="custom-btn">Cancel</button>
-      <button type="submit" nz-button *ngIf="registerFlow == 0" nzType="primary"  
+      <button type="submit" nz-button *ngIf="registerFlow == 0 && profileedit != 'sms'" nzType="primary"  
         [disabled]="userNameControl?.invalid || emailControl?.invalid" (click)="register()"
         [nzLoading]="isConfirmLoading" class="custom-btn">Register</button>
-      <button nz-button *ngIf="registerFlow == 1" nzType="primary" (click)="registerOTPVerify()"
+
+        <button type="submit" nz-button *ngIf="registerFlow == 0 && profileedit === 'sms'" nzType="primary"  
+        [disabled]="userNameControl?.invalid || emailControl?.invalid" (click)="sendOtpeditsms()"
+        [nzLoading]="isConfirmLoading" class="custom-btn">Update</button>
+
+      <button nz-button *ngIf="registerFlow == 1  && profileedit != 'sms'" nzType="primary" (click)="registerOTPVerify()"
+        [nzLoading]="isConfirmLoading" class="custom-btn" [disabled]="otpRegisterControl?.invalid || emailControl?.invalid">Verify</button>
+        <button nz-button *ngIf="registerFlow == 1  && profileedit === 'sms'" nzType="primary" (click)="OTPVerifyeditsms()"
         [nzLoading]="isConfirmLoading" class="custom-btn" [disabled]="otpRegisterControl?.invalid || emailControl?.invalid">Verify</button>
     </div>
     <div *ngIf="registerFlow == 1" class="auth-resend">
-      <button 
+      <button *ngIf="profileedit != 'sms'"
         (click)="registerResendotp()" 
         [disabled]="emailControl?.invalid" 
         class="link-button">
         Resend OTP
       </button>
+      <button *ngIf="profileedit === 'sms'"
+      (click)="reSendOtpeditsms()" 
+      [disabled]="emailControl?.invalid" 
+      class="link-button">
+      Resend OTP sms
+    </button>
     </div>
   </ng-template>
 </nz-modal>

@@ -1652,14 +1652,32 @@ closeRejectedList(item:any) {
 
     await this.mapsAPILoader.load();
   
-    // ❌ If no position available yet
-    if (!this.lastPosition) {
-      console.warn("Location not available yet");
+    let position = this.lastPosition;
+  
+    // ✅ If no cached location → get fresh location
+    if (!position) {
+      position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve(pos),
+          (err) => reject(err),
+          { enableHighAccuracy: true,
+            maximumAge:0,
+            timeout:10000
+          }
+        );
+      }).catch((err) => {
+        console.error("Unable to fetch location", err);
+        return null;
+      });
+    }
+  
+    if (!position) {
+      console.warn("Location still unavailable");
       return;
     }
   
-    const lat = this.lastPosition.coords.latitude;
-    const lng = this.lastPosition.coords.longitude;
+    const lat = position.coords.latitude;
+    const lng = position.coords.longitude;
   
     const address = await firstValueFrom(
       this.mapService.getGeoLocation({ lat, lng })
@@ -1687,6 +1705,7 @@ closeRejectedList(item:any) {
       this.finaladdrshowpickup = false;
     }
   }
+  
   
   
   
