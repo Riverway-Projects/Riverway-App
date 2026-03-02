@@ -913,6 +913,24 @@ getaddressdetails(){
             
           }
         }
+        if(this.currentTabIndex == 1){
+          if(res?.cTaskStatus == 1){
+            for(let i = 0;this.acceptedData?.length;i++){
+              if(this.acceptedData[i]['taskId'] == res?.taskId){
+                this.acceptedData[i]['taskStatus'] = "-1";
+                // const isoString = new Date().toISOString();
+                // const utcTimestamp = new Date(isoString).getTime();
+                this.acceptedData[i]['taskClosedTime'] = res?.taskClosedTime;
+                this.acceptedData[i]['updatedAt'] = res?.updatedAt;
+                this.unassignData.push(this.acceptedData[i]);
+                this.acceptedData.splice(i,1);
+                
+              }
+            }
+            
+          }
+        }
+        
         if(this.currentTabIndex == 5){
           if(res?.cTaskStatus == -2){
             for(let i = 0;this.rejectedData?.length;i++){
@@ -2393,30 +2411,30 @@ selectPredefined(item: any) {
         this._logger.info("UI","task-management unAssignTask API Req Input",unassign);
           this._api.unAssignTask(unassign).subscribe((res:any)=>{
             this._logger.info("UI","task-management unAssignTask API Res",res);
-            if(this.currentTabIndex == 4){
-            for(let i = 0;this.acceptedData?.length;i++){
-              if(this.acceptedData[i]?.taskId == item?.taskId){
-                this.acceptedData[i]['taskStatus'] = '-1';
-                this.acceptedData[i]['reason'] = result?.data?.reason;
-               delete this.acceptedData[i]['taskerId'];
-               this.unassignData?.push(this.acceptedData[i]);
-                this.acceptedData.splice(i,1);
+          //   if(this.currentTabIndex == 4){
+          //   for(let i = 0;this.acceptedData?.length;i++){
+          //     if(this.acceptedData[i]?.taskId == item?.taskId){
+          //       this.acceptedData[i]['taskStatus'] = '-1';
+          //       this.acceptedData[i]['reason'] = result?.data?.reason;
+          //      delete this.acceptedData[i]['taskerId'];
+          //      this.unassignData?.push(this.acceptedData[i]);
+          //       this.acceptedData.splice(i,1);
                 
-              }
-            }
-          }
-          else if(this.currentTabIndex == 5){
-            for(let i = 0;this.acceptedData?.length;i++){
-              if(this.rejectedData[i]?.taskId == item?.taskId){
-                this.rejectedData[i]['taskStatus'] = '-1';
-                this.rejectedData[i]['reason'] = result?.data?.reason;
-               delete this.rejectedData[i]['taskerId'];
-               this.unassignData?.push(this.rejectedData[i]);
-                this.rejectedData.splice(i,1);
+          //     }
+          //   }
+          // }
+          // else if(this.currentTabIndex == 5){
+          //   for(let i = 0;this.acceptedData?.length;i++){
+          //     if(this.rejectedData[i]?.taskId == item?.taskId){
+          //       this.rejectedData[i]['taskStatus'] = '-1';
+          //       this.rejectedData[i]['reason'] = result?.data?.reason;
+          //      delete this.rejectedData[i]['taskerId'];
+          //      this.unassignData?.push(this.rejectedData[i]);
+          //       this.rejectedData.splice(i,1);
                 
-              }
-            }
-          }
+          //     }
+          //   }
+          // }
           })
         }
       });
