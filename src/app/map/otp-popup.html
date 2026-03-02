@@ -4,7 +4,7 @@
           <h2 *ngIf="data?.type === 'end'" class="popup-title">Enter OTP</h2>   
           <h2 *ngIf="data?.type === 'closing'" class="popup-title">Cancel Task</h2>
           <h2 *ngIf="data?.type === 'complete'" class="popup-title">Complete Task</h2>
-          <h2 *ngIf="data?.type === 'assign'" class="popup-title">Please Assign Task</h2>
+          <h2 *ngIf="data?.type === 'assign' || data?.type === 'rejectedassign'" class="popup-title">Please Assign Task</h2>
           <h2 *ngIf="data?.type === 'reassign'" class="popup-title">Please Re-Assign Task</h2>
           <h2 *ngIf="data?.type === 'unassign'" class="popup-title">Please Un Assign Task</h2>      
              <div class="delete-popup-close-icon" id="close-icon">
@@ -34,7 +34,7 @@
    
 </div> 
 <div class="parent-body mt-2">
-<div class="content-pad" *ngIf="data?.type === 'closing' || data?.type === 'complete' || data?.type === 'reassign' || data?.type === 'unassign'"> 
+<div class="content-pad" *ngIf="data?.type === 'closing' || data?.type === 'complete' || data?.type === 'reassign' || data?.type === 'unassign' ||data?.type === 'rejectedassign'"> 
   <form [formGroup]="closingTaskForm" class="row">
       <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
           <mat-form-field class="w-100 p-2">
@@ -59,7 +59,7 @@
  
 </div>
 
-<div class="content-pad" *ngIf="data?.type === 'assign' || data?.type === 'reassign'"> 
+<div class="content-pad" *ngIf="data?.type === 'assign' || data?.type === 'reassign' || data?.type === 'rejectedassign'"> 
   <form [formGroup]="assignTaskForm" class="row">
     <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
       <div class="example-form">
@@ -86,7 +86,8 @@
             <!-- [disabled]="taskAssignupdateShow" -->
             <mat-select  placeholder="Rider List" formControlName="rider" >
              
-                <mat-option *ngFor="let item of globalallUsersData" [value]="item">{{item?.userName}}</mat-option>
+                <mat-option *ngFor="let item of globalallUsersData" [value]="item"
+                [ngClass]="{'grey-option': item.greyshade}">{{item?.userName}}</mat-option>
                
             </mat-select>
         </mat-form-field>
@@ -111,5 +112,6 @@
   <button *ngIf="data?.type === 'assign'" [disabled]="!assignTaskForm.valid" (click)="submitAssignTask()" class="btn  close-popup-btn" type="button">Submit</button>
   <button *ngIf="data?.type === 'reassign'" [disabled]="!assignTaskForm.valid || !closingTaskForm.valid" (click)="submitReAssignTask()" class="btn  close-popup-btn" type="button">Submit</button>
   <button *ngIf="data?.type === 'unassign'" [disabled]="!closingTaskForm.valid" (click)="submitUnAssignTask()" class="btn  close-popup-btn" type="button">Submit</button>
+  <button *ngIf="data?.type === 'rejectedassign'" [disabled]="!closingTaskForm.valid" (click)="submitrejectedAssignTask()" class="btn  close-popup-btn" type="button">Submit</button>
 </div>
 </div>  

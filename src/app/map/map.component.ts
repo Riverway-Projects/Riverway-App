@@ -4901,22 +4901,46 @@ export class OtpPopup implements OnInit {
     }
     else if(this.data?.type === "assign"){
       this.assignTaskForms();
-      console.log(this.data,"data checking")
-      const filteredUsers = this.data?.data[2].filter(
-        u => u.userUUID.split(':')[1] !== this.data?.data[0]?.taskerId
-      );
-      console.log(filteredUsers,"filteredUsers")
-      this.globalallUsersData = filteredUsers;
+      const taskerId = this.data?.data[0]?.prevTasker;
+      this.globalallUsersData = this.data?.data[2]?.map(user => {   
+        const uuid = user?.userUUID?.split(':')[1];
+      
+        return {
+          ...user,
+          greyshade: uuid === taskerId
+        };
+      
+      });
     }
+ 
     else if(this.data?.type === "reassign"){
       this.closingTaskForms();
       this.assignTaskForms();
       console.log(this.data,"data checking")
-      const filteredUsers = this.data?.data[2].filter(
-        u => u.userUUID.split(':')[1] !== this.data?.data[0]?.taskerId
-      );
-      console.log(filteredUsers,"filteredUsers")
-      this.globalallUsersData = filteredUsers;
+      const taskerId = this.data?.data[0]?.taskerId;
+      this.globalallUsersData = this.data?.data[2]?.map(user => {   
+        const uuid = user?.userUUID?.split(':')[1];
+      
+        return {
+          ...user,
+          greyshade: uuid === taskerId
+        };
+      
+      });
+    }
+    else if(this.data?.type === "rejectedassign"){
+      this.closingTaskForms();
+      this.assignTaskForms();
+      const taskerId = this.data?.data[0]?.taskerId;
+      this.globalallUsersData = this.data?.data[2]?.map(user => {   
+        const uuid = user?.userUUID?.split(':')[1];
+      
+        return {
+          ...user,
+          greyshade: uuid === taskerId
+        };
+      
+      });
     }
   }
   assignTaskForms(){
@@ -4977,6 +5001,16 @@ export class OtpPopup implements OnInit {
       this.dialogRef.close({type:'assign',data:{tasktype:this.assignTaskForm.value?.taskType,rider:this.assignTaskForm.value?.rider}})
     }
    
+  }
+ 
+  submitrejectedAssignTask(){
+    console.log(this.assignTaskForm.value,this.closingTaskForm.value,"form checking")
+    // this.dialogRef.close({type:'reassign',data:{rider:this.assignTaskForm.value?.rider,reason:this.closingTaskForm.value?.reason}})
+    if(this.assignTaskForm.value?.taskType == 'auto' || this.assignTaskForm.value?.taskType == 'broadcast'){
+      this.dialogRef.close({type:'rejectedassign',data:{tasktype:this.assignTaskForm.value?.taskType,reason:this.closingTaskForm.value?.reason}})
+    }else if(this.assignTaskForm.value?.taskType == 'manual'){
+      this.dialogRef.close({type:'rejectedassign',data:{tasktype:this.assignTaskForm.value?.taskType,rider:this.assignTaskForm.value?.rider,reason:this.closingTaskForm.value?.reason}})
+    }
   }
   submitReAssignTask(){
     console.log(this.assignTaskForm.value,this.closingTaskForm.value,"form checking")
