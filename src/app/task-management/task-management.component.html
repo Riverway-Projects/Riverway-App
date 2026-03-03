@@ -25,7 +25,7 @@
                   <div class="row g-0 align-items-center">
                     <div class="col">
                       <div class="card-body py-2">
-                        <p class="card-text mb-0">
+                        <p (click)="scrollToTask(item)" class="card-text mb-0">
                           {{ item?.userName }} - Rejected the task
                         </p>
                         <button class="delete-btn-div" (click)="closeRejectedList(item)">
@@ -341,13 +341,24 @@
             
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <div class="badge-wrapper" matBadge="{{rejectedData?.length}}"  matBadgePosition="above after">
+                  <div class="badge-wrapper" matBadge="{{unassignData?.length}}"  matBadgePosition="above after">
                     UnAssign
                   </div>
                 </ng-template>
                
               </mat-tab>
-              <mat-tab>
+              
+                <mat-tab>
+                  <ng-template mat-tab-label>
+                    <div class="badge-wrapper" matBadge="{{rejectedData?.length}}"  
+                    [ngClass]="{'badge-animate': rejectedData?.length > 1}"
+                    matBadgePosition="above after">
+                      Rejected
+                    </div>
+                  </ng-template>
+                 
+                </mat-tab>
+                <mat-tab>
                 <ng-template mat-tab-label>
                   <div class="badge-wrapper" matBadge="{{canceledData?.length}}"  matBadgePosition="above after">
                     Canceled
@@ -539,7 +550,10 @@
         </div>
       
         <div class="row">
-          <mat-accordion *ngFor="let item of allTaskData | filterBy: userFilter;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 accordion-custom">
+          <mat-accordion *ngFor="let item of allTaskData | filterBy: userFilter;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 accordion-custom"
+          #taskRow
+          [attr.data-taskid]="item?.taskId"
+          [ngClass]="{'highlight-task': item?.taskId === highlightTaskId}">
             <mat-expansion-panel (opened)="getAuditLogs(item,i);panelOpenState = true"
                                  (closed)="panelOpenState = false">
               <mat-expansion-panel-header>
@@ -551,8 +565,8 @@
                 <button *ngIf="item?.taskStatus != 2 && item?.taskStatus != 4" class="edit-btn mbl-edit float-end" (click)="taskAssignEdit(item,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
                   <!--Mobile view edit button html end-->
               </div>
-              <div *ngIf="item?.taskStatus != -1 && item?.taskStatus != 4" class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
-                <label>Assigned To</label>
+              <div *ngIf="item?.taskStatus != 4" class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
+                <label>{{item?.taskStatus == -1 ? 'Previous rider': 'Assigned To'}}</label>
                 <p class="label-data">{{getUsername(item)}}</p>
               </div>
               <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
@@ -580,11 +594,12 @@
               </div>
             <!-- new address -->
             <!-- *ngIf="item?.addrApprPending?.addr !='' && item?.addrApprPending?.addr != undefined" -->
-            <div *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3 || item?.taskStatus == -1" class="col-xs-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
+            <div *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3 || item?.taskStatus == -1 || item?.taskStatus == -2" class="col-xs-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
               <div>
-                <button *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3 || item?.taskStatus == -1" mat-button class="taskDetails-btn" (click)="closingTask(item,i,'closed')">Cancel</button>
-                <button *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'unassign')">Un Assigned</button>
+                <button *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3 || item?.taskStatus == -1 || item?.taskStatus == -2" mat-button class="taskDetails-btn" (click)="closingTask(item,i,'closed')">Cancel</button>
+                <button *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == -2" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'unassign')">Un Assigned</button>
                 <button *ngIf="item?.taskStatus == 3" mat-button class="taskDetails-btn" (click)="closingTask(item,i,'complete')">Completed</button>
+                <button *ngIf="item?.taskStatus == -2" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'rejectedassign')">Assign</button>
                 <button *ngIf="item?.taskStatus == -1" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'assign')">Assign</button>
                 <button *ngIf="item?.taskStatus == 3" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'reassign')">Re-Assign</button>
                

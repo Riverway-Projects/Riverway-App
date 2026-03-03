@@ -275,34 +275,34 @@ globalOrderDetails = [
   {
     id:1,
     orderIcon: "../../assets/img/report-dashboard/SVG Icons/a-icon.svg",
-    orderValue: 75,
+    orderValue: null,
     orderTitle: "Total Orders",
-    arrowIcon: "../../assets/img/report-dashboard/SVG Icons/e-icon.svg",
-    duraction: "81% (30 days)"
+    // arrowIcon: "../../assets/img/report-dashboard/SVG Icons/e-icon.svg",
+    // duraction: "81% (30 days)"
   },
   {
     id:2,
     orderIcon: "../../assets/img/report-dashboard/SVG Icons/b-icon.svg",
-    orderValue: 62,
+    orderValue: null,
     orderTitle: "Orders Accepted",
-    arrowIcon: "../../assets/img/report-dashboard/SVG Icons/e-icon.svg",
-    duraction: "70% (30 days)"
+    // arrowIcon: "../../assets/img/report-dashboard/SVG Icons/e-icon.svg",
+    // duraction: "70% (30 days)"
   },
   {
     id:3,
     orderIcon: "../../assets/img/report-dashboard/SVG Icons/c-icon.svg",
-    orderValue: 13,
+    orderValue: null,
     orderTitle: "Orders Rejected",
-    arrowIcon: "../../assets/img/report-dashboard/SVG Icons/f-icon.svg",
-    duraction: "10% (30 days)"
+    // arrowIcon: "../../assets/img/report-dashboard/SVG Icons/f-icon.svg",
+    // duraction: "10% (30 days)"
   },
   {
     id:4,
     orderIcon: "../../assets/img/report-dashboard/SVG Icons/d-icon.svg",
-    orderValue: 22,
+    orderValue: null,
     orderTitle: "Orders Delivered",
-    arrowIcon: "../../assets/img/report-dashboard/SVG Icons/f-icon.svg",
-    duraction: "12% (30 days)"
+    // arrowIcon: "../../assets/img/report-dashboard/SVG Icons/f-icon.svg",
+    // duraction: "12% (30 days)"
   }
 ];
 totalTasksData = [
@@ -445,17 +445,20 @@ allEventsData = [];
 eventData;
 //report rider details table end
 @ViewChild('select') select: MatSelect;
+today: Date = new Date();
+reportdata;
+currentEventData;
   constructor(public _appContext?: ContextService,  private formBuilder?: FormBuilder,  private trackerApi?: TrackerApiService) { }
 
       //global tasks detials header start
 
       globalOrderDataHeader = [
         { id: 1, isFilter: false, hideFilter: false, name: "orderId", title: "Order ID", order: 1, isHide: false },
-        { id: 2, isFilter: false, hideFilter: false, name: "assignedTo", title: "Assigned To", order: 2, isHide: false },
-        { id: 3, isFilter: false, hideFilter: false, name: "status", title: "Status", order: 3, isHide: false },
-        { id: 4, isFilter: false, hideFilter: false, name: "customerName", title: "Customer Name", order: 4, isHide: true },
-        { id: 5, isFilter: false, hideFilter: false, name: "destination",slidetogglekey: true, title: "Destination", order: 5, isHide: false },
-        { id: 6, isFilter: false, hideFilter: false, name: "assignedTime", title: "Assigned Time", order: 6, isHide: false },
+        { id: 2, isFilter: false, hideFilter: false, name: "taskerId", title: "Assigned To", order: 2, isHide: false },
+        { id: 3, isFilter: false, hideFilter: false, name: "taskStatus", title: "Status", order: 3, isHide: false },
+        { id: 4, isFilter: false, hideFilter: false, name: "custName", title: "Customer Name", order: 4, isHide: true },
+        { id: 5, isFilter: false, hideFilter: false, name: "custAddr",slidetogglekey: true, title: "Destination", order: 5, isHide: false },
+        { id: 6, isFilter: false, hideFilter: false, name: "createdAt", title: "Assigned Time", order: 6, isHide: false },
         // { id: 7, isFilter: false, hideFilter: false, name: "versionNo", title: "Purchase Vendor", order: 7, isHide: true },
         // { id: 8, isFilter: false, hideFilter: false, name: "deviceTopicIn", title: "Product Manufacturer Name", order: 8, isHide: true },
         // { id: 9, isFilter: false, hideFilter: false, name: "deviceTopicOut", title: "Date Of Comissioning, ", order: 9, isHide: true },
@@ -477,71 +480,160 @@ eventData;
   ngOnInit() {
     // this.feedbackSlidesData = this.feedbackSlidesDataMain;
     // console.log(this._appContext,"_appContext",)
-    console.log(this._appContext?.currentUser,"this.appContext?.currentUser")
-      if(this._appContext?.currentUser != undefined){
-        this.trackerApi.getAllEvents().subscribe((res:any)=>{
-          console.log(res,"res all events check")
-          this.allEventsData = res?.data;
-          this.eventData = res?.data[0];
-        this.getAllusersBasedOnEventId(this.eventData)
+    // console.log(this._appContext?.currentUser,"this.appContext?.currentUser")
+    //   if(this._appContext?.currentUser != undefined){
+    //     this.trackerApi.getAllEvents().subscribe((res:any)=>{
+    //       console.log(res,"res all events check")
+    //       this.allEventsData = res?.data;
+    //       this.eventData = res?.data[0];
+    //     this.getAllusersBasedOnEventId(this.eventData)
          
-        });
-      }
-    this.globalOrderData = this.totalTasksData;
+    //     });
+    //   }
+    // this.globalOrderData = this.totalTasksData;
     this.reportFilterFormVal();
     this.getPaginationConfig();
 
   }
-  getAllusersBasedOnEventId(data){
+  getAllusersBasedOnEventId(data:any){
     this.ridersList = [];
-    this.trackerApi.getAllUsers().subscribe((users) => {
-      let user = users['usersData'];
-      for(let i = 0; i < user?.length;i++){
-        if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
+    this.currentEventData = data;
+    this.ridersList = data?.users;
+    console.log(this.reportFilterForm.value.selectRider,"reportFilterForm")
+    this.updateGlobalOrders(this.currentEventData?.taskSummary);
+    // this.trackerApi.getAllUsers().subscribe((users) => {
+    //   let user = users['usersData'];
+    //   for(let i = 0; i < user?.length;i++){
+    //     if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
   
-        }else{
-          this.ridersList.push(user[i]);
-          this.ridersList['selected'] = false;
-        }
-      console.log(this.ridersList,"report all users");
+    //     }else{
+    //       this.ridersList.push(user[i]);
+    //       this.ridersList['selected'] = false;
+    //     }
+    //   console.log(this.ridersList,"report all users");
       
+    //   }
+      
+  
+    //   })
+  }
+  getUsername(taskerId: string): string {
+
+    if (!taskerId || !this.reportFilterForm.value.selectRider?.length) {
+      return '';
+    }
+  
+    const matchedUser = this.reportFilterForm.value.selectRider.find(user => {
+      const cleanUUID = user.userUUID?.replace('User:', '');
+      return cleanUUID === taskerId;
+    });
+  
+    return matchedUser?.userName || '';
+  }
+  updateGlobalOrders(data: any) {
+
+    this.globalOrderDetails = [
+      {
+        id: 1,
+        orderIcon: "../../assets/img/report-dashboard/SVG Icons/a-icon.svg",
+        orderValue: data?.total ?? 0,
+        orderTitle: "Total Orders"
+      },
+      {
+        id: 2,
+        orderIcon: "../../assets/img/report-dashboard/SVG Icons/b-icon.svg",
+        orderValue: data?.accepted ?? 0,
+        orderTitle: "Orders Accepted"
+      },
+      {
+        id: 3,
+        orderIcon: "../../assets/img/report-dashboard/SVG Icons/c-icon.svg",
+        orderValue: data?.closed ?? 0,   // change if needed
+        orderTitle: "Orders Rejected"
+      },
+      {
+        id: 4,
+        orderIcon: "../../assets/img/report-dashboard/SVG Icons/d-icon.svg",
+        orderValue: data?.completed ?? 0,
+        orderTitle: "Orders Delivered"
       }
-      
+    ];
+  }
+  // showGlobalOrderData(item){
+  //   console.log(this.reportFilterForm.value.selectRider,"reportFilterForm")
+  //   if(item?.orderTitle === 'Total Orders'){
+  //     this.globalOrderData = this.totalTasksData;
+  //     this.globalOrderTitle = 'Total Orders';
+  //   }
+  //   else if(item?.orderTitle === 'Orders Accepted'){
+  //     this.globalOrderData = this.tasksAcceptedData;
+  //     this.globalOrderTitle = 'Orders Accepted';
+  //   }
+  //   else if(item?.orderTitle === 'Orders Rejected'){
+  //     this.globalOrderData = this.tasksRejectedData;
+  //     this.globalOrderTitle = 'Orders Rejected';
+  //   }
+  //   else if(item?.orderTitle === 'Orders Delivered'){
+  //     this.globalOrderData = this.tasksDeliveredData;
+  //     this.globalOrderTitle = 'Orders Delivered';
+  //   }
+  // }
+
+  showGlobalOrderData(type: any) {
+ console.log(this.reportFilterForm.value.selectRider,"reportFilterForm")
+    if (!this.reportFilterForm.value.selectRider?.length) {
+      this.globalOrderData = [];
+      return;
+    }
   
-      })
+    // ✅ Merge all tasks from selected riders
+    const allTasks = this.reportFilterForm.value.selectRider
+      .flatMap(rider => rider.tasks || []);
+  
+    let filteredTasks = [];
+    // this.globalOrderTitle = type?.orderTitle;
+    switch (type?.orderTitle) {
+     
+      case 'Total Orders':
+        filteredTasks = allTasks;
+        break;
+  
+      case 'Orders Accepted':
+        filteredTasks = allTasks.filter(task => task.taskStatus === '1');
+        break;
+  
+      case 'Orders Rejected':
+        filteredTasks = allTasks.filter(task => task.taskStatus === '3'); 
+        break;
+  
+      case 'Orders Delivered':
+        filteredTasks = allTasks.filter(task => task.taskStatus === '2');
+        break;
+    }
+  
+    this.globalOrderData = filteredTasks;
+    this.globalOrderTitle = type?.orderTitle;
   }
-  showGlobalOrderData(item){
-    if(item?.orderTitle === 'Total Orders'){
-      this.globalOrderData = this.totalTasksData;
-      this.globalOrderTitle = 'Total Orders';
-    }
-    else if(item?.orderTitle === 'Orders Accepted'){
-      this.globalOrderData = this.tasksAcceptedData;
-      this.globalOrderTitle = 'Orders Accepted';
-    }
-    else if(item?.orderTitle === 'Orders Rejected'){
-      this.globalOrderData = this.tasksRejectedData;
-      this.globalOrderTitle = 'Orders Rejected';
-    }
-    else if(item?.orderTitle === 'Orders Delivered'){
-      this.globalOrderData = this.tasksDeliveredData;
-      this.globalOrderTitle = 'Orders Delivered';
-    }
-  }
+  
 
   getStatus(status){
     var classList='';
-    if(status === 'In Progress'){
+    if(status === '0'){
+      classList = 'in-progress'; 
+   }
+    else if(status === '3'){
        classList = 'in-progress'; 
-    }else if (status === 'Delivered'){
+    }else if (status === '2'){
         classList = 'delivered';
-    }else if(status === 'Rejected'){
+    }else if(status === '-1'){
         classList = 'rejected';
     }else{
       classList = '';
     }
     return classList;
   }
+
+  
   
   async getPaginationConfig(){
     this.paginationShow = true;
@@ -568,7 +660,7 @@ eventData;
   reportFilterFormVal(){
     this.reportFilterForm = this.formBuilder.group({
       'selectRider': [null ],
-      'filterDuration': [null],
+      'filterDuration': [null,[Validators.required]],
       'selectGroup': [null]
    });
   }
@@ -654,5 +746,96 @@ getTaskStatus(st){
   }
   return res;
 }
+
+reportSubmit(){
+  console.log(this.reportFilterForm.value,"reportFilterForm");
+  
+  console.log(this.range.value,"range filter")
+  let output;
+  if(this.reportFilterForm.value.filterDuration == 'Custom'){
+
+  
+  const input = this.range.value;
+   output = {
+    from: this.customformatDate(input.start),
+    to: this.customformatDate(input.end)
+  };
+  console.log(output,"output")
+}
+else{
+  output = this.getDateRange(this.reportFilterForm.value.filterDuration)
+  console.log(output,"output")
+}
+this.trackerApi.getReport(output).subscribe((res:any)=>{
+  console.log(res,"res checking")
+  this.reportdata = res?.data;
+  
+})
+
+}
+getDateRange(range: string) {
+  const today = new Date();
+  let fromDate: Date;
+  let toDate: Date;
+
+  switch (range) {
+
+    case 'Yesterday':
+      fromDate = new Date(today);
+      fromDate.setDate(today.getDate() - 1);
+      toDate = new Date(fromDate);
+      break;
+
+    case 'Last Week':
+      const firstDayOfCurrentWeek = new Date(today);
+      firstDayOfCurrentWeek.setDate(today.getDate() - today.getDay());
+
+      toDate = new Date(firstDayOfCurrentWeek);
+      toDate.setDate(toDate.getDate() - 1);
+
+      fromDate = new Date(toDate);
+      fromDate.setDate(toDate.getDate() - 6);
+      break;
+
+    case 'Last Month':
+      const firstDayOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+      toDate = new Date(firstDayOfCurrentMonth);
+      toDate.setDate(0); // last day of previous month
+
+      fromDate = new Date(toDate.getFullYear(), toDate.getMonth(), 1);
+      break;
+  }
+
+  return {
+    from: this.formatDate(fromDate),
+    to: this.formatDate(toDate)
+  };
+}
+
+formatDate(date: Date): string {
+  const day = ('0' + date.getDate()).slice(-2);
+  const month = ('0' + (date.getMonth() + 1)).slice(-2);
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+}
+
+
+customformatDate(dateStr: string): string {
+  const date = new Date(dateStr);
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+
+  return `${day}-${month}-${year}`;
+}
+
+disableFutureDates = (date: Date | null): boolean => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);   // remove time
+  return !date || date <= today;
+};
+
 }
 

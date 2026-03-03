@@ -1648,63 +1648,65 @@ closeRejectedList(item:any) {
   //     );
   //   });
   // }
-  pickupCurrentLoc() {
-    this.mapsAPILoader.load().then(() => {
+  async pickupCurrentLoc() {
+
+    await this.mapsAPILoader.load();
   
-      // If browser does not support geolocation
-      if (!("geolocation" in navigator)) {
-        this.isLocationDenied = true;
-        return;
-      }
+    let position = this.lastPosition;
   
-      // If already denied earlier, block
-      if (this.isLocationDenied) {
-        return;
-      }
-  
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-  
-          this.isLocationDenied = false; // permission allowed
-  
-          const address = await firstValueFrom(
-            this.mapService.getGeoLocation({
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude
-            }).pipe(catchError(() => of('')))
-          );
-  
-          if (!this.assignTaskForm.get('pickupaddress')?.value) {
-            this.pickupCurrentLocation = {
-              lat: pos.coords.latitude,
-              lon: pos.coords.longitude,
-              address
-            };
-  
-            this.currentAddrespickup = {
-              lat: pos.coords.latitude,
-              lon: pos.coords.longitude,
-              addr: address
-            };
-  
-            this.assignTaskForm.get('pickupaddress')?.setValue(address);
-            this.showPredefined = false;
-            this.noAddressFoundpickup = false;
-            this.finaladdrshowpickup = false;
+    // ✅ If no cached location → get fresh location
+    if (!position) {
+      position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve(pos),
+          (err) => reject(err),
+          { enableHighAccuracy: true,
+            maximumAge:0,
+            timeout:10000
           }
-        },
-        (error) => {
-          console.warn('Geolocation error:', error.code);
+        );
+      }).catch((err) => {
+        console.error("Unable to fetch location", err);
+        return null;
+      });
+    }
   
-          if (error.code === error.PERMISSION_DENIED) {
-            this.isLocationDenied = true; // 🚫 mark denied
-          }
-        },
-        { enableHighAccuracy: true }
-      );
+    if (!position) {
+      console.warn("Location still unavailable");
+      return;
+    }
   
-    });
+    const lat = position.coords.latitude;
+    const lng = position.coords.longitude;
+  
+    const address = await firstValueFrom(
+      this.mapService.getGeoLocation({ lat, lng })
+        .pipe(catchError(() => of('')))
+    );
+  
+    if (!this.assignTaskForm.get('pickupaddress')?.value) {
+  
+      this.pickupCurrentLocation = {
+        lat,
+        lon: lng,
+        address
+      };
+  
+      this.currentAddrespickup = {
+        lat,
+        lon: lng,
+        addr: address
+      };
+  
+      this.assignTaskForm.get('pickupaddress')?.setValue(address);
+  
+      this.showPredefined = false;
+      this.noAddressFoundpickup = false;
+      this.finaladdrshowpickup = false;
+    }
   }
+  
+  
   
   
   /** Map eventType → color */
@@ -1850,7 +1852,7 @@ getaddressdetails(){
         backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
        
         panelClass: 'customer-settings-popup', 
-        data:this.mapnavloc
+        data:this.currentPosition
       });
       dialogRef.afterClosed().subscribe((result:any) => {
         if(result?.events == 'submit'){
@@ -4899,22 +4901,46 @@ export class OtpPopup implements OnInit {
     }
     else if(this.data?.type === "assign"){
       this.assignTaskForms();
-      console.log(this.data,"data checking")
-      const filteredUsers = this.data?.data[2].filter(
-        u => u.userUUID.split(':')[1] !== this.data?.data[0]?.taskerId
-      );
-      console.log(filteredUsers,"filteredUsers")
-      this.globalallUsersData = filteredUsers;
+      const taskerId = this.data?.data[0]?.prevTasker;
+      this.globalallUsersData = this.data?.data[2]?.map(user => {   
+        const uuid = user?.userUUID?.split(':')[1];
+      
+        return {
+          ...user,
+          greyshade: uuid === taskerId
+        };
+      
+      });
     }
+ 
     else if(this.data?.type === "reassign"){
       this.closingTaskForms();
       this.assignTaskForms();
       console.log(this.data,"data checking")
-      const filteredUsers = this.data?.data[2].filter(
-        u => u.userUUID.split(':')[1] !== this.data?.data[0]?.taskerId
-      );
-      console.log(filteredUsers,"filteredUsers")
-      this.globalallUsersData = filteredUsers;
+      const taskerId = this.data?.data[0]?.taskerId;
+      this.globalallUsersData = this.data?.data[2]?.map(user => {   
+        const uuid = user?.userUUID?.split(':')[1];
+      
+        return {
+          ...user,
+          greyshade: uuid === taskerId
+        };
+      
+      });
+    }
+    else if(this.data?.type === "rejectedassign"){
+      this.closingTaskForms();
+      this.assignTaskForms();
+      const taskerId = this.data?.data[0]?.taskerId;
+      this.globalallUsersData = this.data?.data[2]?.map(user => {   
+        const uuid = user?.userUUID?.split(':')[1];
+      
+        return {
+          ...user,
+          greyshade: uuid === taskerId
+        };
+      
+      });
     }
   }
   assignTaskForms(){
@@ -4975,6 +5001,16 @@ export class OtpPopup implements OnInit {
       this.dialogRef.close({type:'assign',data:{tasktype:this.assignTaskForm.value?.taskType,rider:this.assignTaskForm.value?.rider}})
     }
    
+  }
+ 
+  submitrejectedAssignTask(){
+    console.log(this.assignTaskForm.value,this.closingTaskForm.value,"form checking")
+    // this.dialogRef.close({type:'reassign',data:{rider:this.assignTaskForm.value?.rider,reason:this.closingTaskForm.value?.reason}})
+    if(this.assignTaskForm.value?.taskType == 'auto' || this.assignTaskForm.value?.taskType == 'broadcast'){
+      this.dialogRef.close({type:'rejectedassign',data:{tasktype:this.assignTaskForm.value?.taskType,reason:this.closingTaskForm.value?.reason}})
+    }else if(this.assignTaskForm.value?.taskType == 'manual'){
+      this.dialogRef.close({type:'rejectedassign',data:{tasktype:this.assignTaskForm.value?.taskType,rider:this.assignTaskForm.value?.rider,reason:this.closingTaskForm.value?.reason}})
+    }
   }
   submitReAssignTask(){
     console.log(this.assignTaskForm.value,this.closingTaskForm.value,"form checking")

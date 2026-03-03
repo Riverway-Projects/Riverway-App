@@ -26,10 +26,66 @@
             <p class="dashboard-name m-0">Dashboard</p>
             <p class="sub-headign m-0">Hi Udhay, Welcome to Riverway Tracker Team!</p>
           </div>
+          <div class="col-12 col-sm-12 col-md-4 col-lg-4">
+            <div class="example-form">
+              <mat-form-field class="example-form">
+                <mat-select  placeholder="Filter Duration" formControlName="filterDuration">
+                    <mat-option *ngFor="let item of filterDuration" [value]="item">{{item}}</mat-option>
+                </mat-select>
+            </mat-form-field>
+             </div>
+          </div>
+          <div  class="col-12 col-sm-12 col-md-8 col-lg-8 col-xl-8">
+            <div *ngIf="reportFilterForm?.value?.filterDuration === 'Custom'">
+            <!-- <mat-form-field class="calendar-width">
+              <mat-label>Enter a date range</mat-label>
+              <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+                <input matStartDate formControlName="start"  [matDatepickerFilter]="disableFutureDates" placeholder="Start date">
+                <input matEndDate formControlName="end"  [matDatepickerFilter]="disableFutureDates" placeholder="End date">
+              </mat-date-range-input>
+              <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              
+              <mat-date-range-picker
+              #picker
+              [dateFilter]="disableFutureDates">
+            </mat-date-range-picker>
+              <mat-error *ngIf="range.controls.start.hasError('matStartDateInvalid')">Invalid start date</mat-error>
+              <mat-error *ngIf="range.controls.end.hasError('matEndDateInvalid')">Invalid end date</mat-error>
+            </mat-form-field> -->
+            <mat-form-field class="calendar-width">
+              <mat-label>Enter a date range</mat-label>
+            
+              <mat-date-range-input
+                [formGroup]="range"
+                [rangePicker]="picker"
+                [max]="today">
+            
+                <input
+                  matStartDate
+                  formControlName="start"
+                  placeholder="Start date">
+            
+                <input
+                  matEndDate
+                  formControlName="end"
+                  placeholder="End date">
+            
+              </mat-date-range-input>
+            
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            
+              <mat-date-range-picker #picker></mat-date-range-picker>
+            </mat-form-field>
+            
+            
+          </div>
+          <button [ngClass]="reportFilterForm?.value?.filterDuration === 'Custom' ? 'report-btn-sm':'fixed-btn' " mat-button class="report-submit" (click)="reportSubmit()">Submit</button>
+          </div>
           <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
               <mat-form-field class="example-form">
                 <mat-select  placeholder="Select Group" formControlName="selectGroup">
-                    <mat-option (click)="getAllusersBasedOnEventId(item)" *ngFor="let item of allEventsData" [value]="item">{{item?.eventName}}</mat-option>
+                    <mat-option (click)="getAllusersBasedOnEventId(item)" *ngFor="let item of reportdata?.events" [value]="item">{{item?.eventName}}</mat-option>
                 </mat-select>
             </mat-form-field>
                    <!-- <div *ngIf="!reportFilterForm.controls['selectRider'].valid && reportFilterForm.controls['selectRider'].touched" class="email_error_message" style="color: red">
@@ -54,19 +110,16 @@
                 </div> -->
             </mat-form-field>
           </div>
-          <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2">
+          <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2">
             <div class="example-form">
               <mat-form-field class="example-form">
                 <mat-select  placeholder="Filter Duration" formControlName="filterDuration">
                     <mat-option *ngFor="let item of filterDuration" [value]="item">{{item}}</mat-option>
                 </mat-select>
             </mat-form-field>
-                <!-- <div *ngIf="!reportFilterForm.controls['filterDuration'].valid && reportFilterForm.controls['filterDuration'].touched" class="email_error_message" style="color: red">
-                  <p class="validation-text"> Select Rider</p>
-                </div> -->
              </div>
-          </div>
-          <div  class="col-12 col-sm-6 col-md-8 col-lg-4 col-xl-4">
+          </div> -->
+          <!-- <div  class="col-12 col-sm-6 col-md-8 col-lg-4 col-xl-4">
             <div *ngIf="reportFilterForm?.value?.filterDuration === 'Custom'">
             <mat-form-field class="calendar-width">
               <mat-label>Enter a date range</mat-label>
@@ -83,7 +136,7 @@
             </mat-form-field>
           </div>
           <button [ngClass]="reportFilterForm?.value?.filterDuration === 'Custom' ? 'report-btn-sm':'report-btn-full' " mat-button class="report-submit">Submit</button>
-          </div>
+          </div> -->
         </form>
         <!--Heading & FIlter Dropdown HTML END-->
         <!--Global Order Details  HTML START-->
@@ -167,7 +220,8 @@
                       <ng-container *ngFor="let header of globalOrderDataHeader;let hi = index">
                       <div *ngIf="hi <= 2"  class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
                         <p class="label">{{header?.title}}</p>
-                        <p class="label-data" [ngClass]="header?.name === 'status' ? getStatus(item[header?.name]):''">{{item[header?.name]}}</p>
+                        <p *ngIf="header?.name != 'taskerId'" class="label-data" [ngClass]="header?.name === 'taskStatus' ? getStatus(item[header?.name]):''">{{item[header?.name]}}</p>
+                        <p *ngIf="header?.name == 'taskerId'" class="label-data">{{getUsername(item[header?.name])}}</p>
                         <!-- <p class="label-data" [ngClass]="getStatus(info.priority)">{{item[header?.name ]}}</p> -->
                       </div>
                     </ng-container>
@@ -325,7 +379,7 @@
         </div>
          <!--Chart & Graph HTMLS END-->
          <!--Table HTML START-->
-        <div class="row mt-3">
+        <div class="row mt-3 d-none">
           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
             <mat-card class="mt-2 table-card">
             <div class="row">
@@ -384,7 +438,7 @@
         </div>
          <!--Table HTML END-->
          <!--Feedback HTML START-->
-          <div class="row mx-auto my-auto justify-content-center feedback">
+          <div class="row mx-auto my-auto justify-content-center feedback d-none">
             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
               <p class="title mb-0 mt-2 text-start">Customer Feedback</p>
               <div class="float-end">

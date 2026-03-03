@@ -1036,6 +1036,28 @@ deleteGeoFence(fenceId: string) {
     )
   );
   }
+  sendotpeditsms(data){
+    let url = this.util.getOTPUrl('sendProfileSMS');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(
+      tap(
+        data => this.log('OTP sent', data),
+        error => this.error('Error sending OTP', error)
+      )
+    );
+  }
+ verifyotpeditsms(data){
+    let url = this.util.getOTPUrl('verifyProfileSMS');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(
+      tap(
+        data => this.log('OTP sent', data),
+        error => this.error('Error sending OTP', error)
+      )
+    );
+  }
   //login or sign up with google
   oauthGoogle (data) {
 
@@ -1714,6 +1736,16 @@ exitGroup(data){
         error => this.error('Feedback failed!', error)
       )
     );
+  }
+
+  getReport(data){
+    let url = this.util.getApiUrlOnly('report/getReport');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('get Report sucessfully!', data),
+      error => this.error('report unsucessfully!', error)
+    ))
   }
  
 }
