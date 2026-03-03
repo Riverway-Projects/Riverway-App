@@ -892,6 +892,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
             this.showAllMarkers();
           }, 100);
         }
+        this.route.queryParams.subscribe(params => {
+          if (params['feedback'] === 'true') {
+            this.feedbackPopup();  
+          
+          }
+        });
       },
       (error1) => {
         console.log(error1?.error?.message, "error1");
