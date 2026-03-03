@@ -31,7 +31,10 @@ export class ApiService {
       }
     ).pipe(
       tap( // Log the result or error
-        data => {
+        (data: any) => {
+          if(data.data?.upgradedToFree) {
+            window.location.reload();
+          }
           console.log(data)
         },
         error => {
