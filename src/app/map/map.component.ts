@@ -242,7 +242,7 @@ mobileEditField:boolean = false;
     {title:"accepted",id:1},
     {title:"in progress",id:3},
     {title:"completed",id:2},
-    {title:"rejected",id:-1}
+    {title:"rejected",id:-2}
   ]
   riderListData = [
     'Rider 1',
@@ -992,12 +992,12 @@ err=>{
         if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
           if(res?.taskStatus == 1){
             this.toastr.success(`${this.userListData[i]?.userName}- task accepted`)
-          }else if(res?.taskStatus == -1){
+          }else if(res?.taskStatus == -2){
             this.toastr.success(`${this.userListData[i]?.userName}- task rejected`)
             const rejectTask: RejectedTask = {
               taskId: res?.taskId,                       
               userName: this.userListData[i]?.userName,
-              taskStatus: -1,
+              taskStatus: -2,
               source: 'socket'
             };
 

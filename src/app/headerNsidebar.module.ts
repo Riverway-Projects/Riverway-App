@@ -37,7 +37,9 @@ import {
 } from '@abacritt/angularx-social-login';
 import { environment } from 'src/environments/environment';
 import { HeaderComponent,CompanyDetailsPopup, DeliveryNotificationModal } from './header/header.component';
-
+const params = new URLSearchParams(window.location.search);
+const ots = params.get('ots');
+const disableGoogleLogin = !!ots;
 @NgModule({
   imports: [
     FormsModule,
@@ -72,17 +74,23 @@ import { HeaderComponent,CompanyDetailsPopup, DeliveryNotificationModal } from '
     {
       provide: 'SocialAuthServiceConfig',
       useValue: {
-        autoLogin: false,
-        providers: [
-          {
-          id: GoogleLoginProvider.PROVIDER_ID,
-            provider: new GoogleLoginProvider(
-              environment.googleClientId, {
-                use_fedcm_for_prompt: true   // 👈 enable FedCM here
-              } as any
-            )
-          }
-        ]
+        autoLogin: !disableGoogleLogin,
+        providers: disableGoogleLogin
+          ? [] // 🔴 remove google provider completely
+          : [
+              {
+                id: GoogleLoginProvider.PROVIDER_ID,
+                provider: new GoogleLoginProvider(
+                  environment.googleClientId,
+                  {
+                    use_fedcm_for_prompt: false
+                  } as any
+                )
+              }
+            ],
+        onError: (err) => {
+          console.error('Google Auth Error:', err);
+        }
       } as SocialAuthServiceConfig,
     }
   ],

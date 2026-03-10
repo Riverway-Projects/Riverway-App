@@ -1,4 +1,4 @@
-import { Router } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { Component, OnInit, OnChanges, OnDestroy, SimpleChanges, ElementRef, ViewChild, Input, Inject, Output, EventEmitter } from "@angular/core";
 import QRCode from 'qrcode';
 // import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
@@ -112,7 +112,8 @@ profileedit;
   constructor(
     public appContext: ContextService,
     // private dialog: MatDialog,
-    private route: Router,
+    private router: Router,
+    private route: ActivatedRoute,
     // private dialogRef: MatDialogRef<CallingDialogComponent>,
     private trackerApi:TrackerApiService,
     private common: CommonService,
@@ -492,25 +493,74 @@ profileedit;
       this.showLogsBtn = true;
     }
 
-    this.authService.authState.subscribe((user) => {
-      console.log(user,"user checking");
-      this.trackerApi.oauthGoogle(user.idToken).subscribe((res:any)=>{
-        console.log(res,"res checking");
-        this.appContext.showSnackBar('info',res?.message, 5000);
-        setTimeout(()=>{
+    // const ots = this.route.snapshot.queryParamMap.get('ots');
+    // const feedback = this.route.snapshot.queryParamMap.get('feedback');
+  
+    // if(ots){
+    //   if ((window as any).google?.accounts?.id) {
+    //     (window as any).google.accounts.id.cancel();
+    //   }
+    //   return;
+    // }else{
+    //   this.authService.authState.subscribe((user) => {
+    //     console.log(user,"user checking");
+    //     this.trackerApi.oauthGoogle(user.idToken).subscribe((res:any)=>{
+    //       console.log(res,"res checking");
+    //       this.appContext.showSnackBar('info',res?.message, 5000);
+    //       setTimeout(()=>{
+    //         if (res?.status == "success") {
+    //           localStorage.setItem("trackertoken",res?.data?.token);
+    //           location.reload();
+    //         }
+    //       })
+    //     },(err:any)=>{
+    //       this.appContext.showSnackBar('error',err?.error?.message,4000);
+    //       console.log(err)
+    //     })
+  
+       
+    //   });
+    // }
+    const ots = this.route.snapshot.queryParamMap.get('ots');
+
+    if (ots) {
+      // 🔴 Stop Google one-tap / popup
+      if ((window as any).google?.accounts?.id) {
+        (window as any).google.accounts.id.cancel();
+      }
+      console.log("OTS present → Google login disabled");
+      return;
+    } else {
+    
+      this.authService.authState.subscribe((user) => {
+    
+        // 🔴 If popup closed OR user not logged in
+        if (!user) {
+          console.log("Google popup closed or user not logged in");
+          return;
+        }
+    
+        console.log(user,"user checking");
+    
+        this.trackerApi.oauthGoogle(user.idToken).subscribe((res:any)=>{
+    
+          console.log(res,"res checking");
+    
+          this.appContext.showSnackBar('info',res?.message, 5000);
+    
           if (res?.status == "success") {
             localStorage.setItem("trackertoken",res?.data?.token);
             location.reload();
           }
-        })
-      },(err:any)=>{
-        this.appContext.showSnackBar('error',err?.error?.message,4000);
-        console.log(err)
-      })
-
-     
-    });
-
+    
+        },(err:any)=>{
+          this.appContext.showSnackBar('error',err?.error?.message,4000);
+          console.log(err)
+        });
+    
+      });
+    
+    }
     this.verifyEmailSub = this.trackerApi.verifyEmail$.subscribe((data:any) => {
       if(this.appContext?.currentUser?.email == undefined && data == 'show'){
         this.verifyEmail('');
