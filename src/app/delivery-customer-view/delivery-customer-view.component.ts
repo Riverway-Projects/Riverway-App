@@ -361,7 +361,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               //  this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arriving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
             } else if (
               this.data[i]?.userName != "target destination" &&
-              this.customerDetails.taskStatus == -1
+              (this.customerDetails.taskStatus == -1 || this.customerDetails.taskStatus == -2)
             ) {
               this.showContent = true;
               this.showData = "We will assign a delivery partner shortly";
@@ -887,7 +887,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               clearInterval(this.intervalId);
             }
             // this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
-          } else if (this.customerDetails.taskStatus == -1) {
+          } else if (this.customerDetails.taskStatus == -1 || this.customerDetails.taskStatus == -2) {
             this.showContent = true;
             this.showData = "We will assign a delivery partner shortly";
           } else {
@@ -1276,7 +1276,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               clearInterval(this.intervalId);
             }
             // this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
-          } else if (this.customerDetails.taskStatus == -1) {
+          } else if (this.customerDetails.taskStatus == -1 || this.customerDetails.taskStatus == -2) {
             this.showContent = true;
             this.showData = "We will assign a delivery partner shortly";
           } else {

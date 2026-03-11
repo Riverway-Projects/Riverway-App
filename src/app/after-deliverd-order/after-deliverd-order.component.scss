@@ -24,6 +24,7 @@
 ::ng-deep .ion-page {
         display: block !important;
         overflow: auto !important;
+       overflow-x: hidden !important;
     }
 .delivered-parent{
         overflow: auto;
