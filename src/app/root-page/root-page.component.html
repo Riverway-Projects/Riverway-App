@@ -169,7 +169,7 @@
         </div>
 
         <div class="btn-handles">
-          <div [ngClass]="allEventsData?.length == 0 ? 'custom-btn-handles':'actions'" class=" fadeInUp" style="margin: 10px auto;">
+          <div [ngClass]="appContext?.allEvents?.length == 0 ? 'custom-btn-handles':'actions'" class=" fadeInUp" style="margin: 10px auto;">
             <!-- (click)="track_deliveries_tooltip.show()" -->
             <button class="tracker-deliveries-btn" id="track-btn" 
             (click)="showTrackTeamDialog()">
@@ -193,7 +193,7 @@
                  <div class="d-flex justify-content-center ">
                    <div class="meeting-handles">
                     <div class="list-container">
-                      <div *ngFor="let item of allEventsData;let i = index">
+                      <div *ngFor="let item of appContext?.allEvents;let i = index">
                         <a *ngIf="i == 0 || i == 1" class="each-meeting shadow-c mb-1">
                           <span >
                             <div class="meeting-topic">
@@ -226,7 +226,7 @@
                    </div>
                </div>
      <!--latest two records end-->
-               <div *ngIf="allEventsData?.length > 1" class="d-flex justify-content-center mt-3">
+               <div *ngIf="appContext?.allEvents?.length > 1" class="d-flex justify-content-center mt-3">
                    <button class="custom-button-tiny primary"
                    (click)="openMeetingsListDialog()">
                    More
@@ -259,7 +259,7 @@
   (userInput)="createMeetingDialogAVInput($event)" (hide)="hideJoinMeeting()">
 </app-joinoptions> -->
 
-<app-createevent [allEventsData]="allEventsData" *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (nextDialog)="showNextDialog()">
+<app-createevent [allEventsData]="appContext?.allEvents" *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (nextDialog)="showNextDialog()">
 </app-createevent>
 
 <app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>

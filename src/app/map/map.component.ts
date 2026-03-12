@@ -2404,6 +2404,15 @@ onFocusOutEventForUsername(ev,i){
       this.username =  data?.data['userName'];
       this.currentUserDataMap['userName'] = data?.data['userName'];
       this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
+      this._appContext.allEvents = this._appContext.allEvents.map(item => {
+        if (item.eventCreator === data?.data?.userUUID) {
+          return {
+            ...item,
+            eventCreatorName: data?.data?.userName
+          };
+        }
+        return item;
+      });
       this._logger.info("mapcomponent-onFocusOutEventForUsername", "Self Marker InfoWindow Edited User Name", {data:data});
     },err=>{
       this._logger.error("mapcomponent-onFocusOutEventForUsername-error","update user details API error",{error:err?.error})

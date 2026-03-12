@@ -792,8 +792,17 @@ cancelCopyConfirm() {
     eventObj['eventName'] = eventName;
     console.log('Update event Details');
     let eventdetailsReq = {eventName:eventName}
-    this._api.updateEventDetails(eventdetailsReq).subscribe(() => {
+    this._api.updateEventDetails(eventdetailsReq).subscribe((res:any) => {
       this.appContext.eventData['eventName'] = eventName;
+      this.appContext.allEvents = this.appContext.allEvents.map(item => {
+        if (item.eventUUID === res?.data?.eventUUID) {
+          return {
+            ...item,
+            eventName: res?.data?.eventName
+          };
+        }
+        return item;
+      });
       this._logger.info("UI", 'Event Name Updated Response Received.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
       $(".screen_loder_wrapper").css('display', 'none');
 
