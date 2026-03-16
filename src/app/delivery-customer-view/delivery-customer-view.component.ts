@@ -266,18 +266,19 @@ export class DeliveryCustomerViewComponent implements OnInit {
               "customer side getTaskOtsDetailsForCustomer",
               logPayload
             );
+            console.log(res, "task data");
+            let evTaskId = {
+              taskId: res?.task?.taskId,
+            };
+            if((Number(res?.task?.taskStatus) !== 2 && Number(res?.task?.taskStatus) !== 4) && evTaskId){
+            this._event.taskSubscribe(evTaskId);
+            this.locservice.taskSubscribe(evTaskId);
+          }
           },2000)
          
         // }
         
-        console.log(res, "task data");
-        let evTaskId = {
-          taskId: res?.task?.taskId,
-        };
-        if(Number(res?.task?.taskStatus) !== 2 && evTaskId){
-        this._event.taskSubscribe(evTaskId);
-        this.locservice.taskSubscribe(evTaskId);
-      }
+       
         //socket related end
         this._event.taskStatusUpdated().subscribe((res: any) => {
           this._logger.info("UI", "customer side taskStatusUpdated", res);
@@ -292,6 +293,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
             ) {
               this.showContent = false;
               this.showData = res?.reason;
+              this._event.disconnectSocketfromclient();
+              this.locservice.disconnectSocketfromclient();
             } else if (
               this.data[i]?.userName != "target destination" &&
               this.customerDetails.taskStatus == 3
@@ -346,8 +349,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
               this.feedbackPopup();
               // this.data.splice(i,1);
               this.data = [];
-              this._event.disconnect();
-              this.locservice.disconnect();
+              this._event.disconnectSocketfromclient();
+              this.locservice.disconnectSocketfromclient();
               if (this.intervalId) {
                 clearInterval(this.intervalId);
               }
@@ -793,6 +796,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
         this.customerDetails = res?.task;
         this.customerAddressModel = this.customerDetails?.custAddr;
         this.data.push(del);
+        setTimeout(()=>{
         for (let i = 0; i < this.data?.length; i++) {
           if (
             this.data[i]?.userName != "target destination" &&
@@ -880,8 +884,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
           } else if (this.customerDetails.taskStatus == 2) {
             this.showContent = true;
             this.showData = "Your order is delivered";
-            this._event.disconnect();
-            this.locservice.disconnect();
+            this._event.disconnectSocketfromclient();
+            this.locservice.disconnectSocketfromclient();
             this.showCustomerView = false;
             if (this.intervalId) {
               clearInterval(this.intervalId);
@@ -917,6 +921,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
           
           }
         });
+      },2000)
       },
       (error1) => {
         console.log(error1?.error?.message, "error1");
@@ -1172,7 +1177,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
         let evTaskId = {
           taskId: res?.task?.taskId,
         };
-        if(Number(res?.task?.taskStatus) !== 2 && evTaskId){
+        if((Number(res?.task?.taskStatus) !== 2 && Number(res?.task?.taskStatus) !== 4) && evTaskId){
         this._event.taskSubscribe(evTaskId);
         this.locservice.taskSubscribe(evTaskId);
         }
@@ -1269,8 +1274,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
           } else if (this.customerDetails.taskStatus == 2) {
             this.showContent = true;
             this.showData = "Your order is delivered";
-            this._event.disconnect();
-            this.locservice.disconnect();
+            this._event.disconnectSocketfromclient();
+            this.locservice.disconnectSocketfromclient();
             this.showCustomerView = false;
             if(this.intervalId){
               clearInterval(this.intervalId);

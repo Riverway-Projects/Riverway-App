@@ -226,7 +226,7 @@ disconnectSocketfromclient(){
     return;
   }
   this.socket.disconnect();
-  this.logger.info("UI","location socket disconnected from client side",this._appContext?.currentUser)
+  this.logger.info("UI","location socket disconnected from client side",this._appContext?.currentUser ? this._appContext?.currentUser:"")
   console.log('Socket disconnected successfully.');
 }
 riderLocForCustomer(){
