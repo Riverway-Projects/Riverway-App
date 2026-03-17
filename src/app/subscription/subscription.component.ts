@@ -82,7 +82,7 @@ export class SubscriptionComponent implements OnInit {
       "→ Selected item and plan",
     );
 
-    if (this._appContext?.currentUser?.email === undefined) {
+    if (this._appContext?.currentUser?.email === undefined && this._appContext?.currentUser?.phone === undefined) {
       this.logger?.info("Subscription", "User not registered.", {
         planId: plan?.id,
         planName: plan?.name,
