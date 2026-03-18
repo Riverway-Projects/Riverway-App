@@ -33,7 +33,7 @@ export class ContextService {
       },
     ]
   };
-allEvents:any[] = [];
+  allEvents: any[] = [];
   totalChats: number = 0;
   groupChats: number = 0;
   meetingChats: number = 0;
@@ -134,10 +134,10 @@ allEvents:any[] = [];
   currentgeofenceDetails;
   currentgeoFenceObj;
   currentuserObj;
-  geofenceinfowindowShow:boolean = false;
-  companySettingdata:any;
-  configAddress:any=[];
-  selectedpickupaddressValue:any;
+  geofenceinfowindowShow: boolean = false;
+  companySettingdata: any;
+  configAddress: any = [];
+  selectedpickupaddressValue: any;
   // current selected user (friend)
   currentSelectedUser = null;
 
@@ -270,12 +270,12 @@ allEvents:any[] = [];
     ring_vibrate: [1000, 500, 1000, 500, 1000, 500, 1000] // default vibration pattern - 5.5sec
   };
   // currentGofenceDetails = {
-    
+
   // }
-  
-  feedbackModal:boolean = false;
-  reportIssueModal:boolean = false;
-  chatboxModal:boolean = false;
+
+  feedbackModal: boolean = false;
+  reportIssueModal: boolean = false;
+  chatboxModal: boolean = false;
   constructor(
     private rtc: RtcService,
     private route: Router,
@@ -494,7 +494,7 @@ allEvents:any[] = [];
       let meetingName = data.meetingName;
       let conferenceTopic = _.capitalize(meetingName);
       let shareLinkTemplate = `*${this.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nDate: ${moment(data.scheduleMeetStart).format("ll")}\nTime: ${moment(data.scheduleMeetStart).format("h:mm a")} - ${moment(data.scheduleMeetEnd).format("h:mm a")}\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${data.otum}*`;
-      
+
       console.log(data.date, data.scheduleMeetDate, data.start || data.scheduleMeetStart)
       let timezone = `\nUTC/GMT: ${moment.utc(data.scheduleMeetStart).format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).format("h:mm a")}\nIST: ${moment.utc(data.scheduleMeetStart).tz("Asia/Calcutta").format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).tz("Asia/Calcutta").format("h:mm a")}\nEST: ${moment.utc(data.scheduleMeetStart).tz("America/New_York").format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).tz("America/New_York").format("h:mm a")}`
 

@@ -167,14 +167,79 @@
 
   .plan-expire-notification {
     position: absolute;
-    background: #f68619;
-    text-align: center;
-    padding: 5px 0;
     top: 52px;
     width: 100%;
     left: 0;
-    color: white;
-    font-weight: bold;
+    z-index: 100;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+
+    .notification-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: center;
+
+      .notification-icon {
+        font-size: 17px;
+        flex-shrink: 0;
+        opacity: 0.92;
+      }
+
+      .notification-text {
+        line-height: 1.45;
+
+        strong {
+          font-weight: 700;
+        }
+      }
+    }
+
+    .notification-cta {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 20px;
+      padding: 5px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+
+      &:hover {
+        opacity: 0.88;
+        transform: scale(1.03);
+      }
+    }
+  }
+
+  .plan-expired {
+    background: linear-gradient(90deg, #b71c1c, #c0392b);
+    color: #fff;
+    border-bottom: 2px solid #8b0000;
+
+    .notification-cta {
+      background: #fff;
+      color: #c0392b;
+    }
+  }
+
+  .plan-renewing {
+    background: linear-gradient(90deg, #e65100, #e67e22);
+    color: #fff;
+    border-bottom: 2px solid #bf360c;
+
+    .notification-cta {
+      background: #fff;
+      color: #e65100;
+    }
   }
 
   .full-width {

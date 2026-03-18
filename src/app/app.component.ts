@@ -20,6 +20,7 @@ import { ContextService } from './service/context.service';
 import { EventService } from './service/event.service';
 import { LocationEventService } from './service/tracker-location.service';
 import { CommonService } from './service/common.service';
+import { SubscriptionService } from './service/subscription.service';
 import { environment } from 'src/environments/environment';
 import { ToastrService } from 'ngx-toastr';
 import { TrackerApiService } from './service/tracker-api.service';
@@ -57,7 +58,8 @@ export class AppComponent implements OnInit {
     private common: CommonService,
     private router: Router,
     private trackerApi?: TrackerApiService,
-    public dialog?: MatDialog
+    public dialog?: MatDialog,
+    public subscriptionService?: SubscriptionService
   ) {
     this.appContext.sidebarActive = false;
   }
@@ -73,7 +75,7 @@ export class AppComponent implements OnInit {
 
         // Override event and user token from query params
         const { o, et, ut } = params;
-        if(o == 'true') {
+        if (o == 'true') {
           localStorage.setItem("trackereventtoken", et);
           localStorage.setItem("trackertoken", ut);
           this.router.navigate([""]);
@@ -82,13 +84,13 @@ export class AppComponent implements OnInit {
         }
 
         if (params.otu) {
-          let otumSp = otum.split(":")[1]; 
-          console.log(otumSp,"params.otu")
+          let otumSp = otum.split(":")[1];
+          console.log(otumSp, "params.otu")
           this.api.bootstrap(otumSp).subscribe((response: any) => {
-            console.log(response,"respons")
+            console.log(response, "respons")
             if (response['data']['eventData']) {
               this.appContext.eventData = response['data']['eventData'];
-              console.log(this.appContext.eventData,"this.appContext.eventData checking")
+              console.log(this.appContext.eventData, "this.appContext.eventData checking")
             }
 
             if (response["statusCode"] == 2000) { // when there's no event present, so create one
@@ -117,30 +119,36 @@ export class AppComponent implements OnInit {
               //   this.appContext.eventToken = data['data']['token'];
               //   // this.trackerEvent.listeners(this.appContext.eventToken);
               //   // this.event.init(this.appContext.userToken);
-              
+
               //   // this.router.navigate([""]);
               // });
               this.initializeData(response['data']['userData']);
-              
-             
+
+
             } else {
               // setTimeout(() => {
               //   $("#track-btn").click();
               // }, 500)
               // this.router.navigate([""]);
             }
-           this.router.navigate(['tracker'])
-            
+            this.router.navigate(['tracker']);
+
+            this.api.getSubscription().subscribe((data: any) => {
+              this.subscriptionService.subscription = data?.data?.subscription;
+              this.subscriptionService.entitlement = data?.data?.entitlement;
+              console.log(this.subscriptionService.subscription, "subscription data in app component")
+            });
+
           });
         } else {
-          if(params?.ots || params?.taskId){
+          if (params?.ots || params?.taskId) {
             this.checkDataAvailable = true;
           }
-          else{
+          else {
             this.api.bootstrap(otum).subscribe((data: any) => {
               console.log("bootstrap ...", data);
               this.appContext.meetingCheckData = data;
-  
+
               if (data.status != 'success') {
                 this.toaster.error(data?.message)
                 localStorage.clear();
@@ -151,34 +159,34 @@ export class AppComponent implements OnInit {
               //   this.toaster.error(data?.message)
               // }
               if (data?.data?.userData?.userUUID) { // user exist case..
-                
+
                 // this.api.getEvent().subscribe((data: any) => {
                 //   this.appContext.eventData = data['data']['eventData'];
                 //   this.appContext.eventToken = data['data']['token']
                 //   this.trackerEvent.listeners(this.appContext.eventToken);
                 // });
-  
+
                 // this.appContext.recentMeetings = data['allMeetings'];
                 // this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
                 // this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
-  
+
                 delete data?.data['userData'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
                 this.appContext.currentUser = data?.data['userData'];
-  
+
                 // if (data['usrToken'])
                 //   this.appContext.userToken = data['usrToken'];
                 // else
                 //   this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
-  
+
                 this.initializeData(data?.data['userData']);
                 // setTimeout(()=>{
-                  const currentRoute = this.router.url;   // "/subscription"
-                  const lastPart = currentRoute.split('/').pop();  
-                  console.log(lastPart,"currentUrl")
-                if(lastPart === 'tracker'){
+                const currentRoute = this.router.url;   // "/subscription"
+                const lastPart = currentRoute.split('/').pop();
+                console.log(lastPart, "currentUrl")
+                if (lastPart === 'tracker') {
                   const ent = this.appContext?.currentUser?.entitlements;
                   const email = this.appContext?.currentUser?.email;
-                  
+
                   if (
                     ent?.planName === 'explore' &&
                     (
@@ -186,26 +194,26 @@ export class AppComponent implements OnInit {
                       ent?.isGracePeriod === true
                     )
                   ) {
-                  
+
                     let dialogRef = this.dialog.open(ContentPopupComponent, {
                       data: this.appContext?.currentUser,
                       disableClose: true,
                       backdropClass: 'custom-dialog-backdrop',
                       panelClass: 'content-popup'
                     });
-                  
+
                     dialogRef.afterClosed().subscribe((result: any) => {
                       // your logic here
                     });
                   }
                   // if(this.appContext?.currentUser?.entitlements?.accessState == "expired" && this.appContext?.currentUser?.entitlements?.planName == 'explore' && this.appContext?.currentUser?.email == undefined){
                   //   // setTimeout(()=>{
-                   
+
                   //   // this.trackerApi.triggerVerifyEmail('show');
                   //   let dialogRef = this.dialog.open(ContentPopupComponent,
                   //     {
                   //       data: this.appContext?.currentUser,
-                       
+
                   //       //  panelClass: 'mapUnmapPopup'
                   //     });
                   //     dialogRef.afterClosed().subscribe((result:any) => {
@@ -216,70 +224,76 @@ export class AppComponent implements OnInit {
                   //     //     this.trackerApi.triggerVerifyEmail('show');
                   //     //   }
 
-                      
+
                   //     })
                   //   // },10000)
                   // }
                   // if(this.appContext?.currentUser?.entitlements?.isGracePeriod == true && this.appContext?.currentUser?.entitlements?.planName == 'explore' &&  this.appContext?.currentUser?.email == undefined){
-                   
+
                   //   let dialogRef = this.dialog.open(ContentPopupComponent,
                   //     {
                   //       data: this.appContext?.currentUser,
                   //       backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
-       
+
                   //       panelClass: 'customer-settings-popup', 
                   //       //  panelClass: 'mapUnmapPopup'
                   //     });
                   //     dialogRef.afterClosed().subscribe((result:any) => {
-                      
+
                   //     })
                   // }
                   // if(this.appContext?.currentUser?.entitlements?.accessState == "expired" && this.appContext?.currentUser?.entitlements?.planName == 'explore' && this.appContext?.currentUser?.email){
-                  
+
                   //   let dialogRef = this.dialog.open(ContentPopupComponent,
                   //     {
                   //       data: this.appContext?.currentUser,
                   //       backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
-       
+
                   //       panelClass: 'customer-settings-popup', 
                   //       //  panelClass: 'mapUnmapPopup'
                   //     });
                   //     dialogRef.afterClosed().subscribe((result:any) => {
-                      
+
                   //     })
                   // }
 
                 }
 
                 // },1000)
-               
+
               } else {
                 this.checkDataAvailable = true;
               }
-            }, err=>{
-              if(err?.error == undefined){ 
+
+              this.api.getSubscription().subscribe((data: any) => {
+                this.subscriptionService.subscription = data?.data?.subscription;
+                this.subscriptionService.entitlement = data?.data?.entitlement;
+                console.log(this.subscriptionService.subscription, "subscription data in app component")
+              });
+            }, err => {
+              if (err?.error == undefined) {
                 this.toaster.error("some server issue please wait some time");
               }
-              console.log(err?.error,"error checking in app")
-              console.log(err?.error?.message,"eror check")
-              if(err?.error?.message){
+              console.log(err?.error, "error checking in app")
+              console.log(err?.error?.message, "eror check")
+              if (err?.error?.message) {
                 this.toaster.error(err?.error?.message);
               }
 
-              if(err?.error?.statusCode == 401){
+              if (err?.error?.statusCode == 401) {
                 localStorage.clear();
                 this.router.navigate([""]);
               }
-              
+
               // this.loading = false;
-              if(err?.error?.message == "Invalid request."){
-                  localStorage.clear();
-                  this.router.navigate([""]);
-               }
+              if (err?.error?.message == "Invalid request.") {
+                localStorage.clear();
+                this.router.navigate([""]);
+              }
             }
             );
-        }
-         
+          }
+
         }
       }
     });
@@ -319,19 +333,19 @@ export class AppComponent implements OnInit {
     }
 
     // this.rtc.init(this.appContext.userToken);
-    console.log(this.appContext,"listeners app component")
+    console.log(this.appContext, "listeners app component")
     // this.event.init(this.appContext.userToken);
-    
+
     //udhay sir said remove it no need rtc socket in tracker
     // this.rtc.waitUntilConnected().subscribe((data) => {
-      console.log("connect to rtc ..existing user")
-      this.checkDataAvailable = true;
+    console.log("connect to rtc ..existing user")
+    this.checkDataAvailable = true;
     // })
     // if (environment.environment != 'local'){
-      this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: data, eventData: this.appContext.eventData });
-      setTimeout(()=>{
-        this.logger.info("UI","bootstrap api response",data);
-      },2000)
+    this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: data, eventData: this.appContext.eventData });
+    setTimeout(() => {
+      this.logger.info("UI", "bootstrap api response", data);
+    }, 2000)
     // }
   }
 
@@ -373,7 +387,7 @@ export class AppComponent implements OnInit {
     window.addEventListener('offline', (event) => {
       this.appContext.isOnline = false;
       this.appContext.isShowScreenShare = false;
-      
+
       if (this.appContext?.screenshareStream?.stream) {
         this.appContext.screenshareStream.stream.getTracks().forEach(track => track.stop());
         this.appContext.screenshareStream = null;

@@ -7,13 +7,24 @@
     <app-sidebar></app-sidebar>
   </div>
   <div class="main-container-holder">
-
-    <app-header [planDaysRemaining]="planDaysRemaining"></app-header>
-
-    <div class="root-page align-items-center">
-      <div class="plan-expire-notification" *ngIf="planDaysRemaining !== null && planDaysRemaining <= 3">
-         Your {{ appContext.currentUser?.entitlement?.planId }} plan will renew in
-        {{ planDaysRemaining }} day{{ planDaysRemaining === 1 ? '' : 's' }}
+    <app-header [planDaysRemaining]="subscriptionService?.entitlement?.daysLeft"></app-header>
+    <div class="root-page align-items-center"> 
+      <div *ngIf="subscriptionService?.entitlement && !subscriptionService?.entitlement?.hasActiveSubscription" class="plan-expire-notification plan-expired">
+        <div class="notification-content">
+          <i class="fa fa-times-circle notification-icon"></i>
+          <span class="notification-text">You don't have an active plan or it has expired.</span>
+        </div>
+        <button class="notification-cta" (click)="navigateToSubscriptionOptions()">View Plans</button>
+      </div>
+      <div class="plan-expire-notification plan-renewing" *ngIf="subscriptionService?.entitlement?.hasActiveSubscription && subscriptionService?.entitlement?.daysLeft <= 3 && (subscriptionService?.entitlement?.planId === 'explore' || subscriptionService?.entitlement?.planId === 'free')">
+        <div class="notification-content">
+          <i class="fa fa-exclamation-triangle notification-icon"></i>
+          <span class="notification-text">
+            Your <strong>{{ subscriptionService?.entitlement?.planId | titlecase }}</strong> plan expires in
+            <strong>{{ subscriptionService?.entitlement?.daysLeft }} day{{ subscriptionService?.entitlement?.daysLeft === 1 ? '' : 's' }}</strong>.
+          </span>
+        </div>
+        <button class="notification-cta" (click)="navigateToSubscriptionOptions()">Upgrade Now</button>
       </div>
       <!-- *ngIf="appContext.currentUser" -->
       <!--Udhay sir told to hide this meeting app UI on 5-12-2022 start-->
