@@ -92,7 +92,7 @@
       <div class="modal-footer p-0 m-0 mt-1  border-0">
      
         <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isFeedbackModal')" >Submit</button> -->
-        <button   (click)="FormFeedBackData()"  [disabled]="!feedbackForm.valid"  class="btn btn-primary  w-100 float-right mbl-btn m-0">Submit</button>
+        <button   (click)="FormFeedBackData()"  [disabled]="!feedbackForm.valid || loading"  class="btn btn-primary  w-100 float-right mbl-btn m-0">Submit</button>
       </div>
       <!-- <form [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
         <div class="form-group">
@@ -110,5 +110,5 @@
     </div>
   </div>
 </div>
-
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>
 <!-- Show Manage Direction modal -->

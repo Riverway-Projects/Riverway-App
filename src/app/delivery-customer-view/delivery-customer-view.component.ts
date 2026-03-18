@@ -899,7 +899,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
         }
 
         if (res?.addrApprPending) {
-          let addrpend = JSON.parse(res?.addrApprPending?.directions);
+          let addrpend = res?.addrApprPending?.directions ? JSON.parse(res?.addrApprPending?.directions):null;
           this.showcontentfornewaddress =
             "Awaiting approval for new address change";
           this.newmarker = {
@@ -907,8 +907,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
             lng: parseFloat(res?.addrApprPending?.lon),
             addr: res?.addrApprPending?.addr,
             url: "../../assets/img/AddressUpdatedMulti.gif",
-            distance:addrpend?.distance,
-            duration:addrpend?.duration
+            distance:addrpend?.distance ? addrpend?.distance:'NA',
+            duration:addrpend?.duration ? addrpend?.duration:'NA'
 
           };
           setTimeout(() => {

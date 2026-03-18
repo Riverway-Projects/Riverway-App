@@ -43,10 +43,10 @@
                 <mat-checkbox  formControlName="primary">Set as Primary Address</mat-checkbox>
             </div>
             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                <button *ngIf="!conditionbutton"   [disabled]="!companyAddressForm.valid" mat-raised-button
+                <button *ngIf="!conditionbutton"   [disabled]="!companyAddressForm.valid || loading" mat-raised-button
                 (click)="addressconfig()" class="apply-btn" color="primary"> Submit
                  </button>
-                 <button *ngIf="conditionbutton"   [disabled]="!companyAddressForm.valid" mat-raised-button
+                 <button *ngIf="conditionbutton"   [disabled]="!companyAddressForm.valid || loading" mat-raised-button
                 (click)="updateaddressconfig()" class="apply-btn" color="primary"> Update
                  </button>
                
@@ -98,7 +98,7 @@
 <!-- table end -->
     </div>
    
-    
+    <ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>
     
     </div>
     <!--Company address Popup Container HTML End-->  

@@ -1916,6 +1916,7 @@ export class CompanySettingsPopup implements OnInit {
 //   ridersList = [];
 // eventData;
 nearbyPlaces: any[] = [];
+loading:boolean = false;
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
     private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, 
@@ -1987,11 +1988,24 @@ this.initializeLocation(this.data?.coords?.latitude,this.data?.coords?.longitude
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
     this.companySettingsForm = this.formBuilder.group({
-      'comName': [null, Validators.required],
-      'comDesc':[null, Validators.required],
+      'comName': [null,  [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(32)
+      ]
+    ],
+      'comDesc':[null,  [
+        Validators.required,
+        Validators.maxLength(300)
+      ]
+    ],
       'comPhone': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
       'comEmail': [null, [Validators.required, Validators.pattern(emailregex)]],
-     'comAddr': [null, Validators.required],
+     'comAddr': [null,  [
+      Validators.required,
+      Validators.maxLength(1000)
+    ]
+  ],
       // 'comLogo':[null,Validators.required]
    });
   }
@@ -2174,6 +2188,7 @@ imageChangedEvent: any = '';
   }
   apply() {
     console.log(this.companySettingsForm.value, "this.companySettingsForm");
+    this.loading = true;
     let addCompanyData = this.companySettingsForm.value;
     addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage:"";
     addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:this.companyDetailsData?.address?.address;
@@ -2181,12 +2196,14 @@ imageChangedEvent: any = '';
     addCompanyData['comLon'] = this.currentAddres?.lon ? `${this.currentAddres?.lon}`:this.companyDetailsData?.address?.lon;
     // addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:"";
     this._api.sendCompanyDetails(addCompanyData).subscribe((res:any)=>{
+      this.loading = false;
       this.logger.info("UI","sending the company details to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
       console.log(res,"company setting res")
       this.toastr.info(res?.message);
       this.dialogRef.close({events:"submit"})
       
     }, err=>{
+      this.loading = false;
       console.log(err,"get company error");
       this.logger.error("UI","sending the company details",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
     })
@@ -2236,6 +2253,7 @@ export class CompanyAddressPopup implements OnInit {
   conditionbutton:boolean = false;
   currentindex = null;
   isLocationDenied: boolean;
+  loading: boolean;
   constructor(public dialogRef: MatDialogRef<CompanyAddressPopup>,private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
     private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, 
@@ -2385,11 +2403,13 @@ export class CompanyAddressPopup implements OnInit {
     }
   }
   addressconfig(){
+    this.loading = true;
     console.log(this.companyAddressForm.value,"this.companyAddressForm.controls")
     this.companyAddressForm.value.primary = this.companyAddressForm.value.primary ? this.companyAddressForm.value.primary:false;
     if(this.companyAddressForm.value.primary == false && this.addresslistdata?.length == 0){
      
       this.toastr.error("Please mark one address as primary.")
+      this.loading = false;
         return;
     }
     this.addAddressAPI();
@@ -2397,10 +2417,12 @@ export class CompanyAddressPopup implements OnInit {
   addAddressAPI(){
     // if(this.companyAddressForm.value?.primary == false && this.addresslistdata?.length == 0){
     
-    // }
+    // }  
+   
     this.logger.info("UI","add address req Input",this.companyAddressForm.value);
     this._api.addconfigaddress(this.companyAddressForm.value).subscribe((res:any)=>{
       console.log(res,"config address res");
+      this.loading = false;
       this.logger.info("UI","add address response",res);
       if(res?.statusCode == 200){
         this.toastr.info(res?.message);
@@ -2423,6 +2445,7 @@ export class CompanyAddressPopup implements OnInit {
      
     },
     err=>{
+      this.loading = false;
       this.toastr.error(err?.error?.message);
       this.logger.error("UI","add address error",{data:this.companyAddressForm.value,err:err?.error});
     }
@@ -2455,13 +2478,11 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
   }
  
   updateaddressconfig(){
+    this.loading = true;
     console.log(this.companyAddressForm.value,"update this.companyAddressForm.value");
     console.log(this.addresslistdata?.length,"this.addresslistdata?.length")
     // this.companyAddressForm.controls['primary'].setValue(this.primaryvalue);
     let updateaddress = this.companyAddressForm.value;
-
-   
-   
      if(String(this.companyAddressForm.value.primary) == "false" && this.addresslistdata?.length > 0){
         for(let i= 0; i < this.addresslistdata?.length;i++){
           console.log(this.addresslistdata[i]['primary'],this.companyAddressForm.value.primary)
@@ -2471,6 +2492,7 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
             ? 'Please add at least one address.'
             : 'Please set another address as primary.';
             this.toastr.error(msg);
+            this.loading = false;
              return;
           }
         }
@@ -2481,7 +2503,9 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     // if(this.companyAddressForm.value.primary == true && this.addresslistdata?.length > 0){
     updateaddress['addressId'] = this.addresslistdata[this.currentindex]['addressId'];
     this.logger.info("UI","update address req input",updateaddress);
+    
     this._api.updateconfigaddress(updateaddress).subscribe((res:any)=>{
+      this.loading = false;
       this.logger.info("UI","update address api response",res);
       console.log(res,"update res");
       this.addresslistdata[this.currentindex]['address'] = this.companyAddressForm.value.address;
@@ -2494,6 +2518,7 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
       // this.primaryvalue = false;
     },
     err=>{
+      this.loading = false;
       this.toastr.error(err?.error?.message);
       this.logger.error("UI","update address api error",{data:updateaddress,err:err?.error})
     }
@@ -2508,6 +2533,7 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     this.primaryvalue = false;
   }
   deleteAddress(item,ind){
+    this.loading = true;
     console.log(this.addresslistdata,"this.addresslistdata")
     let del = {addressId:item?.addressId}
     if(this.addresslistdata?.length > 1){
@@ -2515,11 +2541,13 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     
       if(String(item['primary']) == "true"){
         this.toastr.error('Please set another address as primary.');
+        this.loading = false;
          return;
       // }
     }
   }
     this._api.deleteconfigaddress(del).subscribe((res:any)=>{
+      this.loading = false;
       console.log(res,"delete res");
       this.addresslistdata.splice(ind,1);
       this._appContext!.configAddress = this.addresslistdata;
@@ -2527,6 +2555,7 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
       this.logger.info("UI","removing the address",del)
     },
     err=>{
+      this.loading = false;
       console.log(err,"error map nav")
       this.toastr.error(err?.error?.message);
       this.logger.error("UI","removing address",{addressId:item?.addressId,err:err?.error?.message})

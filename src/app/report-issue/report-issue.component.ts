@@ -17,6 +17,7 @@ export class ReportIssueComponent implements OnInit {
   feedbackForm: FormGroup;
   submitted: boolean = false;
   selectedFile: File | null = null;
+  loading: boolean;
   constructor(private _api: ApiService,private trackerApiService:TrackerApiService,
     private _appContext: ContextService, private formBuilder: FormBuilder,public dialogRef: MatDialogRef<ReportIssueComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,public logger:LoggerService,private toastr: ToastrService) { }
@@ -125,11 +126,13 @@ export class ReportIssueComponent implements OnInit {
     }
     
     FormFeedBackData() {
+      this.loading = true;
       this.submitted = true;
 console.log(this._appContext.currentUser)
 console.log(this.feedbackForm,"this.feedbackForm")
 
       if (this.feedbackForm.invalid) {
+        this.loading = false;
           return;
       }
       // $('#isFeedbackModal').toggleClass('show in');
@@ -178,6 +181,7 @@ console.log(this.feedbackForm,"this.feedbackForm")
     console.log(this.feedbackForm.value,"reqfeedback")
     
     this.trackerApiService.reportissue(formData,this.data).subscribe((res:any)=>{
+      this.loading = false;
       this.logger.info("UI","feed back response admin/rider web",res);
       this.toastr.info(res?.message);
       this.feedbackForm.reset();
@@ -185,6 +189,7 @@ console.log(this.feedbackForm,"this.feedbackForm")
       this.dialogRef.close();
     },
     err=>{
+      this.loading = false;
       this.dialogRef.close();
       this.toastr.error(err?.error?.message);
       if(this.data?.type == "admin"){

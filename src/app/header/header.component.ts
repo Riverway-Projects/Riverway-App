@@ -1545,10 +1545,14 @@ logout(){
 
 export class CompanyDetailsPopup implements OnInit {
   constructor( public dialog: MatDialog,@Inject(MAT_DIALOG_DATA) public data: any,
+  private domsanitizer: DomSanitizer,
   public dialogRef: MatDialogRef<CompanyDetailsPopup>) { }
 
   ngOnInit() {
     console.log(this.data, "Customer data checking")
+  }
+  getsanitizeprofileurl(data){
+    return this.domsanitizer.bypassSecurityTrustUrl(data);
   }
   reportAIssuePopup(){
     
