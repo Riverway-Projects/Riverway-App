@@ -15,6 +15,7 @@ import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
 import { CommonService } from "./../service/common.service";
+import { SubscriptionService } from "./../service/subscription.service";
 import { LoggerService } from "./../service/logger/logger.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { DebugWindowComponent } from "./../portal/debug-window/debug-window.component";
@@ -101,7 +102,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   // Computes remaining days for current entitlement; null when unavailable/invalid.
   get planDaysRemaining(): number | null {
-    const expiresAt = this.appContext?.currentUser?.entitlement?.expiresAt;
+    const expiresAt = this.subscriptionService?.entitlement?.expiresAt;
     if (!expiresAt) return null;
 
     const expiry = moment(expiresAt);
@@ -110,19 +111,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     const today = moment().startOf("day");
     const daysLeft = expiry.startOf("day").diff(today, "days");
     return daysLeft >= 0 ? daysLeft : 0;
-  }
-
-  get hasActivatePlan(): number | null {
-    const hasActiveSubscription = this.appContext?.currentUser?.entitlement?.hasActiveSubscription;
-    const canAccess = this.appContext?.currentUser?.entitlement?.canAccess;
-
-    if (hasActiveSubscription && canAccess) {
-      return 1; // Active and can access
-    } else if (hasActiveSubscription && !canAccess) {
-      return 0; // Active but cannot access (e.g. pending activation)
-    } else {
-      return null; // No active subscription
-    }
   }
 
   constructor(
@@ -143,7 +131,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     public trackerApi?: TrackerApiService,
     private dialog?: MatDialog,
     private listDialogRef?: MatDialogRef<ListDialogComponent>,
-    private toastr?: ToastrService
+    private toastr?: ToastrService,
+    private subscriptionService?: SubscriptionService
   ) { }
 
   installPwa(): void {

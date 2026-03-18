@@ -1,6 +1,7 @@
 import { Component, Inject, OnInit, ViewChild } from "@angular/core";
 import { ContextService } from "../service/context.service";
 import { TrackerApiService } from "../service/tracker-api.service";
+import { ApiService } from "../service/api.service";
 import { LoggerService } from "./../service/logger/logger.service";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import {
@@ -32,6 +33,7 @@ export class SubscriptionComponent implements OnInit {
     public dialog: MatDialog,
     public _appContext?: ContextService,
     private _api?: TrackerApiService,
+    private api?: ApiService,
     private logger?: LoggerService,
     private http?: HttpClient,
     private router?: Router,
@@ -250,8 +252,8 @@ export class SubscriptionComponent implements OnInit {
       attempt++;
       console.log(`🔁 Checking subscription status (attempt ${attempt})...`);
       //need to add tracker endpoint here
-      this._api
-        .getSubscription(this._appContext.currentUser?.userUUID)
+      this.api
+        .getSubscription()
         .subscribe({
           next: (res: any) => {
             console.log(

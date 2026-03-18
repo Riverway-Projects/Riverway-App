@@ -7,23 +7,21 @@
     <app-sidebar></app-sidebar>
   </div>
   <div class="main-container-holder">
-
-    <app-header [planDaysRemaining]="planDaysRemaining"></app-header>
-
+    <app-header [planDaysRemaining]="subscriptionService?.entitlement?.daysLeft"></app-header>
     <div class="root-page align-items-center"> 
-      <div *ngIf="appContext?.currentUser && (hasActivatePlan === null || hasActivatePlan === 0)" class="plan-expire-notification plan-expired">
+      <div *ngIf="subscriptionService?.entitlement && !subscriptionService?.entitlement?.hasActiveSubscription" class="plan-expire-notification plan-expired">
         <div class="notification-content">
           <i class="fa fa-times-circle notification-icon"></i>
           <span class="notification-text">You don't have an active plan or it has expired.</span>
         </div>
         <button class="notification-cta" (click)="navigateToSubscriptionOptions()">View Plans</button>
       </div>
-      <div class="plan-expire-notification plan-renewing" *ngIf="appContext?.currentUser && hasActivatePlan !== null && planDaysRemaining !== null && planDaysRemaining <= 3 && (appContext.currentUser?.entitlement?.planId === 'explore' || appContext.currentUser?.entitlement?.planId === 'free')">
+      <div class="plan-expire-notification plan-renewing" *ngIf="subscriptionService?.entitlement?.hasActiveSubscription && subscriptionService?.entitlement?.daysLeft <= 3 && (subscriptionService?.entitlement?.planId === 'explore' || subscriptionService?.entitlement?.planId === 'free')">
         <div class="notification-content">
           <i class="fa fa-exclamation-triangle notification-icon"></i>
           <span class="notification-text">
-            Your <strong>{{ appContext.currentUser?.entitlement?.planId | titlecase }}</strong> plan expires in
-            <strong>{{ planDaysRemaining }} day{{ planDaysRemaining === 1 ? '' : 's' }}</strong>.
+            Your <strong>{{ subscriptionService?.entitlement?.planId | titlecase }}</strong> plan expires in
+            <strong>{{ subscriptionService?.entitlement?.daysLeft }} day{{ subscriptionService?.entitlement?.daysLeft === 1 ? '' : 's' }}</strong>.
           </span>
         </div>
         <button class="notification-cta" (click)="navigateToSubscriptionOptions()">Upgrade Now</button>

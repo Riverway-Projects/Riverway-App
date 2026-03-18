@@ -1599,17 +1599,6 @@ exitGroup(data){
       error => this.error('rider info added unsucessfully!', error)
     ))
   }
-  getSubscription(userUUID){
-    let url = this.util.getTrackerApiSocketUrl(`payment/subscription?userUUID=${userUUID}`);
-    return this._http.get(url, {
-      withCredentials: true
-    }).pipe(
-      tap( // Log the result or error
-        data => this.log('get task assign data', data),
-        error => this.error('get task assign data', error)
-      )
-    );
-  }
 
   getSuReport(includeSim = false) {
     const url = `${this.util.apiURL}/su/report`;
