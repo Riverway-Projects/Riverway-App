@@ -323,7 +323,12 @@ companyaddressPopupFun(){
 
 //config config address end
   ngOnInit() {
-
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+      } else {
+        this.getAllusers();
+      }
+    });
     // promt user to install app.
     window.addEventListener('beforeinstallprompt', (event: any) => {
       this.appPromptEvent = event;
@@ -627,6 +632,33 @@ companyaddressPopupFun(){
     //   console.log(window['urlstring']);
     //   window['urlstring'] = this.SHARE_URL;
     // });
+  }
+
+  getAllusers(){
+    this._api.getAllUsers().subscribe((users) => {
+      let userList = users['data'];
+      this.usersList = this.usersList || {};
+      for (let i = 0; i < userList.length; i++) {
+        const user = userList[i];
+        const userUUID = user.userUUID;
+        // ✅ ONLY CHECK → if not exists
+        if (!this.usersList[userUUID]) {
+          // 🆕 ADD USER
+          this.usersList[userUUID] = user;
+    
+          this.usersList[userUUID].uniqName =
+            userUUID.split('User:')[1];
+    
+            this._location.userRoomSubscribe(userUUID)
+              .subscribe(this.updateUserLocation.bind(this));
+          }
+        
+    
+      }
+    
+      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+    
+    });
   }
   //after copy link free trial popup start
 onCopyLinkClick() {
