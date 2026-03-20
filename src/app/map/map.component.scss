@@ -5375,8 +5375,15 @@ padding: 0px 10px;
   text-align: center;
   padding: 5px;
   color: #357adc;
+ 
+}
+.task-list-heading-pos-false{
   position: relative;
   bottom: 5px;
+}
+.task-list-heading-pos-true{
+  position: relative;
+  bottom: -20px;
 }
 .pos-main-div{
   position: relative;

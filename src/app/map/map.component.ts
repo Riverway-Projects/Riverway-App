@@ -376,7 +376,7 @@ private emitInterval: any;
 private lastPosition: GeolocationPosition | null = null;
 isLocationDenied: boolean = false;
   mapnavloc: { lat: number; lng: number; };
-
+taskFields:boolean = false;
   // ngOnDestroy() {
   //   this.subs.forEach(s => s.unsubscribe());
   // }
@@ -1354,7 +1354,6 @@ for(let i = 0;i < this.userListData?.length;i++){
  
   }
   getAllusers(){
-    alert("re")
     this._api.getAllUsersForEvent().subscribe((users) => {
       this._logger.info("UI","getAllUsersForEvent going to some other page come back",users);
       users['data']?.forEach((user) => {
@@ -2377,88 +2376,178 @@ ensureInfoWindowVisible(rider: any) {
  
   }
   mobileSubmit(){
-    this.mobileOtp = true;
-    this.mobileField = false;
-    this._api.smsSend(this.mobileForm.value.mobile).subscribe((data) => {
-      this._logger.info("mapcomponent-mobileSubmit","sms Send API response",{data:data});
+   
+    // this._api.smsSend(this.mobileForm.value.mobile).subscribe((data) => {
+    //   this._logger.info("mapcomponent-mobileSubmit","sms Send API response",{data:data});
+    // },err=>{
+    //   this._logger.error("mapcomponent-mobileSubmit-error","sms send API error",{data:err?.error});
+    // });
+    this._logger.info("UI","registerMailForOtp request map",this.mobileForm.value.mobile);
+    this._api.registerMailForOtp(this.mobileForm.value.mobile).subscribe((e: any) => {
+      this.toastr.info(e?.message);
+      this.mobileOtp = true;
+      this.mobileField = false;
+      this._logger.info("mapcomponent-emailSubmit","mailSend API response",e);
     },err=>{
-      this._logger.error("mapcomponent-mobileSubmit-error","sms send API error",{data:err?.error});
-    });
+      this.toastr.error(err?.error?.message);
+      this._logger.error("mapcomponent-emailSubmit-error","mailSend API error",err);
+    })
    
   }
   mobileOtpSubmit(){
-    this._api.verifySms(this.mobileOtpForm.value.otp, this.mobileForm.value.mobile).subscribe((data:any) => {
-      this._logger.info("mapcomponent-mobileOtpSubmit","verifySms API response",{data:data});
-      // this._appContext.currentUser['verifiedmobile'] = this.mobileForm.value.mobile;
-      let currentUser;
-      if(data?.status == false){
-       this.mobileOtpForm.controls['otp'].setValue(null);  
-       this.mobileOtpForm.controls['otp'].setValidators(Validators.required);
-        this.otpmsg = "Invalid OTP";
-      }else{
-        let usermobileReq = {usermobile:this.mobileForm.value.mobile}
-          this.apiService.updateUserDetails(usermobileReq).subscribe((data:any) => {
-            this.mobileOtp = false;
-            this.mobileField = true;
-            this.mobileEditField = false;
-            // for(let i = 0;i < this.userListData?.length;i++){
-              if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
-                this._appContext.currentUser['usermobile'] = data?.data['usermobile'];
-                this.currentUserDataMap['usermobile'] = data?.data['usermobile'];
-                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
-                this.mobileOtpForm.controls['otp'].setValue(null);  
-              }
-            // }
-            // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info("mapcomponent-mobileOtpSubmit-updateUserDetails", "Self Marker InfoWindow changed mobile no sucessfully", {data:data});
-          })
-      }
+    // this._api.verifySms(this.mobileOtpForm.value.otp, this.mobileForm.value.mobile).subscribe((data:any) => {
+    //   this._logger.info("mapcomponent-mobileOtpSubmit","verifySms API response",{data:data});
+    //   // this._appContext.currentUser['verifiedmobile'] = this.mobileForm.value.mobile;
+    //   let currentUser;
+    //   if(data?.status == false){
+    //    this.mobileOtpForm.controls['otp'].setValue(null);  
+    //    this.mobileOtpForm.controls['otp'].setValidators(Validators.required);
+    //     this.otpmsg = "Invalid OTP";
+    //   }else{
+    //     let usermobileReq = {usermobile:this.mobileForm.value.mobile}
+    //       this.apiService.updateUserDetails(usermobileReq).subscribe((data:any) => {
+    //         this.mobileOtp = false;
+    //         this.mobileField = true;
+    //         this.mobileEditField = false;
+    //         // for(let i = 0;i < this.userListData?.length;i++){
+    //           if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
+    //             this._appContext.currentUser['usermobile'] = data?.data['usermobile'];
+    //             this.currentUserDataMap['usermobile'] = data?.data['usermobile'];
+    //             this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
+    //             this.mobileOtpForm.controls['otp'].setValue(null);  
+    //           }
+    //         // }
+    //         // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+    //         this._logger.info("mapcomponent-mobileOtpSubmit-updateUserDetails", "Self Marker InfoWindow changed mobile no sucessfully", {data:data});
+    //       })
+    //   }
+    // },err=>{
+    //   this._logger.error("mapcomponent-mobileOtpSubmit-updateUserDetails-error","verify sms API error",{error:err?.error});
+    // });
+    this._logger.info("UI","registerMailWithOtp request map",{email:this.emailForm.value.email, otp:this.otpForm.value.otp});
+    
+    this._api.registerMailWithOtp(this.mobileForm.value.mobile,this.mobileOtpForm.value.otp).subscribe((e: any) => {
+      this._logger.info("UI","registerMailWithOtp map",e);
+      this.mobileOtp = false;
+      this.mobileField = true;
+      this.mobileEditField = false;
+      this._appContext.currentUser['phone'] = this.mobileForm.value.mobile;
+      this.currentUserDataMap['phone'] = this.mobileForm.value.mobile;
+      this.toastr.info(e?.message); 
     },err=>{
-      this._logger.error("mapcomponent-mobileOtpSubmit-updateUserDetails-error","verify sms API error",{error:err?.error});
-    });
+      this.toastr.error(err?.error?.message);
+      this._logger.error("UI","registerMailWithOtp error",err)
+    })
   }
+  editprofilebysms(type){
+  alert("test")
+ 
+  let editotpsms = {
+    "phone": `+91${this.mobileForm.value.mobile}`
+  }
+  this._logger.info("UI", "req input foreditprofilebysms map component", editotpsms);
+  this._api.sendotpeditsms(editotpsms).subscribe((e: any) => {
+    this.mobileOtp = true;
+    this.mobileField = false;
+    this._logger.info("UI", "update mobile res map component", e);
+  },err=>{
+    this.toastr.error(err?.error?.message);
+    this._logger.error("UI","editprofilebysms map error",err)
+  })
+}
+editprofileotpsubmitbysms(){
+
+  let otpsms = {
+    "phone": `+91${this.mobileForm.value.mobile}`,
+    "otp": this.mobileOtpForm.value.otp
+  }
+  this._logger.info("UI", "OTPVerifyeditsms req input map comp", otpsms);
+  this._api.verifyotpeditsms(otpsms).subscribe((e: any) => {
+    this._logger.info("UI", "OTPVerifyeditsms res map comp",e);
+    if (e.status == "success") {
+      this.mobileOtp = false;
+      this.mobileField = true;
+      this.mobileEditField = false;
+      this._appContext.currentUser['phone'] = this.mobileForm.value.mobile;
+      this.currentUserDataMap['phone'] = this.mobileForm.value.mobile;
+      this.toastr.info(e?.message); 
+    }
+    
+  }, err => {
+   
+    this._appContext.showSnackBar('error', err?.error?.message, 2000);
+    this._logger.error("UI", "registerMailWithOtp error map comp",err);
+  })
+}
+getPhonewithout91(phone){
+  return phone?.replace(/^\+91[-\s]?/, '');
+}
   mobileotpngSubmit(){
  
   }
   emailSubmit(){
-  this.emailField = false;
-  this.otpField = true;
-  this._api.mailSend(this.emailForm.value.email).subscribe((data) => {
-    this._logger.info("mapcomponent-emailSubmit","mailSend API response",{data:data});
+ 
+
+  // this._api.mailSend(this.emailForm.value.email).subscribe((data) => {
+  //   this._logger.info("mapcomponent-emailSubmit","mailSend API response",{data:data});
+  // },err=>{
+  //   this._logger.error("mapcomponent-emailSubmit-error","mailSend API error",{error:err?.error});
+  // });
+  this._logger.info("UI","registerMailForOtp request map",this.emailForm.value.email);
+  this._api.registerMailForOtp(this.emailForm.value.email).subscribe((e: any) => {
+    this.toastr.info(e?.message);
+    this.emailField = false;
+    this.otpField = true;
+    this._logger.info("mapcomponent-emailSubmit","mailSend API response",e);
   },err=>{
-    this._logger.error("mapcomponent-emailSubmit-error","mailSend API error",{error:err?.error});
-  });
+    this.toastr.error(err?.error?.message);
+    this._logger.error("mapcomponent-emailSubmit-error","mailSend API error",err);
+  })
   }
   otpSubmit(){
-    this._api.verifyEmail(this.otpForm.value.otp, this.emailForm.value.email).subscribe((data:any) => {
-      this._logger.info("mapcomponent-otpSubmit","verifyEmail API response",{data:data});
-      // this._appContext.currentUser['verifiedemail'] = this.emailForm.value.email;
-      let currentUser;
-      if(data?.status == false){
-        this.otpForm.controls['otp'].setValue(null);  
-        this.otpForm.controls['otp'].setValidators(Validators.required);
-        this.otpmsg = "Invalid OTP";
-      }else{
-        let useremailReq = {useremail:this.emailForm.value.email};
-          this.apiService.updateUserDetails(useremailReq).subscribe((data:any) => {
-            this._logger.info("UI","updateUserDetails",{data:data});
-            this.otpField = false;
-            this.emailField = true;
-            this.emailEditField = false;
-              if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
-                this._appContext.currentUser['useremail'] = data?.data?.useremail;
-                this.currentUserDataMap['useremail'] = data?.data?.useremail;
-                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
-                this.otpForm.controls['otp'].setValue(null);  
-              }
-            this._logger.info("mapcomponent-otpSubmit-updateUserDetails", "Self Marker InfoWindow changed E-Mail sucessfully", {data: data });
-          },err=>{
-            this._logger.error("mapcomponent-otpSubmit-updateUserDetails-error","updateUserDetails API error",{error:err?.error});
-          })
-      }
+    // this._api.verifyEmail(this.otpForm.value.otp, this.emailForm.value.email).subscribe((data:any) => {
+    //   this._logger.info("mapcomponent-otpSubmit","verifyEmail API response",{data:data});
+    //   // this._appContext.currentUser['verifiedemail'] = this.emailForm.value.email;
+    //   let currentUser;
+    //   if(data?.status == false){
+    //     this.otpForm.controls['otp'].setValue(null);  
+    //     this.otpForm.controls['otp'].setValidators(Validators.required);
+    //     this.otpmsg = "Invalid OTP";
+    //   }else{
+    //     let useremailReq = {useremail:this.emailForm.value.email};
+    //       this.apiService.updateUserDetails(useremailReq).subscribe((data:any) => {
+    //         this._logger.info("UI","updateUserDetails",{data:data});
+    //         this.otpField = false;
+    //         this.emailField = true;
+    //         this.emailEditField = false;
+    //           if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
+    //             this._appContext.currentUser['useremail'] = data?.data?.useremail;
+    //             this.currentUserDataMap['useremail'] = data?.data?.useremail;
+    //             this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
+    //             this.otpForm.controls['otp'].setValue(null);  
+    //           }
+    //         this._logger.info("mapcomponent-otpSubmit-updateUserDetails", "Self Marker InfoWindow changed E-Mail sucessfully", {data: data });
+    //       },err=>{
+    //         this._logger.error("mapcomponent-otpSubmit-updateUserDetails-error","updateUserDetails API error",{error:err?.error});
+    //       })
+    //   }
+    // },err=>{
+    //   this._logger.error("mapcomponent-otpSubmit-error","verifyEmail API error",{error:err?.error});
+    // });
+    this._logger.info("UI","registerMailWithOtp request map",{email:this.emailForm.value.email, otp:this.otpForm.value.otp});
+    this._api.registerMailWithOtp(this.emailForm.value.email, this.otpForm.value.otp).subscribe((e: any) => {
+      this._logger.info("UI","registerMailWithOtp map",e);
+      this._appContext.currentUser['email'] = this.emailForm.value.email;
+      this.currentUserDataMap['email'] = this.emailForm.value.email;
+      this.otpForm.controls['otp'].setValue(null); 
+      this.otpField = false;
+      this.emailField = true;
+      this.emailEditField = false;
+      this.toastr.info(e?.message); 
     },err=>{
-      this._logger.error("mapcomponent-otpSubmit-error","verifyEmail API error",{error:err?.error});
-    });
+      this.toastr.error(err?.error?.message);
+      this._logger.error("UI","registerMailWithOtp error",err)
+    })
   }
 onFocusOutEventForUsername(ev,i){
   if(ev.target.value != ""){
@@ -2514,17 +2603,18 @@ onFocusOutEventForUsername(ev,i){
   }
  
   mapDevicePopup() {
-    let dialogRef = this.dialog.open(MapUnmapDevicePopup,
-      {
-        data: [this.deviceId,this.mapDeviceScanShow,this.currentUserDataMap],
-         panelClass: 'mapUnmapPopup'
-      });
-      dialogRef.afterClosed().subscribe((result:any) => {
-        if(result?.events == 'mapDevice'){
-          this.mapDevicetoUser(result?.data);
-        }else{
-        }
-      })
+    // let dialogRef = this.dialog.open(MapUnmapDevicePopup,
+    //   {
+    //     data: [this.deviceId,this.mapDeviceScanShow,this.currentUserDataMap],
+    //      panelClass: 'mapUnmapPopup'
+    //   });
+    //   dialogRef.afterClosed().subscribe((result:any) => {
+    //     if(result?.events == 'mapDevice'){
+    //       this.mapDevicetoUser(result?.data);
+    //     }else{
+    //     }
+    //   })
+    this.comingSoonPopup();
   }
   zoomChange(ev){
     this.zoom = ev;
@@ -3974,7 +4064,13 @@ addTaskAssign(item,ind){
     "pickuplat": this.currentAddrespickup?.lat,
     "pickuplon": this.currentAddrespickup?.lon,  "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,"taskerId":data?.task?.taskerId});
   this._api.createTaskAssign(data).subscribe((res:any)=>{
-    this.toastr.info(res?.message);
+    this.toastr.info(
+      `Task created successfully and assigned to ${this.getUserNameByTaskerId(res?.data?.taskerId)}`,
+      'Success',
+      {
+        timeOut: 5000
+      }
+    );
     this._logger.info("UI","Map component create Task Assign API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     this.loading = false;
     this.assignTaskForm.reset();
@@ -4359,10 +4455,34 @@ sendRiderMoreInfo(){
   // }
  
   dialogMaximized(event) {
-    console.log(event.maximized,"event.maximized")
+    console.log(event,"event.maximized")
     let isMaximized = event.maximized;
     // $(".member_log").toggle();
     this._api.headerDialogMin.next(event.maximized);
+
+    setTimeout(() => {
+      const width = this.trackerDialog.container?.offsetWidth;
+      const height = this.trackerDialog.container?.offsetHeight;
+  
+      console.log('Dialog width:', width);
+      console.log('Dialog height:', height);
+      if(width < 650){
+        this.taskFields = true;
+      }else{
+        this.taskFields = false;
+      }
+    }, 500);
+
+  }
+  onResize(event: any) {
+    console.log(event,"event checking")
+    console.log('Width:', event.width);
+    console.log('Height:', event.height);
+    if(event?.x < 950){
+      this.taskFields = true;
+    }else{
+      this.taskFields = false;
+    }
   }
   // dialogMaximizedClose(event){
   //       this._api.headerDialogMin.next(event.maximized = false);

@@ -1,6 +1,6 @@
 <p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog tracker-dialog" [maximizable]="true"
   [resizable]="true" [baseZIndex]="10000" #trackerDialog (click)="trackerDialog.moveOnTop()"
-  (onMaximize)="dialogMaximized($event)">
+  (onMaximize)="dialogMaximized($event)" (onResizeEnd)="onResize($event)">
   <!-- (onMaximize)="dialogMaximizedClose($event)" 
 [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
 [style]="{ width: '40vw',height:'90vh' }"-->
@@ -606,9 +606,19 @@
                     <span class="email_label re_edit_email">
                     </span>
                     <div *ngIf="!emailEditField">
-                      <a class="editEmail" href="javascript:void(0)"
-                        (click)="emailClick('email')">{{currentUserDataMap?.useremail ?
-                        currentUserDataMap?.useremail:'Enter your Email'}}</a>
+                      <!-- <a class="editEmail" href="javascript:void(0)"
+                        (click)="emailClick('email')">{{currentUserDataMap?.email ?
+                        currentUserDataMap?.email:'Enter your Email'}}</a> -->
+                        <a *ngIf="!currentUserDataMap?.email"
+                            class="editEmail"
+                            href="javascript:void(0)"
+                            (click)="emailClick('email')">
+                            Enter your Email
+                          </a>
+
+                          <span *ngIf="currentUserDataMap?.email">
+                            {{ currentUserDataMap?.email }}
+                          </span>
                     </div>
 
                   </div>
@@ -661,8 +671,9 @@
                     <span class="mobile_label re_edit_phone"></span>
                     <div *ngIf="!mobileEditField">
                       <a class="editMobile" href="javascript:void(0)"
-                        (click)="emailClick('mobile')">{{currentUserDataMap?.usermobile ?
-                        currentUserDataMap?.usermobile:'Please enter mobile number'}}</a>
+                        (click)="emailClick('mobile')"
+                        >{{currentUserDataMap?.phone ?
+                        getPhonewithout91(currentUserDataMap?.phone):'Please enter mobile number'}}</a>
                     </div>
                   </div>
 
@@ -673,7 +684,8 @@
                         autocomplete="off" />
                       <div class="btn_close_send">
                         <button class="mobile_submit btn btn-secondary" [disabled]="!mobileForm.valid"
-                          (click)="mobileSubmit()"><i class="fa fa-check"></i></button>
+                      
+                          (click)="(_appContext?.currentUser?.phone || _appContext?.currentUser?.email) ? editprofilebysms('editsms') : mobileSubmit()"><i class="fa fa-check"></i></button>
                         <button class="mobile_cancel btn btn-secondary" (click)="checkfieds('mobile',ind)"><i
                             class="fa fa-times"></i></button>
                       </div>
@@ -696,7 +708,7 @@
                         formControlName="otp" placeholder="Enter OTP" autocomplete="off" />
                       <div class="btn_close_send">
                         <button class="otp_submit btn btn-secondary" [disabled]="!mobileOtpForm.valid"
-                          (click)="mobileOtpSubmit()"><i class="fa fa-check"></i></button>
+                          (click)="(_appContext?.currentUser?.phone || _appContext?.currentUser?.email) ? editprofileotpsubmitbysms() : mobileOtpSubmit()"><i class="fa fa-check"></i></button>
                         <button class="otp_cancel btn btn-secondary" (click)="checkfieds('Mobileotp',ind)"><i
                             class="fa fa-times"></i></button>
                       </div>
@@ -806,7 +818,7 @@
                   <span class="email_label re_edit_email">
                   </span>
                   <div>
-                    <a class="editEmail" href="javascript:void(0)">Email: {{i?.useremail ? i?.useremail:'NA'}}</a>
+                    <a class="editEmail" href="javascript:void(0)">Email: {{i?.email ? i?.email:'NA'}}</a>
                   </div>
 
                 </div>
@@ -847,10 +859,17 @@
                     [class.disabled-form]="_appContext?.currentUser?.entitlements?.accessState == 'expired'"
                     class="assign-task-form-div pos-main-div">
                     <div class="row">
-                      <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
+                      <div 
+                      [ngClass]="taskFields 
+                      ? 'col-12' 
+                      : 'col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10'"
+                      class="">
                         <div class="row">
                           <div
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                          [ngClass]="taskFields 
+                          ? 'col-12' 
+                          : 'col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4'"
+                            class="float-start padding-l-r  assign-task-fields">
                             <div class="example-form">
                               <label  class="custom-lable">E-mail:</label>
                               <input placeholder="E-mail" formControlName="email" class="assign-task-input-fields"
@@ -863,7 +882,10 @@
                             </div>
                           </div>
                           <div
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                          [ngClass]="taskFields 
+                          ? 'col-12' 
+                          : 'col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4'"
+                            class="float-start padding-l-r  assign-task-fields">
                             <div class="example-form">
                               <!-- <mat-form-field class="example-full-width"> -->
                               <!-- <mat-label>Phone</mat-label> -->
@@ -878,7 +900,10 @@
                             </div>
                           </div>
                           <div
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                          [ngClass]="taskFields 
+                          ? 'col-12' 
+                          : 'col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4'"
+                            class="float-start padding-l-r  assign-task-fields">
                             <div class="example-form autocomplete-wrapper">
                               <!-- <mat-form-field class="example-full-width"> -->
                               <!-- <mat-label>Address</mat-label> -->
@@ -913,7 +938,10 @@
                           </div>
 
                           <div #predefinedDropdown
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                          [ngClass]="taskFields 
+                          ? 'col-12' 
+                          : 'col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4'"
+                            class="float-start padding-l-r  assign-task-fields">
                             <div class="example-form autocomplete-wrapper">
                               <!-- <mat-form-field>
                               
@@ -988,7 +1016,10 @@
 
 
                           <div
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
+                          [ngClass]="taskFields 
+                          ? 'col-12' 
+                          : 'col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4'"
+                            class="float-start padding-l-r  assign-task-fields ">
                             <div class="example-form">
                               <label class="custom-lable">Order ID:</label>
                               <input placeholder="Order ID" formControlName="orderId" class="assign-task-input-fields"
@@ -1001,7 +1032,10 @@
                             </div>
                           </div>
                           <div
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
+                          [ngClass]="taskFields 
+                          ? 'col-12' 
+                          : 'col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4'"
+                            class="float-start padding-l-r  assign-task-fields ">
                             <div class="example-form">
                                <label class="custom-lable">Customer Name:</label>
                               <input placeholder="Customer Name" formControlName="custName"
@@ -1014,7 +1048,10 @@
                             </div>
                           </div>
                           <div
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
+                          [ngClass]="taskFields 
+                          ? 'col-12' 
+                          : 'col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4'"
+                            class="float-start padding-l-r  assign-task-fields ">
                             <div class="example-form">
                               <label class="custom-lable">Description:</label>
                               <input placeholder="Description" formControlName="description"
@@ -1028,7 +1065,11 @@
                           </div>
                         </div>
                       </div>
-                      <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 no-pad">
+                      <div 
+                      [ngClass]="taskFields 
+                      ? 'col-12' 
+                      : 'col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2'"
+                      class=" no-pad">
                         <div class="assign-task-btn float-start">
 
                           <button *ngIf="!taskAssignupdateShow" class="submit-task-btn"
@@ -1045,7 +1086,9 @@
                     </div>
                   </form>
                   <div class="assign-task-form-div text-left mbl-task-list-heading">
-                    <p class="task-list-heading">Task List</p>
+                    <p class="task-list-heading"  [ngClass]="taskFields 
+                    ? 'task-list-heading-pos-true' 
+                    : 'task-list-heading-pos-false'">Task List</p>
                     <form [formGroup]="selectedTaskForm">
                       <mat-form-field>
                         <mat-label>Task Status</mat-label>

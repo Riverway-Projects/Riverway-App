@@ -43,6 +43,7 @@ export class AppComponent implements OnInit {
   private otum;
 
   checkDataAvailable: Boolean = false;
+  loading: boolean;
 
   constructor(
     private platform: Platform,
@@ -67,6 +68,7 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     this.router.events.subscribe((event: Event) => {
+      
       if (!!event && event instanceof RoutesRecognized) {
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
@@ -86,7 +88,9 @@ export class AppComponent implements OnInit {
         if (params.otu) {
           let otumSp = otum.split(":")[1];
           console.log(otumSp, "params.otu")
+          this.loading = true;
           this.api.bootstrap(otumSp).subscribe((response: any) => {
+            this.loading = false;
             console.log(response, "respons")
             if (response['data']['eventData']) {
               this.appContext.eventData = response['data']['eventData'];
@@ -126,6 +130,7 @@ export class AppComponent implements OnInit {
 
 
             } else {
+              this.loading = false;
               // setTimeout(() => {
               //   $("#track-btn").click();
               // }, 500)
@@ -139,13 +144,37 @@ export class AppComponent implements OnInit {
               console.log(this.subscriptionService.subscription, "subscription data in app component")
             });
 
-          });
+          }, err => {
+            this.loading = false;
+            if (err?.error == undefined) {
+              this.toaster.error("some server issue please wait some time");
+            }
+            console.log(err?.error, "error checking in app")
+            console.log(err?.error?.message, "eror check")
+            if (err?.error?.message) {
+              this.toaster.error(err?.error?.message);
+            }
+
+            if (err?.error?.statusCode == 401) {
+              localStorage.clear();
+              this.router.navigate([""]);
+            }
+
+            // this.loading = false;
+            if (err?.error?.message == "Invalid request.") {
+              localStorage.clear();
+              this.router.navigate([""]);
+            }
+          }
+          );
         } else {
           if (params?.ots || params?.taskId) {
             this.checkDataAvailable = true;
           }
           else {
+            this.loading = true;
             this.api.bootstrap(otum).subscribe((data: any) => {
+              this.loading = false;
               console.log("bootstrap ...", data);
               this.appContext.meetingCheckData = data;
 
@@ -271,6 +300,7 @@ export class AppComponent implements OnInit {
                 console.log(this.subscriptionService.subscription, "subscription data in app component")
               });
             }, err => {
+              this.loading = false;
               if (err?.error == undefined) {
                 this.toaster.error("some server issue please wait some time");
               }

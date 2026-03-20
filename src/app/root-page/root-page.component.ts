@@ -224,8 +224,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       if (this.appContext?.currentUser != undefined) {
         this.trackerApi.getAllEvents().subscribe((res: any) => {
           console.log(res, "res all events check")
-          this.allEventsData = res?.data.sort((a, b) => b.eventCreatedTS - a.eventCreatedTS);
-          this.appContext.eventData = this.allEventsData[0];
+          const currentUserUUID = this.appContext?.currentUser?.userUUID;
+          this.allEventsData = res?.data
+            ?.filter(event => event.eventCreator === currentUserUUID)
+            ?.sort((a, b) => b.eventCreatedTS - a.eventCreatedTS); 
+          
+          this.appContext.eventData = this.allEventsData?.[0] || null;
           this.appContext.allEvents = this.allEventsData;
         });
       }

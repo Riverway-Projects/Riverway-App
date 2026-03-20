@@ -294,16 +294,14 @@ highlightTaskId: string | null = null;
       this.allTaskData = this.canceledData;
     }
     if (index === 4) {
-      console.log(this.rejectedData, "rejected");
-      // this.allTaskData = this.rejectedData;
-    
-      delete this.userFilter.taskerId;
-      // this.userFilter.prevTaskerId = '';
+      delete this.userFilter?.taskerId;
+      // this.userFilter['prevTaskerId'] = '';
     } 
     else {
-      // delete this.userFilter.prevTaskerId;
-      this.userFilter.taskerId = '';
+      // delete this.userFilter['prevTaskerId'];
+      this.userFilter['taskerId'] = '';
     }
+  
   }
   
   ngAfterViewInit() {
@@ -1781,7 +1779,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
       });
   
       // 🔥 If rejected tab (index == 5)
-      if (this.currentTabIndex == 5) {
+      if (this.currentTabIndex == 4) {
         delete this.userFilter.taskerId;
         this.userFilter.prevTasker = { $or: arr };
       } 
@@ -1801,27 +1799,33 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
       delete this.userFilter.prevTasker;
     }
   }
-   optionClick() {
+  optionClick() {
     let newStatus = true;
-    let arr =[]
+    let arr: string[] = [];
+  
     this.select.options.forEach((item: MatOption) => {
-      console.log(item,"item")
       if (!item.selected) {
         newStatus = false;
-      }else{
+      } else {
         let uuid = item?.value?.userUUID.split(':')[1];
-       arr.push(uuid);
+        arr.push(uuid);
       }
     });
+  
     this.allSelected = newStatus;
-    console.log(arr,"arra");
-    if(arr?.length > 0){
-      this.userFilter.taskerId = { $or: arr };
-    }else{
-      this.userFilter.taskerId = '';
+  
+    if (arr.length > 0) {
+      if (this.currentTabIndex == 4) {
+        delete this.userFilter.taskerId;
+        this.userFilter.prevTasker = { $or: arr };
+      } else {
+        delete this.userFilter.prevTasker;
+        this.userFilter.taskerId = { $or: arr };
+      }
+    } else {
+      delete this.userFilter.taskerId;
+      delete this.userFilter.prevTasker;
     }
-   
-    
   }
 
 //select  rider dropdown end
@@ -1912,7 +1916,13 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
     "pickuplon": this.currentAddrespickup?.lon,  "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,"taskerId":reqobj?.task?.taskerId});
     this._api.createTaskAssign(reqobj).subscribe((res:any)=>{
       console.log(res,"task assign from api")
-      this.toastr.info(res?.message);
+      this.toastr.info(
+        `Task created successfully and assigned to ${this.getUserNameByTaskerId(res?.data?.taskerId)}`,
+        'Success',
+        {
+          timeOut: 5000
+        }
+      );
       this.createTaskShow = false;
       this.gloabalGroupControl.setValue(this.eventData)
       this.taskallUsersData = this.globalallUsersData;

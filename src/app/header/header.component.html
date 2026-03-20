@@ -177,7 +177,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test452</span></span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test453</span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -232,9 +232,24 @@
             <input matInput placeholder="How should we address you?"
                    [formControl]="userNameControl"
                    id="username">
-            <mat-error *ngIf="userNameControl.invalid && userNameControl.touched">
-              User Name is required
-            </mat-error>
+            <!-- Required -->
+              <mat-error *ngIf="userNameControl.touched && userNameControl.errors?.['required']">
+                User Name is required
+              </mat-error>
+
+              <!-- Min length -->
+              <mat-error *ngIf="userNameControl.touched && userNameControl.errors?.['minlength']">
+                Minimum 3 characters required
+              </mat-error>
+
+              <!-- Max length -->
+              <mat-error *ngIf="userNameControl.touched && userNameControl.errors?.['maxlength']">
+                Maximum 32 characters allowed
+              </mat-error>
+              <!-- Character counter -->
+              <mat-hint align="end">
+                {{ userNameControl.value?.length || 0 }} / 32
+              </mat-hint>
           </mat-form-field>
         </div>
         <div class="form-row">
@@ -367,15 +382,21 @@
     <div *ngIf="registerFlow == 1" class="auth-resend">
       <button *ngIf="profileedit != 'sms'"
         (click)="registerResendotp()" 
-        [disabled]="emailControl?.invalid" 
+        [disabled]="emailControl?.invalid || isResendDisabled" 
         class="link-button">
-        Resend OTP
+        <span *ngIf="!isResendDisabled">Resend OTP</span>
+        <span *ngIf="isResendDisabled">
+          Resend in {{ remainingTime }}s
+        </span>
       </button>
       <button *ngIf="profileedit === 'sms'"
       (click)="reSendOtpeditsms()" 
-      [disabled]="emailControl?.invalid" 
+      [disabled]="emailControl?.invalid  || isResendDisabled" 
       class="link-button">
-      Resend OTP sms
+      <span *ngIf="!isResendDisabled">Resend OTP SMS</span>
+      <span *ngIf="isResendDisabled">
+        Resend in {{ remainingTime }}s
+      </span>
     </button>
     </div>
   </ng-template>

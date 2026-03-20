@@ -17,7 +17,7 @@ export class APIInterceptor implements HttpInterceptor {
   private isOnline = navigator.onLine;
   private readonly REQUEST_TIMEOUT = 10000; // ⏳ Timeout: 10 seconds
   private readonly MAX_RETRIES = 3; // 🔄 Retry attempts
-  private readonly RETRY_DELAYS = [2000, 4000, 8000]; // ⏳ Retry intervals: 2s, 4s, 8s
+  private readonly RETRY_DELAYS = [10000, 20000, 40000]; // ⏳ Retry intervals: 2s, 4s, 8s
 
   constructor(private http: HttpClient, private toastr: ToastrService) {
     // Listen for internet reconnection

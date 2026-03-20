@@ -109,6 +109,9 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     const daysLeft = expiry.startOf("day").diff(today, "days");
     return daysLeft >= 0 ? daysLeft : 0;
   }
+  remainingTime: number = 0;
+isResendDisabled: boolean = false;
+timerInterval: any;
   constructor(
     public appContext: ContextService,
     // private dialog: MatDialog,
@@ -170,6 +173,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   reSendOtpeditsms() {
+    this.startResendTimer();
     let editotpsms = {
       "phone": `+91${this.emailControl.value}`
     }
@@ -306,7 +310,11 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     // this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
     // this.emailControl.setValue('');
     if (!this.getvalue) {
-      this.userNameControl.setValidators(Validators.required);
+      this.userNameControl.setValidators([
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(32)
+      ]);
       this.userNameControl.setValue('');
       // this.emailControl.setValidators(Validators.required);
     } else {
@@ -662,6 +670,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
           this.emailControl.setValidators([Validators.required]);
           this.emailControl.updateValueAndValidity();
           this.otpRegisterControl.reset();
+          this.otpRegisterControl.setValidators(Validators.required);
           this.otpRegisterControl.updateValueAndValidity();
         }
         else {
@@ -745,8 +754,23 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     this.registerCancel();
     this.trackerApi.triggerVerifyEmail('');
   }
+  startResendTimer() {
+    this.remainingTime = 60;
+    this.isResendDisabled = true;
+  
+    this.timerInterval = setInterval(() => {
+      this.remainingTime--;
+  
+      if (this.remainingTime <= 0) {
+        clearInterval(this.timerInterval);
+        this.isResendDisabled = false;
+      }
+    }, 1000);
+  }
   registerResendotp() {
+    this.startResendTimer();
     this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
+      this.isConfirmLoading = false;
       this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: e });
       console.log(e, "e checking")
       if (e.status == "success") {
@@ -767,6 +791,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
         // this.registerCancel();
       }
     }, err => {
+      this.isConfirmLoading = false;
       console.log(err, "err checking")
       this.appContext.showSnackBar('error', err?.error?.message, 2000);
       this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: err });
