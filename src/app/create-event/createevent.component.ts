@@ -283,7 +283,9 @@ export class CreateeventComponent implements OnInit {
     })
   }
   createMultipleEvents() {
+    this.disableSubmit = true;
     this.api.createMultipleEvents().subscribe(data => {
+      this.disableSubmit = false;
       console.log(data, "multiple events");
       this.appContext["nextDialog"] = "tracker";
       this.appContext.eventData = data['data']['eventData'];
@@ -302,6 +304,7 @@ export class CreateeventComponent implements OnInit {
       this.hide.next(true);
       this.nextDialog.next(true);
     }, err => {
+      this.disableSubmit = false;
       if (err?.error == undefined) {
         this.toaster.error("some server issue please wait some time");
       }

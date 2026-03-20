@@ -560,16 +560,19 @@ scrollToTask(item: any) {
   }
   
   pickupCurrentLoc() {
+    this.loading = true;
     this.mapsAPILoader.load().then(() => {
   
       // If browser does not support geolocation
       if (!("geolocation" in navigator)) {
         this.isLocationDenied = true;
+        this.loading = false;
         return;
       }
   
       // If already denied earlier, block
       if (this.isLocationDenied) {
+        this.loading = false;
         return;
       }
   
@@ -599,12 +602,14 @@ scrollToTask(item: any) {
             };
   
             this.assignTaskForm.get('pickupaddress')?.setValue(address);
+            this.loading = false;
             this.showPredefined = false;
             this.noAddressFoundpickup = false;
             this.finaladdrshowpickup = false;
           }
         },
         (error) => {
+          this.loading = false;
           console.warn('Geolocation error:', error.code);
   
           if (error.code === error.PERMISSION_DENIED) {

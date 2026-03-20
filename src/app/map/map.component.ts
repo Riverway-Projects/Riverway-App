@@ -450,6 +450,7 @@ isLocationDenied: boolean = false;
         this.stopTracking();
       } else {
         this.trackFromBrowser();
+        this.getAllusers();
       }
     });
       this._geofenceService.refreshGeofences$.subscribe((refresh) => {
@@ -1352,6 +1353,68 @@ for(let i = 0;i < this.userListData?.length;i++){
     this.rejectedTaskListFun();//rejection task api call funcation           
  
   }
+  getAllusers(){
+    alert("re")
+    this._api.getAllUsersForEvent().subscribe((users) => {
+      this._logger.info("UI","getAllUsersForEvent going to some other page come back",users);
+      users['data']?.forEach((user) => {
+
+        // 🔍 check if already exists
+        const existingUser = this.userListData?.find(
+          u => u.userUUID === user.userUUID
+        );
+      
+        if (existingUser) {
+          // ✅ Already exists → update only needed fields
+          existingUser.lastLocation = user?.lastLocation || null;
+      
+        } else {
+          // 🆕 NEW USER → initialize + push
+      
+          user['taskAssignList'] = [];
+          user['lastLocation'] = user?.lastLocation || null;
+      
+          user['isStatus'] = false;
+          user['isGreyOut'] = false;
+          user['infoSelected'] = false;
+          user['errorSelected'] = false;
+          user['locationDelaySelected'] = false;
+          user['taskApprovalShow'] = false;
+          user['taskApprovalData'] = null;
+          user['taskAssignShow'] = false;
+          user['userInfoShow'] = true;
+          user['markerShow'] = false;
+          user['visible'] = true;
+          user['selectedTask'] = 0;
+      
+          // ✅ push only new user
+          this.userListData.push(user);
+      
+          // 🔥 subscribe only once
+          let udata = {
+            eventId: this._appContext.eventData['eventUUID'],
+            userId: user.userUUID,
+            userUUID: user.userUUID,
+            eventName: this._appContext.eventData['eventName'],
+            userName: user.userName,
+            source: "web"
+          };
+      
+          this._event.userEventsSubscribe(udata);
+          this.locservice.userEventsSubscribe(udata);
+      
+          this.locservice.userRoomSubscribe(user.userUUID)
+            .subscribe(this.updateUserLocation.bind(this));
+        }
+      
+      });
+
+    },
+    err=>{
+      this._logger.error("UI","getAllUsersForEvent going to some other page come back",err);
+    })
+
+  }
 //rejection task notification code start
   playNotificationSound() {
     // Clear previous stop timer
@@ -1649,6 +1712,7 @@ closeRejectedList(item:any) {
   //   });
   // }
   async pickupCurrentLoc() {
+    this.loading = true;
 
     await this.mapsAPILoader.load();
   
@@ -1673,6 +1737,7 @@ closeRejectedList(item:any) {
   
     if (!position) {
       console.warn("Location still unavailable");
+      this.loading = false;
       return;
     }
   
@@ -1699,7 +1764,7 @@ closeRejectedList(item:any) {
       };
   
       this.assignTaskForm.get('pickupaddress')?.setValue(address);
-  
+      this.loading = false;
       this.showPredefined = false;
       this.noAddressFoundpickup = false;
       this.finaladdrshowpickup = false;
