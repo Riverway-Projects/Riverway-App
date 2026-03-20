@@ -32,8 +32,8 @@ declare global {
 
 export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('qrCanvasss', { read: ElementRef }) qrCanvasss: ElementRef<HTMLCanvasElement>;
-@Input() type; 
-@Input()headerCompanyData;
+  @Input() type;
+  @Input() headerCompanyData;
   promptEvent: any;
 
   isMobileDevice = false;
@@ -42,7 +42,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   otpRegisterControl = new FormControl('');
   loginEmailControl = new FormControl('');
   loginotpControl = new FormControl('');
-  
+
   // Notification settings properties
   showNotificationDialog = false;
   hasActiveNotifications = false;
@@ -52,26 +52,26 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
     distanceEnabled: false,
     timeEnabled: false
   };
-  
+
   // Subscription management
   private distanceThresholdSubscription?: Subscription;
   private timeThresholdSubscription?: Subscription;
-  
+
   // Notification dialog tracking
   private currentDistanceNotificationDialog?: MatDialogRef<DeliveryNotificationModal>;
   private currentTimeNotificationDialog?: MatDialogRef<DeliveryNotificationModal>;
-  
+
   // Form controls for notification settings
   distanceControl = new FormControl('', [Validators.required, Validators.min(0.1), Validators.max(50)]);
   distanceUnitControl = new FormControl('kilometers');
   timeControl = new FormControl('', [Validators.required, Validators.min(1), Validators.max(1440)]);
   timeUnitControl = new FormControl('minutes');
-  
+
   // Contact information form controls for notifications
   notificationEmailControl = new FormControl('', [Validators.required, Validators.email]);
   notificationPhoneControl = new FormControl('', [Validators.pattern(/^[\+]?[1-9][\d]{0,15}$/)]);
-  
-  userName =""
+
+  userName = ""
   emailAddress = "";
   showRegister = false;
   showLogin = false;
@@ -88,7 +88,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   showLogsBtn = false;
   isLoginLoading = false;
   createURL = `${location.protocol}//${location.host}/meetings`;
-  showVersion:boolean = false;
+  showVersion: boolean = false;
   // selectedSpeakerType= "Active";
   // speakerType = [{ value: "Active", icon: "speaking-users.png" }, { value: "Inactive", icon: "non-speaking-users.png" }];
 
@@ -97,7 +97,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   registerError = false;
   @Output() customerUpdateAddress = new EventEmitter<any>();
   private verifyEmailSub?: Subscription;
-profileedit;
+  profileedit;
   get planDaysRemaining(): number | null {
     const expiresAt = this.appContext?.currentUser?.entitlement?.expiresAt;
     if (!expiresAt) return null;
@@ -115,7 +115,7 @@ profileedit;
     private router: Router,
     private route: ActivatedRoute,
     // private dialogRef: MatDialogRef<CallingDialogComponent>,
-    private trackerApi:TrackerApiService,
+    private trackerApi: TrackerApiService,
     private common: CommonService,
     public dialog: MatDialog,
     private domsanitizer: DomSanitizer,
@@ -127,15 +127,15 @@ profileedit;
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
   }
-  companyDetailsPopup(){
+  companyDetailsPopup() {
     this.dialog.open(CompanyDetailsPopup,
       {
-        width:'600px',
-        height:'350px',
+        width: '600px',
+        height: '350px',
         panelClass: 'company-details-div',
         data: this.headerCompanyData,
-  
-      }); 
+
+      });
   }
   showqr() {
     this.showRegister = true;
@@ -156,144 +156,144 @@ profileedit;
       location.href = event;
     }
   }
-  editprofilebysms(type){
+  editprofilebysms(type) {
 
-    if(type === 'editsms'){
+    if (type === 'editsms') {
       this.closeLogin();
     }
-   
+
     this.showRegister = true;
-   this.profileedit = "sms";
+    this.profileedit = "sms";
     this.emailControl.setValidators(Validators.required);
     this.emailControl.updateValueAndValidity();
     this.trackerApi.triggerVerifyEmail('');
   }
 
-  reSendOtpeditsms(){
+  reSendOtpeditsms() {
     let editotpsms = {
       "phone": `+91${this.emailControl.value}`
-  }
-  this._logger.info("UI", "req input for resendOtpeditsms", { component: "header", userUUID: this.appContext.currentUser['userUUID'],phone:this.emailControl.value});
-    this.trackerApi.sendotpeditsms(editotpsms).subscribe((e:any)=>{
+    }
+    this._logger.info("UI", "req input for resendOtpeditsms", { component: "header", userUUID: this.appContext.currentUser['userUUID'], phone: this.emailControl.value });
+    this.trackerApi.sendotpeditsms(editotpsms).subscribe((e: any) => {
       this.isConfirmLoading = true;
       this.registerError = false;
-    
-        this._logger.info("UI", "resendOtpeditsms resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
-        console.log(e,"e checking")
-       
-          this.appContext.showSnackBar('info',e?.message, 2000);
-          this.isConfirmLoading = false;
-          this.otpRegisterControl.reset();
-          this.otpRegisterControl.updateValueAndValidity();
-       
-      },err=>{
-        console.log(err,"err checking")
-        
-        this._logger.error("UI", "resendOtpeditsms error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
-        // this.registerCancel();
-        // if(err?.error?.statusCode == 409){
-        
-          // this.isConfirmLoading = false;
-          // this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
-          // this.registerCancel();
-        // }else{
-          this.isConfirmLoading = false;
-          this.appContext.showSnackBar('error',err?.error?.message, 5000);
-        //   this.registerCancel();
-        // }
-  
-      })
-  
+
+      this._logger.info("UI", "resendOtpeditsms resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: e });
+      console.log(e, "e checking")
+
+      this.appContext.showSnackBar('info', e?.message, 2000);
+      this.isConfirmLoading = false;
+      this.otpRegisterControl.reset();
+      this.otpRegisterControl.updateValueAndValidity();
+
+    }, err => {
+      console.log(err, "err checking")
+
+      this._logger.error("UI", "resendOtpeditsms error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: err });
+      // this.registerCancel();
+      // if(err?.error?.statusCode == 409){
+
+      // this.isConfirmLoading = false;
+      // this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
+      // this.registerCancel();
+      // }else{
+      this.isConfirmLoading = false;
+      this.appContext.showSnackBar('error', err?.error?.message, 5000);
+      //   this.registerCancel();
+      // }
+
+    })
+
   }
-  sendOtpeditsms(){
+  sendOtpeditsms() {
     let editotpsms = {
       "phone": `+91${this.emailControl.value}`
-  }
-  this._logger.info("UI", "req input for sendOtpeditsms", { component: "header", userUUID: this.appContext.currentUser['userUUID'],phone:this.emailControl.value});
-    this.trackerApi.sendotpeditsms(editotpsms).subscribe((e:any)=>{
+    }
+    this._logger.info("UI", "req input for sendOtpeditsms", { component: "header", userUUID: this.appContext.currentUser['userUUID'], phone: this.emailControl.value });
+    this.trackerApi.sendotpeditsms(editotpsms).subscribe((e: any) => {
       this.isConfirmLoading = true;
       this.registerError = false;
-    
-        this._logger.info("UI", "sendOtpeditsms resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
-        console.log(e,"e checking")
-       
-          this.appContext.showSnackBar('info',e?.message, 2000);
-          this.isConfirmLoading = false;
-          // this.registerFlow = 0;
-          this.registerFlow = 1;
-          // this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
-          // this.otpRegisterControl.setValidators(Validators.required);
-          this.emailControl.setValidators([Validators.required]);
-          this.emailControl.updateValueAndValidity();
-          this.otpRegisterControl.reset();
-          this.otpRegisterControl.updateValueAndValidity();
-       
-      },err=>{
-        console.log(err,"err checking")
-        
-        this._logger.error("UI", "sendOtpeditsms error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
-        // this.registerCancel();
-        // if(err?.error?.statusCode == 409){
-        
-          // this.isConfirmLoading = false;
-          // this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
-          // this.registerCancel();
-        // }else{
-          this.isConfirmLoading = false;
-          this.appContext.showSnackBar('error',err?.error?.message, 5000);
-        //   this.registerCancel();
-        // }
-  
-      })
-  
+
+      this._logger.info("UI", "sendOtpeditsms resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: e });
+      console.log(e, "e checking")
+
+      this.appContext.showSnackBar('info', e?.message, 2000);
+      this.isConfirmLoading = false;
+      // this.registerFlow = 0;
+      this.registerFlow = 1;
+      // this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+      // this.otpRegisterControl.setValidators(Validators.required);
+      this.emailControl.setValidators([Validators.required]);
+      this.emailControl.updateValueAndValidity();
+      this.otpRegisterControl.reset();
+      this.otpRegisterControl.updateValueAndValidity();
+
+    }, err => {
+      console.log(err, "err checking")
+
+      this._logger.error("UI", "sendOtpeditsms error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: err });
+      // this.registerCancel();
+      // if(err?.error?.statusCode == 409){
+
+      // this.isConfirmLoading = false;
+      // this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
+      // this.registerCancel();
+      // }else{
+      this.isConfirmLoading = false;
+      this.appContext.showSnackBar('error', err?.error?.message, 5000);
+      //   this.registerCancel();
+      // }
+
+    })
+
   }
-  OTPVerifyeditsms(){
+  OTPVerifyeditsms() {
     this.isConfirmLoading = true;
-    this._logger.info("UI", "OTPVerifyeditsms req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value});
+    this._logger.info("UI", "OTPVerifyeditsms req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, otp: this.otpRegisterControl.value });
     let otpsms = {
       "phone": `+91${this.emailControl.value}`,
       "otp": this.otpRegisterControl.value
-  }
-  
+    }
+
     this.trackerApi.verifyotpeditsms(otpsms).subscribe((e: any) => {
-      this._logger.info("UI", "OTPVerifyeditsms res", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value,res:e});
+      this._logger.info("UI", "OTPVerifyeditsms res", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, otp: this.otpRegisterControl.value, res: e });
       if (e.status == "success") {
         this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
         // this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailControl.value })
         //   .subscribe(e => {
-            this.isConfirmLoading = false;
-            // // this.appContext.currentUser.email = this.emailControl.value;
-            // const isMobile = /^[6-9]\d{9}$/.test(this.emailControl.value);
+        this.isConfirmLoading = false;
+        // // this.appContext.currentUser.email = this.emailControl.value;
+        // const isMobile = /^[6-9]\d{9}$/.test(this.emailControl.value);
 
-            //   if (isMobile) {
-            //     this.appContext.currentUser['phone'] = `+91${this.emailControl.value}`;
-            //   } else {
-            //     this.appContext.currentUser['email'] = this.emailControl.value;
-            //   }
-            // this.appContext.showSnackBar('info', 'Email Updated', 2000);
-            // this.registerFlow = 0;
-            // this.otp = null;
-            // this.emailAddress = '';
-            // this.showRegister = false;
-            location.reload();
-          // })
+        //   if (isMobile) {
+        //     this.appContext.currentUser['phone'] = `+91${this.emailControl.value}`;
+        //   } else {
+        //     this.appContext.currentUser['email'] = this.emailControl.value;
+        //   }
+        // this.appContext.showSnackBar('info', 'Email Updated', 2000);
+        // this.registerFlow = 0;
+        // this.otp = null;
+        // this.emailAddress = '';
+        // this.showRegister = false;
+        location.reload();
+        // })
       } else {
         this.isConfirmLoading = false;
         this.registerError = true;
         this.registerErrorMessage = "Entered OTP is incorrect/ expired.";
         this.appContext.showSnackBar('error', "Error", 2000);
-        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:"Entered OTP is incorrect/ expired."});
-        
+        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: "Entered OTP is incorrect/ expired." });
+
       }
-    },err=>{
+    }, err => {
       this.isConfirmLoading = false;
-      this.appContext.showSnackBar('error',err?.error?.message, 2000);
-      this._logger.error("UI", "registerMailWithOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+      this.appContext.showSnackBar('error', err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: err });
     })
 
   }
   verifyEmail(type) {
-    if(type === 'donthaveaccount'){
+    if (type === 'donthaveaccount') {
       this.closeLogin();
     }
     // alert('Verify')
@@ -326,7 +326,7 @@ profileedit;
     this.otp = null;
     this.showRegister = false;
     this.isConfirmLoading = false;
-  
+
     setTimeout(() => {
       this.registerFlow = 0;
       this.userNameControl.clearValidators();
@@ -357,7 +357,7 @@ profileedit;
   //       Validators.pattern(/^\d{10}$/)
   //     ]);
   //   } 
-  
+
   //   else {
   //     // Otherwise treat as email
   //     control.setValidators([
@@ -365,7 +365,7 @@ profileedit;
   //       Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
   //     ]);
   //   }
-  
+
   //   control.updateValueAndValidity({ emitEvent: false });
   // }
 
@@ -378,19 +378,19 @@ profileedit;
         Validators.pattern(/^\d{10}$/) // strictly 10 digits only
       ]);
     }
-  
+
     // Normal mode logic
     else {
       if (!value) {
         control.setValidators([Validators.required]);
-      } 
+      }
       else if (/^\d+$/.test(value)) {
         // Only numbers → mobile validation
         control.setValidators([
           Validators.required,
           Validators.pattern(/^\d{10}$/)
         ]);
-      } 
+      }
       else {
         // Email validation
         control.setValidators([
@@ -399,19 +399,19 @@ profileedit;
         ]);
       }
     }
-  
+
     control.updateValueAndValidity({ emitEvent: false });
   }
-  
+
   isMobileInput(control: FormControl): boolean {
     if (this.profileedit === "sms") {
       return true;
     }
     if (!control?.value) return false;
-  
+
     return /^\d+$/.test(control.value);
   }
-  
+
   installPwa(): void {
     this.promptEvent.prompt();
   }
@@ -423,19 +423,19 @@ profileedit;
   ngOnChanges(changes: SimpleChanges) {
     // Load notification preferences when headerCompanyData becomes available
     // Check if we have a token in headerCompanyData instead of just relying on localStorage
-    if (changes['headerCompanyData'] && changes['headerCompanyData'].currentValue && 
-        this.type === 'deliverycomp' && this.headerCompanyData?.token) {
-      
+    if (changes['headerCompanyData'] && changes['headerCompanyData'].currentValue &&
+      this.type === 'deliverycomp' && this.headerCompanyData?.token) {
+
       // Initialize contact information from the new customer data
       this.initializeContactInformation();
-      
+
       // Load notification preferences when headerCompanyData becomes available (only once)
       if (!this.preferencesLoaded) {
         setTimeout(() => {
           this.loadNotificationPreferences();
         }, 500);
       }
-      
+
       this.subscribeToNotificationEvents();
     }
   }
@@ -457,7 +457,7 @@ profileedit;
     ) {
       this.showVersion = true;
     }
-  
+
     window.addEventListener('beforeinstallprompt', event => {
       this.promptEvent = event;
     });
@@ -495,7 +495,7 @@ profileedit;
 
     // const ots = this.route.snapshot.queryParamMap.get('ots');
     // const feedback = this.route.snapshot.queryParamMap.get('feedback');
-  
+
     // if(ots){
     //   if ((window as any).google?.accounts?.id) {
     //     (window as any).google.accounts.id.cancel();
@@ -517,8 +517,8 @@ profileedit;
     //       this.appContext.showSnackBar('error',err?.error?.message,4000);
     //       console.log(err)
     //     })
-  
-       
+
+
     //   });
     // }
     const ots = this.route.snapshot.queryParamMap.get('ots');
@@ -531,51 +531,51 @@ profileedit;
       console.log("OTS present → Google login disabled");
       return;
     } else {
-    
+
       this.authService.authState.subscribe((user) => {
-    
+
         // 🔴 If popup closed OR user not logged in
         if (!user) {
           console.log("Google popup closed or user not logged in");
           return;
         }
-    
-        console.log(user,"user checking");
-    
-        this.trackerApi.oauthGoogle(user.idToken).subscribe((res:any)=>{
-    
-          console.log(res,"res checking");
-    
-          this.appContext.showSnackBar('info',res?.message, 5000);
-    
+
+        console.log(user, "user checking");
+
+        this.trackerApi.oauthGoogle(user.idToken).subscribe((res: any) => {
+
+          console.log(res, "res checking");
+
+          this.appContext.showSnackBar('info', res?.message, 5000);
+
           if (res?.status == "success") {
-            localStorage.setItem("trackertoken",res?.data?.token);
+            localStorage.setItem("trackertoken", res?.data?.token);
             location.reload();
           }
-    
-        },(err:any)=>{
-          this.appContext.showSnackBar('error',err?.error?.message,4000);
+
+        }, (err: any) => {
+          this.appContext.showSnackBar('error', err?.error?.message, 4000);
           console.log(err)
         });
-    
+
       });
-    
+
     }
-    this.verifyEmailSub = this.trackerApi.verifyEmail$.subscribe((data:any) => {
-      if(this.appContext?.currentUser?.email == undefined && data == 'show'){
+    this.verifyEmailSub = this.trackerApi.verifyEmail$.subscribe((data: any) => {
+      if (this.appContext?.currentUser?.email == undefined && data == 'show') {
         this.verifyEmail('');
       }
-      if(data == 'register'){
+      if (data == 'register') {
         this.registerpopuplogin();
       }
-      
+
     });
 
     this.emailControl.valueChanges.subscribe(value => {
-      this.applyDynamicValidation(this.emailControl,value);
+      this.applyDynamicValidation(this.emailControl, value);
     });
     this.loginEmailControl.valueChanges.subscribe(value => {
-      this.applyDynamicValidation(this.loginEmailControl,value);
+      this.applyDynamicValidation(this.loginEmailControl, value);
     });
 
     // Note: Notification preferences are loaded in ngOnChanges when headerCompanyData becomes available
@@ -590,7 +590,7 @@ profileedit;
       this.timeThresholdSubscription.unsubscribe();
     }
   }
- 
+
   get getvalue(): boolean {
     return !!localStorage.getItem('trackertoken');
   }
@@ -630,74 +630,74 @@ profileedit;
   }
 
   // logout() {
-    // if(this.appContext.currentActiveMeeting)
-    //   this.appContext.currentActiveMeeting.disconnectUser();
+  // if(this.appContext.currentActiveMeeting)
+  //   this.appContext.currentActiveMeeting.disconnectUser();
 
-    // this.api.leaveEvent().subscribe(e => {
-    //   location.reload();
-    // })
+  // this.api.leaveEvent().subscribe(e => {
+  //   location.reload();
+  // })
   // }
 
   closeLogs() {
     this.showLogs = false;
   }
 
- 
+
 
   register() {
     this.isConfirmLoading = true;
     this.registerError = false;
-    if(this.getvalue){
-    this._logger.info("UI", "req input for registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value});
-    this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
-      this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
-      console.log(e,"e checking")
-      if (e.status == "success") {
-        this.appContext.showSnackBar('info',e?.message, 2000);
-        this.isConfirmLoading = false;
-        // this.registerFlow = 0;
-        this.registerFlow = 1;
-        // this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
-        // this.otpRegisterControl.setValidators(Validators.required);
-        this.emailControl.setValidators([Validators.required]);
-        this.emailControl.updateValueAndValidity();
-        this.otpRegisterControl.reset();
-        this.otpRegisterControl.updateValueAndValidity();
-      }
-      else {
-        this.appContext.showSnackBar('error',e?.message, 2000);
-        this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
-        this.isConfirmLoading = false;
+    if (this.getvalue) {
+      this._logger.info("UI", "req input for registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value });
+      this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
+        this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: e });
+        console.log(e, "e checking")
+        if (e.status == "success") {
+          this.appContext.showSnackBar('info', e?.message, 2000);
+          this.isConfirmLoading = false;
+          // this.registerFlow = 0;
+          this.registerFlow = 1;
+          // this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+          // this.otpRegisterControl.setValidators(Validators.required);
+          this.emailControl.setValidators([Validators.required]);
+          this.emailControl.updateValueAndValidity();
+          this.otpRegisterControl.reset();
+          this.otpRegisterControl.updateValueAndValidity();
+        }
+        else {
+          this.appContext.showSnackBar('error', e?.message, 2000);
+          this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: e });
+          this.isConfirmLoading = false;
+          // this.registerCancel();
+        }
+      }, err => {
+        console.log(err, "err checking")
+
+        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: err });
         // this.registerCancel();
-      }
-    },err=>{
-      console.log(err,"err checking")
-      
-      this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
-      // this.registerCancel();
-      // if(err?.error?.statusCode == 409){
-      
+        // if(err?.error?.statusCode == 409){
+
         // this.isConfirmLoading = false;
         // this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
         // this.registerCancel();
-      // }else{
+        // }else{
         this.isConfirmLoading = false;
-        this.appContext.showSnackBar('error',err?.error?.message, 5000);
-      //   this.registerCancel();
-      // }
+        this.appContext.showSnackBar('error', err?.error?.message, 5000);
+        //   this.registerCancel();
+        // }
 
-    })
-    }else{
-     this._logger.info("UI","create user Input",{userName:this.emailControl.value})
-      this.trackerApi.registerMailWithUser(this.userNameControl.value).subscribe((res:any)=>{
-        this._logger.info("UI","user created sucess fully",{userUUID:res?.data?.userUUID});
-        localStorage.setItem("trackertoken",res?.data?.token);
+      })
+    } else {
+      this._logger.info("UI", "create user Input", { userName: this.emailControl.value })
+      this.trackerApi.registerMailWithUser(this.userNameControl.value).subscribe((res: any) => {
+        this._logger.info("UI", "user created sucess fully", { userUUID: res?.data?.userUUID });
+        localStorage.setItem("trackertoken", res?.data?.token);
         this.appContext.currentUser = res?.data;
         this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
-          this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
-          console.log(e,"e checking")
+          this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: e });
+          console.log(e, "e checking")
           if (e.status == "success") {
-            this.appContext.showSnackBar('info',e?.message, 2000);
+            this.appContext.showSnackBar('info', e?.message, 2000);
             this.isConfirmLoading = false;
             // this.registerFlow = 0;
             this.registerFlow = 1;
@@ -705,23 +705,23 @@ profileedit;
             this.otpRegisterControl.reset();
             this.otpRegisterControl.setValidators(Validators.required);
             // this.emailControl.updateValueAndValidity();
-          
+
             this.otpRegisterControl.updateValueAndValidity();
-          }else {
+          } else {
             this.isConfirmLoading = false;
-            this.appContext.showSnackBar('error',e?.message, 4000);
-            this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+            this.appContext.showSnackBar('error', e?.message, 4000);
+            this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: e });
             // this.registerCancel();
           }
-        },err=>{
-          console.log(err,"err checking ")
+        }, err => {
+          console.log(err, "err checking ")
           this.isConfirmLoading = false;
-          this.appContext.showSnackBar('error',err?.error?.message, 2000);
-          this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
-         
+          this.appContext.showSnackBar('error', err?.error?.message, 2000);
+          this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: err });
+
           // this.registerCancel();
           // if(err?.error?.statusCode == 409){
-      
+
           //   this.isConfirmLoading = false;
           //   this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
           //   // this.registerCancel();
@@ -731,26 +731,26 @@ profileedit;
           //   this.registerCancel();
           // }
         })
-      },err=>{
-        this.appContext.showSnackBar('error',err?.error?.message, 2000);
-        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+      }, err => {
+        this.appContext.showSnackBar('error', err?.error?.message, 2000);
+        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: err });
         this.registerCancel();
       })
     }
   }
-  registerpopuplogin(){
+  registerpopuplogin() {
     this.showLogin = true;
-    this.loginEmailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+    this.loginEmailControl.setValidators([Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
     this.loginEmailControl.updateValueAndValidity();
     this.registerCancel();
     this.trackerApi.triggerVerifyEmail('');
   }
-  registerResendotp(){
+  registerResendotp() {
     this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
-      this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
-      console.log(e,"e checking")
+      this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: e });
+      console.log(e, "e checking")
       if (e.status == "success") {
-        this.appContext.showSnackBar('info',e?.message, 2000);
+        this.appContext.showSnackBar('info', e?.message, 2000);
         this.isConfirmLoading = false;
         // this.registerFlow = 0;
         // this.registerFlow = 1;
@@ -760,16 +760,16 @@ profileedit;
         // this.emailControl.updateValueAndValidity();
         this.otpRegisterControl.updateValueAndValidity();
       }
-      else{
+      else {
         this.isConfirmLoading = false;
-        this.appContext.showSnackBar('error',e?.message, 2000);
-        this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+        this.appContext.showSnackBar('error', e?.message, 2000);
+        this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: e });
         // this.registerCancel();
       }
-    },err=>{
-      console.log(err,"err checking")
-      this.appContext.showSnackBar('error',err?.error?.message, 2000);
-      this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+    }, err => {
+      console.log(err, "err checking")
+      this.appContext.showSnackBar('error', err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: err });
       // this.registerCancel();
 
     })
@@ -777,61 +777,61 @@ profileedit;
 
   registerOTPVerify() {
     this.isConfirmLoading = true;
-    this._logger.info("UI", "registerMailWithOtp req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value});
+    this._logger.info("UI", "registerMailWithOtp req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, otp: this.otpRegisterControl.value });
     this.trackerApi.registerMailWithOtp(this.emailControl.value, this.otpRegisterControl.value).subscribe((e: any) => {
-      this._logger.info("UI", "registerMailWithOtp res", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value,res:e});
+      this._logger.info("UI", "registerMailWithOtp res", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, otp: this.otpRegisterControl.value, res: e });
       if (e.status == "success") {
         this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
         // this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailControl.value })
         //   .subscribe(e => {
-            this.isConfirmLoading = false;
-            // this.appContext.currentUser.email = this.emailControl.value;
-            const isMobile = /^[6-9]\d{9}$/.test(this.emailControl.value);
+        this.isConfirmLoading = false;
+        // this.appContext.currentUser.email = this.emailControl.value;
+        const isMobile = /^[6-9]\d{9}$/.test(this.emailControl.value);
 
-              if (isMobile) {
-                this.appContext.currentUser['phone'] = `+91${this.emailControl.value}`;
-              } else {
-                this.appContext.currentUser['email'] = this.emailControl.value;
-              }
-            this.appContext.showSnackBar('info', 'Email Updated', 2000);
-            this.registerFlow = 0;
-            this.otp = null;
-            this.emailAddress = '';
-            this.showRegister = false;
-            location.reload();
-          // })
+        if (isMobile) {
+          this.appContext.currentUser['phone'] = `+91${this.emailControl.value}`;
+        } else {
+          this.appContext.currentUser['email'] = this.emailControl.value;
+        }
+        this.appContext.showSnackBar('info', 'Email Updated', 2000);
+        this.registerFlow = 0;
+        this.otp = null;
+        this.emailAddress = '';
+        this.showRegister = false;
+        location.reload();
+        // })
       } else {
         this.isConfirmLoading = false;
         this.registerError = true;
         this.registerErrorMessage = "Entered OTP is incorrect/ expired.";
         this.appContext.showSnackBar('error', "Error", 2000);
-        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:"Entered OTP is incorrect/ expired."});
-        
+        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: "Entered OTP is incorrect/ expired." });
+
       }
-    },err=>{
+    }, err => {
       this.isConfirmLoading = false;
-      this.appContext.showSnackBar('error',err?.error?.message, 2000);
-      this._logger.error("UI", "registerMailWithOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+      this.appContext.showSnackBar('error', err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'], mail: this.emailControl.value, res: err });
     })
   }
 
   login() {
     this.isLoginLoading = true;
-    this._logger.info("UI", "registerOtp req input", { component: "header",mail:this.loginEmailControl.value});
+    this._logger.info("UI", "registerOtp req input", { component: "header", mail: this.loginEmailControl.value });
     this.trackerApi.registerOtp(this.loginEmailControl.value).subscribe((e: any) => {
       this.isLoginLoading = false;
       if (e.status == "success") {
-        this.appContext.showSnackBar('info',e?.message, 2000);
+        this.appContext.showSnackBar('info', e?.message, 2000);
         this.loginFlow = 1;
         this.otpRegisterControl.reset();
         this.otpRegisterControl.setValidators(Validators.required);
         this.otpRegisterControl.updateValueAndValidity();
       }
-      this._logger.info("UI", "registerOtp response", { component: "header",mail:this.loginEmailControl.value,res:e});
-    },err=>{
+      this._logger.info("UI", "registerOtp response", { component: "header", mail: this.loginEmailControl.value, res: e });
+    }, err => {
       this.isLoginLoading = false;
-      this.appContext.showSnackBar('error',err?.error?.message, 2000);
-      this._logger.error("UI", "registerMailWithOtp error", { component: "header",mail:this.loginEmailControl.value,res:err});
+      this.appContext.showSnackBar('error', err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header", mail: this.loginEmailControl.value, res: err });
       this.otpRegisterControl.setValue(null);
       this.otpRegisterControl.clearValidators();
     })
@@ -841,8 +841,8 @@ profileedit;
     this.isLoginLoading = true
     this.trackerApi.verifyLoginWithOTP(this.loginEmailControl.value, this.loginotpControl.value).subscribe((e: any) => {
       if (e?.status == "success") {
-        this.appContext.showSnackBar('info',e?.message, 2000);
-        localStorage.setItem("trackertoken",e?.data?.userToken);
+        this.appContext.showSnackBar('info', e?.message, 2000);
+        localStorage.setItem("trackertoken", e?.data?.userToken);
         location.reload();
       }
       // if (e.status) {
@@ -858,57 +858,57 @@ profileedit;
       //     this.isLoginLoading = false
       //   })
       // }
-    },err=>{
+    }, err => {
       this.isLoginLoading = false;
-      this.appContext.showSnackBar('error',err?.error?.message, 2000);
-      this._logger.error("UI", "registerMailWithOtp error", { component: "header", mail:this.emailAddress,res:err});
+      this.appContext.showSnackBar('error', err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header", mail: this.emailAddress, res: err });
     })
   }
-loginResendotp(){
-  this._logger.info("UI", "registerOtp resend req input", { component: "header",mail:this.loginEmailControl.value});
+  loginResendotp() {
+    this._logger.info("UI", "registerOtp resend req input", { component: "header", mail: this.loginEmailControl.value });
     this.trackerApi.registerOtp(this.loginEmailControl.value).subscribe((e: any) => {
       this.isLoginLoading = false;
       if (e.status == "success") {
-        this.appContext.showSnackBar('info',e?.message, 2000);
-       // this.loginFlow = 1;
-       this.loginotpControl.reset();
+        this.appContext.showSnackBar('info', e?.message, 2000);
+        // this.loginFlow = 1;
+        this.loginotpControl.reset();
         this.loginotpControl.setValidators(Validators.required);
         this.loginotpControl.updateValueAndValidity();
       }
-      this._logger.info("UI", "registerOtp resend response", { component: "header",mail:this.loginEmailControl.value,res:e});
-    },err=>{
+      this._logger.info("UI", "registerOtp resend response", { component: "header", mail: this.loginEmailControl.value, res: e });
+    }, err => {
       this.isLoginLoading = false;
-      this.appContext.showSnackBar('error',err?.error?.message, 2000);
-      this._logger.error("UI", "registerMailWithOtp error", { component: "header",mail:this.loginEmailControl.value,res:err});
+      this.appContext.showSnackBar('error', err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header", mail: this.loginEmailControl.value, res: err });
       this.otpRegisterControl.setValue(null);
       this.otpRegisterControl.clearValidators();
     })
-}
-logout(){
- if(this.appContext?.eventData?.eventUUID){
-    let ed = {
-      eventUUID:this.appContext?.eventData?.eventUUID
-    }
-    console.log(ed,"ed checking")
-    this.trackerApi.exitGroup(ed).subscribe((res:any)=>{
-      this._logger.info("UI","exitGroup API response",{ component: "header logout",eventUUID: this.appContext.eventData['eventUUID'],userUUID: this.appContext.currentUser?.userUUID,data:res});
-      console.log(res,"exit group response")
-      this._event.disconnectSocketfromclient();
-      this.locservice.disconnectSocketfromclient();
+  }
+  logout() {
+    if (this.appContext?.eventData?.eventUUID) {
+      let ed = {
+        eventUUID: this.appContext?.eventData?.eventUUID
+      }
+      console.log(ed, "ed checking")
+      this.trackerApi.exitGroup(ed).subscribe((res: any) => {
+        this._logger.info("UI", "exitGroup API response", { component: "header logout", eventUUID: this.appContext.eventData['eventUUID'], userUUID: this.appContext.currentUser?.userUUID, data: res });
+        console.log(res, "exit group response")
+        this._event.disconnectSocketfromclient();
+        this.locservice.disconnectSocketfromclient();
+        localStorage.clear();
+        location.reload();
+
+      }, err => {
+        this._logger.error("UI", "exitGroup API error", { component: "header", eventUUID: this.appContext.eventData['eventUUID'], userUUID: this.appContext.currentUser['userUUID'], error: err?.error });
+      })
+    } else {
       localStorage.clear();
       location.reload();
-      
-    },err=>{
-      this._logger.error("UI","exitGroup API error",{ component: "header",eventUUID: this.appContext.eventData['eventUUID'],userUUID: this.appContext.currentUser['userUUID'],error:err?.error});
-    })
-  }else{
-    localStorage.clear();
-    location.reload();
+    }
+
+
+
   }
-  
- 
-  
-}
   closeLogin() {
     this.showLogin = false;
     this.loginFlow = 0;
@@ -922,21 +922,21 @@ logout(){
     document.getElementById('sidebarMenu').style.transform = "translateX(350px)";
   }
   //rider details slide end
-  getsanitizeprofileurl(data){
+  getsanitizeprofileurl(data) {
     return this.domsanitizer.bypassSecurityTrustUrl(data);
   }
 
-  updateAddress(){
+  updateAddress() {
     this.customerUpdateAddress.emit();
   }
 
   // Notification Settings Methods
   openNotificationDialog() {
     this.showNotificationDialog = true;
-    
+
     // Initialize contact information from existing customer data first
     this.initializeContactInformation();
-    
+
     // Always try to load preferences if not already loaded and we have a token
     if (!this.preferencesLoaded && this.headerCompanyData?.token) {
       this.loadNotificationPreferences();
@@ -944,7 +944,7 @@ logout(){
       // Only reset form if we can't load preferences
       this.resetNotificationForm();
     }
-    
+
     // Ensure contact information is populated even if no preferences exist
     if (!this.notificationEmailControl.value && !this.notificationPhoneControl.value) {
       this.initializeContactInformation();
@@ -960,7 +960,7 @@ logout(){
     // Initialize email from customer data if available
     let customerEmail = '';
     let customerPhone = '';
-    
+
     // Try to get email from various sources
     if (this.headerCompanyData?.task?.custEmail) {
       customerEmail = this.headerCompanyData.task.custEmail;
@@ -975,7 +975,7 @@ logout(){
     } else if (this.appContext?.currentUser?.verifiedemail) {
       customerEmail = this.appContext.currentUser.verifiedemail;
     }
-    
+
     // Try to get phone from customer data if available
     if (this.headerCompanyData?.task?.custPhone) {
       customerPhone = this.headerCompanyData.task.custPhone;
@@ -992,11 +992,11 @@ logout(){
     } else if (this.headerCompanyData?.phone) {
       customerPhone = this.headerCompanyData.phone;
     }
-    
+
     // Set the form controls with existing data
     this.notificationEmailControl.setValue(customerEmail);
     this.notificationPhoneControl.setValue(customerPhone);
-    
+
     // Clear validators initially, add them back when needed
     this.notificationEmailControl.clearValidators();
     this.notificationPhoneControl.clearValidators();
@@ -1052,7 +1052,7 @@ logout(){
   isNotificationFormValid(): boolean {
     // Check if any notification type is enabled
     const hasNotifications = this.notificationSettings.distanceEnabled || this.notificationSettings.timeEnabled;
-    
+
     // If notifications are enabled, validate contact information
     if (hasNotifications) {
       // Email is required
@@ -1064,7 +1064,7 @@ logout(){
         return false;
       }
     }
-    
+
     // Validate individual notification fields if they are enabled
     if (this.notificationSettings.distanceEnabled && this.distanceControl.invalid) {
       return false;
@@ -1079,33 +1079,33 @@ logout(){
 
   getNotificationPreview(): string {
     const notifications = [];
-    
+
     if (this.notificationSettings.distanceEnabled && this.distanceControl.value) {
       const distanceValue = this.distanceControl.value;
       const kilometers = parseFloat(distanceValue);
       const miles = kilometers * 0.621371; // Convert km to miles
       notifications.push(`when delivery is within ${kilometers} km (${miles.toFixed(1)} miles)`);
     }
-    
+
     if (this.notificationSettings.timeEnabled && this.timeControl.value) {
       const timeSeconds = this.convertToSeconds(this.timeControl.value, this.timeUnitControl.value);
       const timeDisplay = this.getTimeDisplay(timeSeconds);
       notifications.push(`when delivery is ${timeDisplay} away`);
     }
-    
+
     if (notifications.length === 0) return '';
-    
+
     // Add contact information to the preview
     const emailText = this.notificationEmailControl.value || 'your email';
     const phoneText = this.notificationPhoneControl.value || 'your phone';
-    
+
     return `You will be notified via SMS (${phoneText}) and/or email (${emailText}) ${notifications.join(' and ')}.`;
   }
 
   private getTimeDisplay(seconds: number): string {
     const minutes = seconds / 60;
     const hours = minutes / 60;
-    
+
     if (hours >= 1) {
       const remainingMinutes = minutes % 60;
       if (remainingMinutes > 0) {
@@ -1151,9 +1151,9 @@ logout(){
     }
 
     const settings = {
-      distance: this.notificationSettings.distanceEnabled ? 
+      distance: this.notificationSettings.distanceEnabled ?
         this.convertToMeters(this.distanceControl.value, this.distanceUnitControl.value) : null,
-      time: this.notificationSettings.timeEnabled ? 
+      time: this.notificationSettings.timeEnabled ?
         this.convertToSeconds(this.timeControl.value, this.timeUnitControl.value) : null,
       email: this.notificationEmailControl.value,
       phone: this.notificationPhoneControl.value
@@ -1161,7 +1161,7 @@ logout(){
 
     // Get customer token
     const customerToken = this.headerCompanyData?.token;
-    
+
     if (!customerToken) {
       this.appContext.showSnackBar('error', 'Authentication required. Please refresh the page.', 3000);
       return;
@@ -1169,10 +1169,10 @@ logout(){
 
     // Determine success message based on whether notifications are being enabled or disabled
     const isDisabling = !this.notificationSettings.distanceEnabled && !this.notificationSettings.timeEnabled;
-    const successMessage = isDisabling ? 
-      'Notifications disabled successfully!' : 
+    const successMessage = isDisabling ?
+      'Notifications disabled successfully!' :
       'Notification settings saved successfully!';
-    
+
     // Always use updateCustomerNotificationPreferences regardless of whether preferences exist
     this.trackerApi.updateCustomerNotificationPreferences(settings, customerToken).subscribe({
       next: (response: any) => {
@@ -1213,22 +1213,22 @@ logout(){
 
     // Get customer token
     const customerToken = this.headerCompanyData?.token;
-    
+
     if (!customerToken) {
       this.resetNotificationForm();
       return;
     }
-    
+
     this.isLoadingPreferences = true;
-   
+
     this.trackerApi.getCustomerNotificationPreferences(customerToken).subscribe({
       next: (response: any) => {
         this.preferencesLoaded = true;
         this.isLoadingPreferences = false;
-        
+
         if (response && response.data) {
           const preferences = response.data;
-          
+
           // Populate the form with existing preferences
           this.populateNotificationForm(preferences);
           this.updateNotificationStatus();
@@ -1250,7 +1250,7 @@ logout(){
       // Parse distance and time from API response
       let distance = preferences.distance;
       let time = preferences.time;
-      
+
       // Convert string values to numbers if needed
       if (distance && typeof distance === 'string') {
         distance = parseFloat(distance);
@@ -1258,7 +1258,7 @@ logout(){
       if (time && typeof time === 'string') {
         time = parseFloat(time);
       }
-      
+
       // Populate contact information - prioritize saved preferences, fallback to current customer data
       if (preferences.email) {
         this.notificationEmailControl.setValue(preferences.email);
@@ -1268,7 +1268,7 @@ logout(){
           this.initializeContactInformation();
         }
       }
-      
+
       if (preferences.phone) {
         this.notificationPhoneControl.setValue(preferences.phone);
       } else {
@@ -1277,27 +1277,27 @@ logout(){
           this.initializeContactInformation();
         }
       }
-      
+
       // Handle distance preferences
       if (distance && distance > 0) {
         this.notificationSettings.distanceEnabled = true;
-        
+
         // Always display distance in kilometers for consistency (distance is in meters from API)
         const distanceInKm = distance / 1000;
         this.distanceControl.setValue(distanceInKm);
         this.distanceUnitControl.setValue('kilometers');
-        
+
         this.onDistanceCheckboxChange();
       }
 
       // Handle time preferences
       if (time && time > 0) {
         this.notificationSettings.timeEnabled = true;
-        
+
         // Convert seconds back to appropriate unit for display
         let timeValue = time;
         let timeUnit = 'seconds';
-        
+
         if (time >= 3600) {
           timeValue = time / 3600;
           timeUnit = 'hours';
@@ -1305,13 +1305,13 @@ logout(){
           timeValue = time / 60;
           timeUnit = 'minutes';
         }
-        
+
         this.timeControl.setValue(Math.round(timeValue * 100) / 100); // Round to 2 decimal places
         this.timeUnitControl.setValue(timeUnit);
-        
+
         this.onTimeCheckboxChange();
       }
-      
+
       // Update notification status to make bell icon active if notifications are enabled
       this.updateNotificationStatus();
     }, 100);
@@ -1322,21 +1322,21 @@ logout(){
       distanceEnabled: false,
       timeEnabled: false
     };
-    
+
     this.distanceControl.setValue('');
     this.distanceControl.clearValidators();
     this.distanceControl.updateValueAndValidity();
-    
+
     this.timeControl.setValue('');
     this.timeControl.clearValidators();
     this.timeControl.updateValueAndValidity();
-    
+
     // Reset contact information - but don't clear values, just validators
     this.notificationEmailControl.clearValidators();
     this.notificationEmailControl.updateValueAndValidity();
     this.notificationPhoneControl.clearValidators();
     this.notificationPhoneControl.updateValueAndValidity();
-    
+
     this.distanceUnitControl.setValue('kilometers');
     this.timeUnitControl.setValue('minutes');
   }
@@ -1361,6 +1361,18 @@ logout(){
     }
 
     try {
+
+      this._event.taskStatusUpdated().subscribe((data: any) => {
+        if (data?.room == "task") {
+          if (data?.taskStatus == 2) {
+            this.currentDistanceNotificationDialog.close();
+            this.currentDistanceNotificationDialog = undefined;
+            this.currentTimeNotificationDialog.close();
+            this.currentTimeNotificationDialog = undefined;
+          }
+        }
+      });
+
       // Subscribe to distance threshold notifications
       this.distanceThresholdSubscription = this._event.custPrefDistanceThreshold().subscribe((data: any) => {
         if (this.headerCompanyData?.task?.taskStatus != '2') {
@@ -1390,10 +1402,10 @@ logout(){
     // Create notification message based on type
     let message = '';
     let title = 'Delivery Update';
-    
+
     if (type === 'distance') {
       let distance = data.distanceInMeters || 500;
-      
+
       // Parse string distances like "1 KM", "500 M"
       if (typeof distance === 'string') {
         const distanceMatch = distance.match(/(\d+(?:\.\d+)?)\s*(KM|M|METER|KILOMETER)/i);
@@ -1405,7 +1417,7 @@ logout(){
           distance = 0; // fallback
         }
       }
-      
+
       const kilometers = (distance / 1000).toFixed(1);
       const miles = (distance / 1609.34).toFixed(1);
       message = `🚚 Your delivery is now within ${kilometers} km (${miles} miles) of your location!`;
@@ -1414,7 +1426,7 @@ logout(){
     } else if (type === 'time') {
       // Handle string format like "11 Minutes" or numeric values
       let time = data.timeInSeconds || 300;
-      
+
       // Parse string times like "11 Minutes", "5 Hours"
       if (typeof time === 'string') {
         const timeMatch = time.match(/(\d+(?:\.\d+)?)\s*(MINUTE|HOUR|SECOND|MIN|HR|SEC)/i);
@@ -1432,7 +1444,7 @@ logout(){
           time = 300; // fallback
         }
       }
-      
+
       const timeDisplay = this.getTimeDisplay(time);
       message = `⏰ Your delivery will arrive in approximately ${timeDisplay}!`;
       title = 'Delivery ETA Update';
@@ -1446,7 +1458,7 @@ logout(){
     // Extract and parse distance and time from data - handle string formats
     let distance = data?.distance || data?.distanceRemaining || data?.distanceThreshold || data?.value;
     let time = data?.time || data?.timeRemaining || data?.timeThreshold || data?.duration || data?.value;
-    
+
     // Parse string distances like "1 KM", "500 M"
     if (typeof distance === 'string') {
       const distanceMatch = distance.match(/(\d+(?:\.\d+)?)\s*(KM|M|METER|KILOMETER)/i);
@@ -1458,7 +1470,7 @@ logout(){
         distance = null;
       }
     }
-    
+
     // Parse string times like "11 Minutes", "5 Hours"
     if (typeof time === 'string') {
       const timeMatch = time.match(/(\d+(?:\.\d+)?)\s*(MINUTE|HOUR|SECOND|MIN|HR|SEC)/i);
@@ -1476,7 +1488,7 @@ logout(){
         time = null;
       }
     }
-    
+
     const modalData = {
       message: message,
       distance: distance,
@@ -1499,7 +1511,7 @@ logout(){
         this.currentTimeNotificationDialog.close();
         this.currentTimeNotificationDialog = undefined;
       }
-      
+
       // Open the notification dialog for this type
       const dialogRef = this.dialog.open(DeliveryNotificationModal, {
         width: '280px',
@@ -1544,31 +1556,31 @@ logout(){
 })
 
 export class CompanyDetailsPopup implements OnInit {
-  constructor( public dialog: MatDialog,@Inject(MAT_DIALOG_DATA) public data: any,
-  private domsanitizer: DomSanitizer,
-  public dialogRef: MatDialogRef<CompanyDetailsPopup>) { }
+  constructor(public dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any,
+    private domsanitizer: DomSanitizer,
+    public dialogRef: MatDialogRef<CompanyDetailsPopup>) { }
 
   ngOnInit() {
     console.log(this.data, "Customer data checking")
   }
-  getsanitizeprofileurl(data){
+  getsanitizeprofileurl(data) {
     return this.domsanitizer.bypassSecurityTrustUrl(data);
   }
-  reportAIssuePopup(){
-    
-    let data ={
-      type:'customer',
-      name:this.data?.task?.custName,
-      phone:this.data?.task?.custMob,
-      email:this.data?.task?.custEmail,
-      token:this.data?.token
+  reportAIssuePopup() {
+
+    let data = {
+      type: 'customer',
+      name: this.data?.task?.custName,
+      phone: this.data?.task?.custMob,
+      email: this.data?.task?.custEmail,
+      token: this.data?.token
     }
-  let reportdialog = this.dialog.open(ReportIssueComponent, {
-      data:data,
+    let reportdialog = this.dialog.open(ReportIssueComponent, {
+      data: data,
       // panelClass: "review-coming-popup",
 
-      });
-      this.dialogRef.close();
+    });
+    this.dialogRef.close();
   }
 
 
@@ -1633,7 +1645,7 @@ export class DeliveryNotificationModal implements OnInit {
 
   formatDistance(distance: number): string {
     if (!distance || isNaN(distance)) return 'Unknown';
-    
+
     const meters = Math.round(distance);
     if (meters < 1000) {
       return `${meters}m`;
@@ -1645,7 +1657,7 @@ export class DeliveryNotificationModal implements OnInit {
 
   formatTime(time: number): string {
     if (!time || isNaN(time)) return 'Unknown';
-    
+
     const seconds = Math.round(time);
     if (seconds < 60) {
       return `${seconds}s`;
