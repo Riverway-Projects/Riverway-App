@@ -430,6 +430,33 @@ taskFields:boolean = false;
 
 
   ngOnInit() {
+      // Dummy rejected tasks for testing UI
+//  this.rejectTaskData = [
+//   {
+//     taskId: '101',
+//     userName: 'Ravi Kumar',
+//     taskStatus: -2,
+//     source: 'socket'
+//   },
+//   {
+//     taskId: '102',
+//     userName: 'Suresh',
+//     taskStatus: -2,
+//     source: 'api'
+//   },
+//   {
+//     taskId: '103',
+//     userName: 'Imran',
+//     taskStatus: -2,
+//     source: 'socket'
+//   },
+//   {
+//     taskId: '104',
+//     userName: 'John',
+//     taskStatus: -2,
+//     source: 'api'
+//   }
+// ];
     this.routerSub = this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
         const currentUrl = this.router.url;

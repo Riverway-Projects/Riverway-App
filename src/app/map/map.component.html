@@ -60,7 +60,7 @@
     </div>
   </div>
 <!--Rejected Task List Notification HTML Start-->
-  <div class="socket-notification-div" *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
+  <div class="socket-notification-div" *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator && rejectTaskData?.length > 0">
       <div id="rejectedTaskList">
         <ul class="sidebarMenuInner list-unstyled">
           <perfect-scrollbar>
