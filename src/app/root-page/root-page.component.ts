@@ -132,7 +132,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private dialog?: MatDialog,
     private listDialogRef?: MatDialogRef<ListDialogComponent>,
     private toastr?: ToastrService,
-    private subscriptionService?: SubscriptionService
+    public subscriptionService?: SubscriptionService
   ) { }
 
   installPwa(): void {
