@@ -524,9 +524,12 @@
     <div *ngIf="loginFlow == 1" class="auth-resend">
       <button 
         (click)="loginResendotp()" 
-        [disabled]="loginEmailControl?.invalid" 
+        [disabled]="loginEmailControl?.invalid || isResendDisabled" 
         class="link-button">
-        Resend OTP
+        <span *ngIf="!isResendDisabled">Resend OTP</span>
+        <span *ngIf="isResendDisabled">
+          Resend in {{ remainingTime }}s
+        </span>
       </button>
     </div>
   </ng-template>

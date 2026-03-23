@@ -2363,7 +2363,7 @@ ensureInfoWindowVisible(rider: any) {
  
   getErrorMobile() {
     return this.mobileForm.get('mobile').hasError('required') ? 'Mobile is required' :
-      this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
+      this.mobileForm.get('mobile').hasError('pattern') ? 'Please enter a valid 10-digit mobile number.' :
      '';
   }
   emailSubmitng(){
@@ -2440,8 +2440,6 @@ ensureInfoWindowVisible(rider: any) {
     })
   }
   editprofilebysms(type){
-  alert("test")
- 
   let editotpsms = {
     "phone": `+91${this.mobileForm.value.mobile}`
   }
@@ -4018,7 +4016,7 @@ getTaskAssignErrorEmail() {
 }
 getTaskAssignErrorMobile() {
   return this.assignTaskForm.get('mobile').hasError('required') ? 'Mobile is required' :
-    this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
+    this.assignTaskForm.get('mobile').hasError('pattern') ? 'Please enter a valid 10-digit mobile number.' :
    '';
 }
 cancelTaskAssign(item,ind){

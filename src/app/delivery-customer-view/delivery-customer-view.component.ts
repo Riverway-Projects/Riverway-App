@@ -1671,7 +1671,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
         .updateTaskCustSideUpdateDetails(ca, this.headerCompanyData?.token)
         .subscribe(
           (res1: any) => {
-            // alert("api updated")
             this._logger.info(
               "UI",
               "customer side updateTaskCustSideUpdateDetails API Res",
@@ -1902,7 +1901,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     return this.mobileForm.get("mobile").hasError("required")
       ? "Mobile is required"
       : this.mobileForm.get("mobile").hasError("pattern")
-      ? "Not a valid mobile number"
+      ? "Please enter a valid 10-digit mobile number."
       : "";
   }
   showMobileEdit() {

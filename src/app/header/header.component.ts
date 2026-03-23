@@ -848,17 +848,17 @@ timerInterval: any;
       if (e.status == "success") {
         this.appContext.showSnackBar('info', e?.message, 2000);
         this.loginFlow = 1;
-        this.otpRegisterControl.reset();
-        this.otpRegisterControl.setValidators(Validators.required);
-        this.otpRegisterControl.updateValueAndValidity();
+        this.loginotpControl.reset();
+        this.loginotpControl.setValidators(Validators.required);
+        this.loginotpControl.updateValueAndValidity();
       }
       this._logger.info("UI", "registerOtp response", { component: "header", mail: this.loginEmailControl.value, res: e });
     }, err => {
       this.isLoginLoading = false;
       this.appContext.showSnackBar('error', err?.error?.message, 2000);
       this._logger.error("UI", "registerMailWithOtp error", { component: "header", mail: this.loginEmailControl.value, res: err });
-      this.otpRegisterControl.setValue(null);
-      this.otpRegisterControl.clearValidators();
+      this.loginotpControl.setValue(null);
+      this.loginotpControl.clearValidators();
     })
   }
 
@@ -890,23 +890,24 @@ timerInterval: any;
     })
   }
   loginResendotp() {
+    this.startResendTimer();
     this._logger.info("UI", "registerOtp resend req input", { component: "header", mail: this.loginEmailControl.value });
     this.trackerApi.registerOtp(this.loginEmailControl.value).subscribe((e: any) => {
       this.isLoginLoading = false;
-      if (e.status == "success") {
+      // if (e.status == "success") {
         this.appContext.showSnackBar('info', e?.message, 2000);
         // this.loginFlow = 1;
         this.loginotpControl.reset();
         this.loginotpControl.setValidators(Validators.required);
         this.loginotpControl.updateValueAndValidity();
-      }
+      // }
       this._logger.info("UI", "registerOtp resend response", { component: "header", mail: this.loginEmailControl.value, res: e });
     }, err => {
       this.isLoginLoading = false;
       this.appContext.showSnackBar('error', err?.error?.message, 2000);
       this._logger.error("UI", "registerMailWithOtp error", { component: "header", mail: this.loginEmailControl.value, res: err });
-      this.otpRegisterControl.setValue(null);
-      this.otpRegisterControl.clearValidators();
+      this.loginotpControl.setValue(null);
+      this.loginotpControl.clearValidators();
     })
   }
   logout() {

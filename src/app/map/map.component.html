@@ -629,7 +629,7 @@
                         class="mobile-input-email-otp form-control email_edit_input" placeholder="Enter Your Email"
                         autocomplete="off" />
                       <div class="btn_close_send">
-                        <button [disabled]="!emailForm.valid" class="email_submit btn btn-secondary"
+                        <button [disabled]="!emailForm.valid || loading" class="email_submit btn btn-secondary"
                           (click)="emailSubmit()"><i class="fa fa-check"></i></button>
                         <button class="email_cancel btn btn-secondary" (click)="checkfieds('email',ind)"><i
                             class="fa fa-times"></i></button>
@@ -651,7 +651,7 @@
                       <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input"
                         formControlName="otp" placeholder="Enter OTP" autocomplete="off" />
                       <div class="btn_close_send">
-                        <button class="otp_submit btn btn-secondary" [disabled]="!otpForm.valid"
+                        <button class="otp_submit btn btn-secondary" [disabled]="!otpForm.valid || loading"
                           (click)="otpSubmit()"><i class="fa fa-check"></i></button>
                         <button class="otp_cancel btn btn-secondary" (click)="checkfieds('otp',ind)"><i
                             class="fa fa-times"></i></button>
@@ -683,7 +683,7 @@
                         class="mobile-input-email-otp form-control mobile_edit_input" placeholder="Enter your mobile"
                         autocomplete="off" />
                       <div class="btn_close_send">
-                        <button class="mobile_submit btn btn-secondary" [disabled]="!mobileForm.valid"
+                        <button class="mobile_submit btn btn-secondary" [disabled]="!mobileForm.valid || loading"
                       
                           (click)="(_appContext?.currentUser?.phone || _appContext?.currentUser?.email) ? editprofilebysms('editsms') : mobileSubmit()"><i class="fa fa-check"></i></button>
                         <button class="mobile_cancel btn btn-secondary" (click)="checkfieds('mobile',ind)"><i
@@ -707,7 +707,7 @@
                       <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input"
                         formControlName="otp" placeholder="Enter OTP" autocomplete="off" />
                       <div class="btn_close_send">
-                        <button class="otp_submit btn btn-secondary" [disabled]="!mobileOtpForm.valid"
+                        <button class="otp_submit btn btn-secondary" [disabled]="!mobileOtpForm.valid || loading"
                           (click)="(_appContext?.currentUser?.phone || _appContext?.currentUser?.email) ? editprofileotpsubmitbysms() : mobileOtpSubmit()"><i class="fa fa-check"></i></button>
                         <button class="otp_cancel btn btn-secondary" (click)="checkfieds('Mobileotp',ind)"><i
                             class="fa fa-times"></i></button>
