@@ -476,6 +476,7 @@ closeRejectedList(item: any) {
     .filter(t => t.taskId !== item.taskId);
 }
 scrollToTask(item: any) {
+  this.createTaskShow = false;
   if(this.currentTabIndex !=5){
     this.onTabChange(5);
   }
@@ -1788,6 +1789,20 @@ getaddressdetails(){
     // }
   }
   updateTaskAssign(){
+    this.loading = true;
+    if (!this.currentAddres?.addr || !this.currentAddres?.lat || !this.currentAddres?.lon) {
+      this.toastr.error("Please select destination address");
+      this.assignTaskForm.get('address')?.setValue(null);
+      this.loading = false;
+      return;
+    }
+    
+    if (!this.currentAddrespickup?.addr || !this.currentAddrespickup?.lat || !this.currentAddrespickup?.lon) {
+      this.toastr.error("Please select pickup address");
+      this.assignTaskForm.get('pickupaddress')?.setValue(null);
+      this.loading = false;
+      return;
+    }
     console.log(this.updatetaskdata,this.currentAddres,"this.currentAddres");
     let updatetaskReq:any = {};
     if(this.assignTaskForm.value.address != this.updatetaskdata?.custAddr){
@@ -1819,7 +1834,6 @@ getaddressdetails(){
   console.log(updatetaskReq,"upadatetaskReq")
   if (Object.keys(updatetaskReq).length > 0) {
     updatetaskReq['taskId'] = this.updatetaskdata?.taskId;
-    this.loading = true;
     this._logger.info("UI","task-management updateTaskDetailsFromAdmin req Input",{"orderId": this.assignTaskForm.value.orderId,
    
     "custEmail":this.assignTaskForm.value.email,
@@ -1898,7 +1912,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
     // this.assignTaskForm.reset();
     // this.taskAssignupdateShow = false;
   }, err=>{
-          // this.loading = false;
+          this.loading = false;
           // this.assignTaskForm.reset();
           // this.taskAssignupdateShow = false;
           // console.log(err,"eror")
@@ -1907,6 +1921,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
   })
 
 }else{
+  this.loading = false;
   // this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
   // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
@@ -2108,11 +2123,26 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
      '';
   }
   addTaskAssign(){
+    this.loading = true;
     let userUUID;
     console.log(this.assignTaskForm.value.assignToRider,"this.assignTaskForm.value.assignToRider")
   
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
       // console.log(res.lat(),res.lng(),"address res")
+      // this.currentAddres['lat'] = "";
+      if (!this.currentAddres?.addr || !this.currentAddres?.lat || !this.currentAddres?.lon) {
+        this.toastr.error("Please select destination address");
+        this.assignTaskForm.get('address')?.setValue(null);
+        this.loading = false;
+        return;
+      }
+      
+      if (!this.currentAddrespickup?.addr || !this.currentAddrespickup?.lat || !this.currentAddrespickup?.lon) {
+        this.toastr.error("Please select pickup address");
+        this.assignTaskForm.get('pickupaddress')?.setValue(null);
+        this.loading = false;
+        return;
+      }
       let reqobj= {"task" : {
         "orderId": this.assignTaskForm.value.orderId,
         "custName":this.assignTaskForm.value.custName,
@@ -2133,6 +2163,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
     // if(this.assignTaskForm?.value?.assignToRider == 'auto'){
 
     // }else 
+
     if(this.assignTaskForm?.value?.taskType == 'manual'){
      userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
      reqobj['task']['taskerId'] = userUUID;
@@ -2146,6 +2177,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
     "pickuplat": this.currentAddrespickup?.lat,
     "pickuplon": this.currentAddrespickup?.lon,  "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,"taskerId":reqobj?.task?.taskerId});
     this._api.createTaskAssign(reqobj).subscribe((res:any)=>{
+      this.loading = false;
       console.log(res,"task assign from api")
       this.toastr.info(
         `Task created successfully and assigned to ${this.getUserNameByTaskerId(res?.data?.taskerId)}`,
@@ -2175,6 +2207,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
    
     },
     err=>{
+      this.loading = false;
       console.log(err,"eror")
       this.toastr.error(err?.error?.message);
       this._logger.error("UI","task-management createTaskAssign API error",err?.error);

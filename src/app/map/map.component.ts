@@ -2409,13 +2409,16 @@ ensureInfoWindowVisible(rider: any) {
     // },err=>{
     //   this._logger.error("mapcomponent-mobileSubmit-error","sms send API error",{data:err?.error});
     // });
+    this.loading = true;
     this._logger.info("UI","registerMailForOtp request map",this.mobileForm.value.mobile);
     this._api.registerMailForOtp(this.mobileForm.value.mobile).subscribe((e: any) => {
+      this.loading = false;
       this.toastr.info(e?.message);
       this.mobileOtp = true;
       this.mobileField = false;
       this._logger.info("mapcomponent-emailSubmit","mailSend API response",e);
     },err=>{
+      this.loading = false;
       this.toastr.error(err?.error?.message);
       this._logger.error("mapcomponent-emailSubmit-error","mailSend API error",err);
     })
@@ -2451,9 +2454,11 @@ ensureInfoWindowVisible(rider: any) {
     // },err=>{
     //   this._logger.error("mapcomponent-mobileOtpSubmit-updateUserDetails-error","verify sms API error",{error:err?.error});
     // });
+    this.loading = true;
     this._logger.info("UI","registerMailWithOtp request map",{email:this.emailForm.value.email, otp:this.otpForm.value.otp});
     
     this._api.registerMailWithOtp(this.mobileForm.value.mobile,this.mobileOtpForm.value.otp).subscribe((e: any) => {
+      this.loading = false;
       this._logger.info("UI","registerMailWithOtp map",e);
       this.mobileOtp = false;
       this.mobileField = true;
@@ -2462,32 +2467,37 @@ ensureInfoWindowVisible(rider: any) {
       this.currentUserDataMap['phone'] = this.mobileForm.value.mobile;
       this.toastr.info(e?.message); 
     },err=>{
+      this.loading = false;
       this.toastr.error(err?.error?.message);
       this._logger.error("UI","registerMailWithOtp error",err)
     })
   }
   editprofilebysms(type){
+  this.loading = true;
   let editotpsms = {
     "phone": `+91${this.mobileForm.value.mobile}`
   }
   this._logger.info("UI", "req input foreditprofilebysms map component", editotpsms);
   this._api.sendotpeditsms(editotpsms).subscribe((e: any) => {
+    this.loading = false;
     this.mobileOtp = true;
     this.mobileField = false;
     this._logger.info("UI", "update mobile res map component", e);
   },err=>{
+    this.loading = false;
     this.toastr.error(err?.error?.message);
     this._logger.error("UI","editprofilebysms map error",err)
   })
 }
 editprofileotpsubmitbysms(){
-
+  this.loading = true;
   let otpsms = {
     "phone": `+91${this.mobileForm.value.mobile}`,
     "otp": this.mobileOtpForm.value.otp
   }
   this._logger.info("UI", "OTPVerifyeditsms req input map comp", otpsms);
   this._api.verifyotpeditsms(otpsms).subscribe((e: any) => {
+    this.loading = false;
     this._logger.info("UI", "OTPVerifyeditsms res map comp",e);
     if (e.status == "success") {
       this.mobileOtp = false;
@@ -2499,7 +2509,7 @@ editprofileotpsubmitbysms(){
     }
     
   }, err => {
-   
+   this.loading = false;
     this._appContext.showSnackBar('error', err?.error?.message, 2000);
     this._logger.error("UI", "registerMailWithOtp error map comp",err);
   })
@@ -2512,7 +2522,7 @@ getPhonewithout91(phone){
   }
   emailSubmit(){
  
-
+this.loading = true;
   // this._api.mailSend(this.emailForm.value.email).subscribe((data) => {
   //   this._logger.info("mapcomponent-emailSubmit","mailSend API response",{data:data});
   // },err=>{
@@ -2520,11 +2530,13 @@ getPhonewithout91(phone){
   // });
   this._logger.info("UI","registerMailForOtp request map",this.emailForm.value.email);
   this._api.registerMailForOtp(this.emailForm.value.email).subscribe((e: any) => {
+    this.loading = false;
     this.toastr.info(e?.message);
     this.emailField = false;
     this.otpField = true;
     this._logger.info("mapcomponent-emailSubmit","mailSend API response",e);
   },err=>{
+    this.loading = false;
     this.toastr.error(err?.error?.message);
     this._logger.error("mapcomponent-emailSubmit-error","mailSend API error",err);
   })
@@ -2559,8 +2571,10 @@ getPhonewithout91(phone){
     // },err=>{
     //   this._logger.error("mapcomponent-otpSubmit-error","verifyEmail API error",{error:err?.error});
     // });
+    this.loading = true;
     this._logger.info("UI","registerMailWithOtp request map",{email:this.emailForm.value.email, otp:this.otpForm.value.otp});
     this._api.registerMailWithOtp(this.emailForm.value.email, this.otpForm.value.otp).subscribe((e: any) => {
+      this.loading = false;
       this._logger.info("UI","registerMailWithOtp map",e);
       this._appContext.currentUser['email'] = this.emailForm.value.email;
       this.currentUserDataMap['email'] = this.emailForm.value.email;
@@ -2570,6 +2584,7 @@ getPhonewithout91(phone){
       this.emailEditField = false;
       this.toastr.info(e?.message); 
     },err=>{
+      this.loading = false;
       this.toastr.error(err?.error?.message);
       this._logger.error("UI","registerMailWithOtp error",err)
     })
@@ -3355,7 +3370,20 @@ this.adminupdatetaskData ={
    
 }
 updateTaskAssign(i,ind){
-
+  this.loading = true;
+  if (!this.currentAddres?.addr || !this.currentAddres?.lat || !this.currentAddres?.lon) {
+    this.toastr.error("Please select destination address");
+    this.assignTaskForm.get('address')?.setValue(null);
+    this.loading = false;
+    return;
+  }
+  
+  if (!this.currentAddrespickup?.addr || !this.currentAddrespickup?.lat || !this.currentAddrespickup?.lon) {
+    this.toastr.error("Please select pickup address");
+    this.assignTaskForm.get('pickupaddress')?.setValue(null);
+    this.loading = false;
+    return;
+  }
 //new single endpoint imp start here
  
 console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
@@ -3392,7 +3420,6 @@ console.log(updatetaskReq,"upadatetaskReq")
 
 if (Object.keys(updatetaskReq).length > 0) {
   updatetaskReq['taskId'] = this.adminupdatetaskData?.taskData?.taskId;
-  this.loading = true;
   this._logger.info("UI","Map component updateTaskDetailsFromAdmin req Input",{"orderId": this.assignTaskForm.value.orderId,
    
   "custEmail":this.assignTaskForm.value.email,
@@ -3447,7 +3474,7 @@ this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res
   // this.assignTaskForm.reset();
   // this.taskAssignupdateShow = false;
 }, err=>{
-        // this.loading = false;
+        this.loading = false;
         // this.assignTaskForm.reset();
         // this.taskAssignupdateShow = false;
         // console.log(err,"eror")
@@ -3456,6 +3483,7 @@ this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res
 })
 
 }else{
+  this.loading = false;
   // this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
   // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
@@ -4054,6 +4082,20 @@ cancelTaskAssign(item,ind){
 }
 addTaskAssign(item,ind){
   this.loading = true;
+  if (!this.currentAddres?.addr || !this.currentAddres?.lat || !this.currentAddres?.lon) {
+    this.toastr.error("Please select destination address");
+    this.assignTaskForm.get('address')?.setValue(null);
+    this.loading = false;
+    return;
+  }
+  
+  if (!this.currentAddrespickup?.addr || !this.currentAddrespickup?.lat || !this.currentAddrespickup?.lon) {
+    this.toastr.error("Please select pickup address");
+    this.assignTaskForm.get('pickupaddress')?.setValue(null);
+    this.loading = false;
+    return;
+  }
+
   console.log(this._appContext.selectedpickupaddressValue,"selectedpickupaddressValue")
   let userUUID = item.userUUID.split(':')[1];
     let data= {"task" : {
@@ -4089,6 +4131,7 @@ addTaskAssign(item,ind){
     "pickuplat": this.currentAddrespickup?.lat,
     "pickuplon": this.currentAddrespickup?.lon,  "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,"taskerId":data?.task?.taskerId});
   this._api.createTaskAssign(data).subscribe((res:any)=>{
+    this.loading = false;
     this.toastr.info(
       `Task created successfully and assigned to ${this.getUserNameByTaskerId(res?.data?.taskerId)}`,
       'Success',
@@ -4097,7 +4140,6 @@ addTaskAssign(item,ind){
       }
     );
     this._logger.info("UI","Map component create Task Assign API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
-    this.loading = false;
     this.assignTaskForm.reset();
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
     this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];

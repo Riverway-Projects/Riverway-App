@@ -1073,10 +1073,10 @@
                         <div class="assign-task-btn float-start">
 
                           <button *ngIf="!taskAssignupdateShow" class="submit-task-btn"
-                            [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup"
+                            [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup || loading"
                             (click)="addTaskAssign(i,ind)">Submit</button>
                           <button *ngIf="taskAssignupdateShow" class="submit-task-btn"
-                            [disabled]="!assignTaskForm.valid  || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup"
+                            [disabled]="!assignTaskForm.valid  || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup || loading"
                             (click)="updateTaskAssign(i,ind)">Update</button>
                           <button class="submit-task-btn mt-3" (click)="cancelTaskAssign(i,ind)">Reset</button>
                         </div>
