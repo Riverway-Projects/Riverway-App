@@ -1068,6 +1068,7 @@ getaddressdetails(){
                 // const utcTimestamp = new Date(isoString).getTime();
                 this.assignedData[i]['taskClosedTime'] = res?.taskClosedTime;
                 this.assignedData[i]['updatedAt'] = res?.updatedAt;
+                this.assignedData[i]['prevTasker'] = res?.taskerId;
                 this.unassignData.push(this.assignedData[i]);
                 this.assignedData.splice(i,1);
                 

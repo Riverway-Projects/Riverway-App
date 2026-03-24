@@ -63,7 +63,15 @@
         resize: none !important;
     }
 }
-
+::ng-deep .custom-modelContent{
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: 80vh !important;
+}
+::ng-deep  .custom-modal-body{
+    overflow-y: auto !important;
+    flex: 1 !important;
+  }
 /* media query start*/
 @media only screen and (max-width: 767px){
 #isFeedbackModal .modal-content {

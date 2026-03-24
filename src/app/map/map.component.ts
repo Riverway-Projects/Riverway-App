@@ -1757,6 +1757,7 @@ closeRejectedList(item:any) {
         );
       }).catch((err) => {
         console.error("Unable to fetch location", err);
+        this.toastr.error("Unable to fetch location, please select current location again")
         return null;
       });
     }
@@ -1764,6 +1765,7 @@ closeRejectedList(item:any) {
     if (!position) {
       console.warn("Location still unavailable");
       this.loading = false;
+      this.toastr.error("Location still unavailable, please select current location again")
       return;
     }
   

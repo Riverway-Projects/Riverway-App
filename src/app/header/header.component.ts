@@ -188,6 +188,7 @@ timerInterval: any;
       this.appContext.showSnackBar('info', e?.message, 2000);
       this.isConfirmLoading = false;
       this.otpRegisterControl.reset();
+      this.otpRegisterControl.setValidators([Validators.required]);
       this.otpRegisterControl.updateValueAndValidity();
 
     }, err => {
@@ -230,6 +231,7 @@ timerInterval: any;
       this.emailControl.setValidators([Validators.required]);
       this.emailControl.updateValueAndValidity();
       this.otpRegisterControl.reset();
+      this.otpRegisterControl.setValidators([Validators.required]);
       this.otpRegisterControl.updateValueAndValidity();
 
     }, err => {

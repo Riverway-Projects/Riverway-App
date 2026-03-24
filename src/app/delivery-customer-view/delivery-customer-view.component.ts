@@ -633,7 +633,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
             { timeOut: 50000 } // visible for 10 seconds
           );
           this.showContent = true;
-          this.showData = res?.reason;
+          this.showData = "We will assign a delivery partner shortly";
           this.distanceData = null;
           this.polylinePath = null;
           for (let i = 0; i < this.data?.length; i++) {
