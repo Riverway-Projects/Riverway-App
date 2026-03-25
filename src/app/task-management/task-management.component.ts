@@ -362,6 +362,10 @@ highlightTaskId: string | null = null;
       
       
       })
+      setTimeout(()=>{
+        this.refreshCurrentTabData();
+      },1000)
+     
   }
   ngOnDestroy() {
     console.log("Component will be destroyed");
@@ -1663,7 +1667,8 @@ getaddressdetails(){
     this._logger.info("UI","task-management getAllTaskData 0",res);
     console.log(res,"All tasks details");
     this.assignedData = res?.data;
-    this.allTaskData = res?.data;
+    // this.allTaskData = res?.data;
+    if (this.currentTabIndex == 0) this.allTaskData = this.assignedData;
   });
   this._api.getAllTaskData(this.eventData?.eventUUID,1).subscribe((res:any)=>{
     this._logger.info("UI","task-management getAllTaskData 1",res);
@@ -1715,6 +1720,8 @@ getaddressdetails(){
     console.log(res,"All tasks details");
     this.canceledData = res?.data;
   })
+
+
 } 
 // allTaskData
  //edit and update the task details start

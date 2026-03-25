@@ -126,8 +126,15 @@
                    <mat-icon>close</mat-icon>
                  </div>
                    <span class="d-block">{{item?.userName}}</span>
-                   <span class="d-block">Distance:{{distanceData?.Distance}}</span>
-                   <span class="d-block">Arrival In: {{distanceData?.Duration}}</span>
+                   <span class="d-block">Distance:<span >
+                    
+                    {{
+                      distanceData?.Distance < 1000
+                        ? (distanceData?.Distance + ' m')
+                        : ((distanceData?.Distance / 1000) | number:'1.1-2') + ' km'
+                    }}
+                  </span></span>
+                   <span class="d-block">Arrival In: {{formatTime(distanceData?.Duration)}}</span>
                    <!-- <span *ngIf="distanceUTCTS != ''" class="d-block">last distance:{{distanceUTCTS}}</span> -->
                </span>
              <!-- item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg' -->
