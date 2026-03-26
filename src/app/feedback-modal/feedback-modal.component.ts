@@ -17,6 +17,7 @@ export class FeedbackModalComponent implements OnInit {
   
   feedbackForm: FormGroup;
   submitted: boolean = false;
+  loading: boolean;
 
   constructor(private _api: ApiService,private trackerApiService:TrackerApiService,
     private _appContext: ContextService, private formBuilder: FormBuilder,public dialogRef: MatDialogRef<FeedbackModalComponent>,
@@ -95,6 +96,7 @@ export class FeedbackModalComponent implements OnInit {
     //   console.log(this.rating,"rating")
     // }
     FormFeedBackData() {
+      this.loading = true;
       this.submitted = true;
 console.log(this._appContext.currentUser)
 console.log(this.feedbackForm,"this.feedbackForm")
@@ -107,7 +109,9 @@ console.log(this.feedbackForm,"this.feedbackForm")
 // console.log(userobj,"userobj checking")
       // stop here if form is invalid $('.rating-val').val()
       if (this.feedbackForm.invalid) {
+        this.loading = true;
           return;
+
       }
       console.log(this.feedbackForm.value);
     //   let reqfeedback = 
@@ -131,8 +135,9 @@ console.log(this.feedbackForm,"this.feedbackForm")
     }
     console.log(this.feedbackForm.value,"reqfeedback")
    
-
+  
     this.trackerApiService.sendFeedBack(payload,this.data).subscribe((res:any)=>{
+      this.loading = false;
       this.logger.info("UI","feed back response admin/rider web",res);
       this.toastr.info(res?.message);
       this.feedbackForm.reset();
@@ -140,6 +145,7 @@ console.log(this.feedbackForm,"this.feedbackForm")
       this.dialogRef.close();
     },
     err=>{
+      this.loading = false;
       this.dialogRef.close();
       this.toastr.error(err?.error?.message);
       this.logger.error("UI", "feed back error admin/rider web", err?.error);

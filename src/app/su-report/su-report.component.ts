@@ -47,6 +47,9 @@ interface SuReportTask {
   custAddr?: string;
   custAddrLat?: string;
   custAddrLon?: string;
+  pickAddr?: string;
+  pickAddrLat?: string;
+  pickAddrLon?: string;
   taskStatus?: string;
   description?: string;
   createdAt?: string;
@@ -191,9 +194,13 @@ export class SuReportComponent implements OnInit {
       });
     }
 
-    this.taskOptions = baseTasks;
+    const sortedTasks = [...baseTasks].sort((a, b) =>
+      this.normalizeTimestamp(b.createdAt) - this.normalizeTimestamp(a.createdAt)
+    );
 
-    let filtered = baseTasks;
+    this.taskOptions = sortedTasks;
+
+    let filtered = sortedTasks;
 
     if (this.selectedStatus !== 'all') {
       filtered = filtered.filter(task => this.normalizeStatus(task.taskStatus) === this.selectedStatus);

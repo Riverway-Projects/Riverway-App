@@ -65,10 +65,15 @@
                 <input matInput placeholder="Company name" formControlName="comName"
                     [readonly]="IsNonEditableCompany" autocomplete="off">
                     <mat-icon matSuffix>business</mat-icon>
-                <mat-error
-                    *ngIf="!comName.valid && comName.touched && !IsNonEditableCompany">
-                    Company name is required
-                </mat-error>
+                    <mat-error *ngIf="comName.hasError('required') && comName.touched && !IsNonEditableCompany">
+                      Company name is required
+                    </mat-error>
+                    <mat-error *ngIf="comName.hasError('minlength') && comName.touched">
+                      Minimum 3 characters required
+                    </mat-error>
+                    <mat-error *ngIf="comName.hasError('maxlength') && comName.touched">
+                      Maximum 32 characters allowed
+                    </mat-error>
             </mat-form-field>
         </div>
         <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
@@ -77,10 +82,12 @@
                 <input matInput placeholder="Company Description" formControlName="comDesc"
                     [readonly]="IsNonEditableCompany" autocomplete="off">
                     <mat-icon matSuffix>receipt</mat-icon>
-                <mat-error
-                    *ngIf="!comDesc.valid && comDesc.touched && !IsNonEditableCompany">
-                    Company Description is required
-                </mat-error>
+                    <mat-error *ngIf="comDesc.hasError('required') && comDesc.touched && !IsNonEditableCompany">
+                      Company Description is required
+                    </mat-error>
+                    <mat-error *ngIf="comDesc.hasError('maxlength') && comDesc.touched">
+                      Maximum 300 characters allowed
+                    </mat-error>
             </mat-form-field>
         </div>
         <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
@@ -90,8 +97,11 @@
                     <input type="tel" matInput placeholder="Enter Mobile Number"
                     formControlName="comPhone"  [readonly]="IsNonEditableCompany" autocomplete="off">
                     <mat-icon matSuffix>phone</mat-icon>
-                    <mat-error *ngIf="!comPhone.valid && comPhone.touched && !IsNonEditableCompany">
-                    Company mobile is required
+                    <mat-error *ngIf="comPhone.hasError('required') &&  comPhone.touched && !IsNonEditableCompany">
+                     Mobile number is required
+                    </mat-error>
+                    <mat-error *ngIf="comPhone.hasError('pattern') && comPhone.touched && !IsNonEditableCompany">
+                      Please enter a valid 10-digit mobile number.
                     </mat-error>
                 </mat-form-field>
          </div>
@@ -125,9 +135,16 @@
                    <!-- <mat-error *ngIf="!comAddr.valid && comAddr.touched && !IsNonEditableCompany">
                     Company address is required
                   </mat-error> -->
-                  <mat-error *ngIf="!comAddr.valid && comAddr.touched" class="text-danger">
-                    Please Enter Address
+                  <mat-error *ngIf="comAddr.hasError('required') && comAddr.touched">
+                    Please enter address
                   </mat-error>
+                  
+                  <mat-error *ngIf="comAddr.hasError('maxlength') && !noAddressFound && comAddr.touched">
+                    Address cannot exceed 1000 characters
+                  </mat-error>
+                  <mat-hint align="end">
+                    {{ comAddr.value?.length || 0 }} / 1000
+                  </mat-hint>
                  
           </mat-form-field>
           <div *ngIf="noAddressFound" class="text-danger addressError-custom">
@@ -147,7 +164,7 @@
 <!--Company Settings Popup Body HTML End --> 
 
 <!--Company Settings Popup Footer HTML Start-->            
-<button   [disabled]="!companySettingsForm.valid || noAddressFound || finaladdrshow || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
+<button   [disabled]="!companySettingsForm.valid || noAddressFound || finaladdrshow || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage =='' || loading" mat-raised-button
 (click)="apply()" class="apply-btn " color="primary"> 
   {{this.companyDetailsData?.comAddr ? 'Update': 'Submit'}}
 </button>
@@ -165,4 +182,5 @@ Submit
 
 </div>
 <!--Company Settings Popup Container HTML End-->  
-    
+
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>

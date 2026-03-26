@@ -126,8 +126,15 @@
                    <mat-icon>close</mat-icon>
                  </div>
                    <span class="d-block">{{item?.userName}}</span>
-                   <span class="d-block">Distance:{{distanceData?.Distance}}</span>
-                   <span class="d-block">Arrival In: {{distanceData?.Duration}}</span>
+                   <span class="d-block">Distance:<span >
+                    
+                    {{
+                      distanceData?.Distance < 1000
+                        ? (distanceData?.Distance + ' m')
+                        : ((distanceData?.Distance / 1000) | number:'1.1-2') + ' km'
+                    }}
+                  </span></span>
+                   <span class="d-block">Arrival In: {{formatTime(distanceData?.Duration)}}</span>
                    <!-- <span *ngIf="distanceUTCTS != ''" class="d-block">last distance:{{distanceUTCTS}}</span> -->
                </span>
              <!-- item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg' -->
@@ -328,7 +335,7 @@
                             {{customerDetails?.custMob}} 
                           </span>
                            <span class="float-end">
-                             <button class="customer-mobile-edit" (click)="showMobileEdit()" matTooltip="Edit Mobile">
+                             <button *ngIf="(customerDetails?.taskStatus != -1 && customerDetails?.taskStatus != -2)" class="customer-mobile-edit" (click)="showMobileEdit()" matTooltip="Edit Mobile">
                                <mat-icon class="customer-mobile-editIcon">edit</mat-icon>
                              </button>
                            </span>
@@ -366,7 +373,7 @@
                        <p class="content email-content">
                         <span class="email-text">{{customerDetails?.custEmail}}</span>
                          <span class="float-end">
-                           <button class="customer-mobile-edit" (click)="showEmailEdit()" matTooltip="Edit Email">
+                           <button *ngIf="(customerDetails?.taskStatus != -1 && customerDetails?.taskStatus != -2)" class="customer-mobile-edit" (click)="showEmailEdit()" matTooltip="Edit Email">
                              <mat-icon class="customer-mobile-editIcon">edit</mat-icon>
                            </button>
                          </span>
@@ -466,9 +473,14 @@
 <!--editable address and move marker html end-->
              <div class="icon-content-div mt-3">
                <div class="content-div custom-content-div">
-                 <button [ngClass]="newmarker != null ? 'update-location-btn-disable':'update-location-btn'" [disabled]="newmarker != null" (click)="showLocation()" *ngIf="!showUpdateLocation && !addressShow" class="update-location-btn">
-                  Update Address
-                </button>
+                <button
+  *ngIf="!showUpdateLocation && !addressShow && (customerDetails?.taskStatus != -1 && customerDetails?.taskStatus != -2)"
+  [disabled]="!!newmarker"
+  [ngClass]="newmarker ? 'update-location-btn-disable' : 'update-location-btn'"
+  (click)="showLocation()"
+  class="update-location-btn">
+  Update Address
+</button>
                 <div *ngIf="newmarker != null" class="note-text">
                   NOTE: Address already pending for approval by rider
                 </div>
@@ -620,7 +632,7 @@
      <div class="progress-section">
        <div class="progress-header">
          <div class="progress-info">
-           <span class="delivery-time">{{distanceData?.Duration || '...'}}</span>
+           <span class="delivery-time">{{getFormattedDeliverySummary()}}</span>
          </div>
        </div>
        

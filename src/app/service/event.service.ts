@@ -902,7 +902,8 @@ disconnectSocketfromclient(){
     return;
   }
   this.socket.disconnect();
-  this.logger.info("UI","event socket disconnected from client side sucessfully",this.appContext?.currentUser)
+  this.logger.info("UI","event socket disconnected from client side sucessfully",this.appContext?.currentUser ? this.appContext?.currentUser
+  :"");
   console.log('Socket disconnected successfully.');
 }
   // userRemovedFor = (userId) => {

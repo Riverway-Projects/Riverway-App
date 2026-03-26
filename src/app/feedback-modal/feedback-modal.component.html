@@ -3,7 +3,7 @@
   aria-labelledby="isFeedbackModal" >
   <div class="modal-dialog" role="document">
     <!-- modal-content -->
-    <div class="modal-content">
+    <div class="modal-content custom-modelContent">
       <div class="modal-header clearfix">
         <h4 class="modal-title pull-left">Feedback</h4>
         <!-- (click)="closeModalWithComponent('isFeedbackModal')" -->
@@ -16,8 +16,8 @@
           <!-- <button matDialogClose type="button" class="btn-close cursor-pointer"  aria-label="Close"></button> -->
         </div>
       </div>
-      <form  class="row popup-body-scroll" [formGroup]="feedbackForm" >
-        <div class="modal-body body-content px-4">
+      <form  class="modal-body body-content px-4 custom-modal-body" [formGroup]="feedbackForm" >
+        <!-- <div class="modal-body body-content px-4"> -->
           <div class="feedback-report-modal-wrapper feedback-modal-wrapper">
             <!-- <div class="form-group">
               <label>Name</label>
@@ -79,14 +79,12 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="modal-footer p-0 m-0 mt-5 custom-pad border-0">
-     
-          <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isFeedbackModal')" >Submit</button> -->
-          <button   (click)="FormFeedBackData()"  [disabled]="!feedbackForm.valid"  class="btn btn-primary  w-100 float-right mbl-btn m-0">Submit</button>
-        </div>
+        <!-- </div> -->
       </form>
+      <div class="modal-footer p-0 m-0 mt-5 custom-pad border-0">
+        <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isFeedbackModal')" >Submit</button> -->
+        <button   (click)="FormFeedBackData()"  [disabled]="!feedbackForm.valid || loading"  class="btn btn-primary  w-100 float-right mbl-btn m-0">Submit</button>
+      </div>
       <!-- <form [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
         <div class="form-group">
             <label>First Name</label>
@@ -103,5 +101,5 @@
     </div>
   </div>
 </div>
-
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>
 <!-- Show Manage Direction modal -->

@@ -5375,8 +5375,15 @@ padding: 0px 10px;
   text-align: center;
   padding: 5px;
   color: #357adc;
+ 
+}
+.task-list-heading-pos-false{
   position: relative;
   bottom: 5px;
+}
+.task-list-heading-pos-true{
+  position: relative;
+  bottom: -20px;
 }
 .pos-main-div{
   position: relative;
@@ -6355,7 +6362,7 @@ p{
   right: 0;
   top: 150px;
   z-index: 2;
-
+  transition: opacity 0.3s ease;
   .notification-btn {
     position: relative;
     background-color: #0077b6;
@@ -6381,6 +6388,11 @@ p{
 
 }
 
+
+.socket-notification-div.hide {
+  opacity: 0;
+  pointer-events: none;
+}
 #NotificationBtn {
   position: fixed;
   right: 0;
@@ -6668,6 +6680,7 @@ p{
   transform: translateX(0px);
   transition: transform 200ms ease-in-out;
   z-index: 99;
+  background-color: #56515154;
   // box-shadow: -5px 0px 8px rgba(0, 0, 0, 0.35);
 
   // &.open {

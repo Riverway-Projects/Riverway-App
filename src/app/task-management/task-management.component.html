@@ -271,8 +271,8 @@
             <div class="assign-task-btn assign-task-btn-div">
               <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
               <button mat-button class="submit-btn cancel" (click)="cancelTask()" >Cancel</button>
-              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup" (click)="addTaskAssign()" >Submit</button>
-              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup" (click)="updateTaskAssign()">Update</button>
+              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup || loading" (click)="addTaskAssign()" >Submit</button>
+              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup || loading" (click)="updateTaskAssign()">Update</button>
            </div>
            </div>
         </div>
@@ -607,12 +607,12 @@
               </div>
             </div>
             <div *ngIf="item?.addrApprPending?.addr != undefined" class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
-              <label>new address</label>
+              <label>Update address</label>
               <p class="label-data"> {{item?.addrApprPending?.addr}} </p>
               <!-- <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button> -->
             </div>
             <div *ngIf="item?.pickAddr" class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
-              <label>pickup address</label>
+              <label>Pickup address</label>
               <p class="label-data"> {{item?.pickAddr}} </p>
               <!-- <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button> -->
             </div>
@@ -711,4 +711,6 @@
       </div>
     </div>
   </div>
+  
 </div>
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>

@@ -129,6 +129,14 @@
         <div class="label">Unassigned</div>
         <div class="value">{{ summary.unassigned || 0 }}</div>
       </div>
+      <div class="summary-card">
+        <div class="label">Total Duration</div>
+        <div class="value">{{ formatDurationMinutes(summary.totalDurationMs) }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Avg Duration</div>
+        <div class="value">{{ formatDurationMinutes(summary.averageDurationMs) }}</div>
+      </div>
     </div>
   </div>
 
@@ -245,6 +253,13 @@
             <div class="value">{{ activeTask.custAddr || '—' }}</div>
             <div class="meta" *ngIf="activeTask.custAddrLat && activeTask.custAddrLon">
               {{ activeTask.custAddrLat }}, {{ activeTask.custAddrLon }}
+            </div>
+          </div>
+          <div>
+            <div class="label">Pickup Address</div>
+            <div class="value">{{ activeTask.pickAddr || '—' }}</div>
+            <div class="meta" *ngIf="activeTask.pickAddrLat && activeTask.pickAddrLon">
+              {{ activeTask.pickAddrLat }}, {{ activeTask.pickAddrLon }}
             </div>
           </div>
           <div>

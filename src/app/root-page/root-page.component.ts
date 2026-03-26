@@ -15,6 +15,7 @@ import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
 import { CommonService } from "./../service/common.service";
+import { SubscriptionService } from "./../service/subscription.service";
 import { LoggerService } from "./../service/logger/logger.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { DebugWindowComponent } from "./../portal/debug-window/debug-window.component";
@@ -97,11 +98,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   inviteMeetingData: any;
   disableJoinButtons = false;
   allEventsData = [];
-  newCreateUser:boolean = false;
+  newCreateUser: boolean = false;
 
   // Computes remaining days for current entitlement; null when unavailable/invalid.
   get planDaysRemaining(): number | null {
-    const expiresAt = this.appContext?.currentUser?.entitlement?.expiresAt;
+    const expiresAt = this.subscriptionService?.entitlement?.expiresAt;
     if (!expiresAt) return null;
 
     const expiry = moment(expiresAt);
@@ -111,6 +112,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     const daysLeft = expiry.startOf("day").diff(today, "days");
     return daysLeft >= 0 ? daysLeft : 0;
   }
+
   constructor(
     private router: Router,
     private rtc: RtcService,
@@ -126,11 +128,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private common: CommonService,
     public debugDialog: MatDialog,
     public appContext?: ContextService,
-    public trackerApi?:TrackerApiService,
+    public trackerApi?: TrackerApiService,
     private dialog?: MatDialog,
     private listDialogRef?: MatDialogRef<ListDialogComponent>,
-    private toastr?: ToastrService
-  ) {}
+    private toastr?: ToastrService,
+    public subscriptionService?: SubscriptionService
+  ) { }
 
   installPwa(): void {
     this.promptEvent.prompt();
@@ -217,12 +220,16 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.showjoinoptions = true;
         }
       }
-      console.log(this.appContext?.currentUser,"this.appContext?.currentUser")
-      if(this.appContext?.currentUser != undefined){
-        this.trackerApi.getAllEvents().subscribe((res:any)=>{
-          console.log(res,"res all events check")
-          this.allEventsData = res?.data.sort((a, b) => b.eventCreatedTS - a.eventCreatedTS);
-          this.appContext.eventData = this.allEventsData[0];
+      console.log(this.appContext?.currentUser, "this.appContext?.currentUser")
+      if (this.appContext?.currentUser != undefined) {
+        this.trackerApi.getAllEvents().subscribe((res: any) => {
+          console.log(res, "res all events check")
+          const currentUserUUID = this.appContext?.currentUser?.userUUID;
+          this.allEventsData = res?.data
+            ?.filter(event => event.eventCreator === currentUserUUID)
+            ?.sort((a, b) => b.eventCreatedTS - a.eventCreatedTS); 
+          
+          this.appContext.eventData = this.allEventsData?.[0] || null;
           this.appContext.allEvents = this.allEventsData;
         });
       }
@@ -254,36 +261,36 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
   }
-  startTeamTrack(data:any){
+  startTeamTrack(data: any) {
     this.event.disconnectSocketfromclient();
     this.trackerEventLocation.disconnectSocketfromclient();
     this.loading = true;
     this.appContext.eventData = data;
-    this.trackerApi?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res:any)=>{
+    this.trackerApi?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res: any) => {
       this.loading = false;
-      console.log(res,"cureent details");
+      console.log(res, "cureent details");
       this.appContext.eventData = res?.data?.eventData;
-      this.appContext.eventToken = res?.data?.eventToken; 
+      this.appContext.eventToken = res?.data?.eventToken;
       this.appContext.currentUser = res?.data?.userData;
-      this.appContext.currentUser['trackFrom'] = this.appContext.currentUser['trackFrom'] ? this.appContext.currentUser['trackFrom']:"Web App"
+      this.appContext.currentUser['trackFrom'] = this.appContext.currentUser['trackFrom'] ? this.appContext.currentUser['trackFrom'] : "Web App"
       // localStorage.setItem("trackertoken", this.appContext.currentUser?.token);
-      localStorage.setItem("trackereventtoken",res?.data?.eventToken);
-      console.log(this.appContext,"this.appContext")
-      this.trackerEventLocation.listeners(this.appContext.eventToken,this.appContext.currentUser?.trackFrom);
+      localStorage.setItem("trackereventtoken", res?.data?.eventToken);
+      console.log(this.appContext, "this.appContext")
+      this.trackerEventLocation.listeners(this.appContext.eventToken, this.appContext.currentUser?.trackFrom);
       this.event.init(this.appContext.eventToken);
       // if (environment.environment != 'local'){
-        // this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: res?.data?.userData, eventData: this.appContext.eventData });
+      // this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: res?.data?.userData, eventData: this.appContext.eventData });
       // }
       this.appContext["nextDialog"] = "tracker";
       this.showTrackerDialog = true;
 
       const {
-        token,              
+        token,
         ...safeUserData
       } = res?.data?.userData || {};
 
       const {
-        eventToken,   
+        eventToken,
         ...safeData
       } = res?.data || {};
 
@@ -295,63 +302,67 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         }
       };
       console.log('Logger payload:', loggerPayload);
-      this.logger.info("UI","join event api response",loggerPayload);
+      this.logger.info("UI", "join event api response", loggerPayload);
 
-    },err=>{
-      console.log(err,"error")
+    }, err => {
+      console.log(err, "error")
       this.loading = false;
       this.toastr.error(err?.error?.message);
     })
     // this.showTrackTeamDialog();
-   
-    
+
+
   }
   ngOnDestroy() {
     this.subs.map((sub) => sub.complete());
     this.subs = [];
   }
 
+  navigateToSubscriptionOptions() {
+    this.router.navigate(['/subscription']);
+  }
+
   openMeetingsListDialog() {
     // this.appContext.sidebarEvents.next("open-list");
     this.appContext.sidebarActive = false;
-      const dialogConfig:any = new MatDialogConfig();
+    const dialogConfig: any = new MatDialogConfig();
 
-      if (window.innerWidth > 800) {
-        dialogConfig.height = "400px";
-        dialogConfig.width = "650px";
-      }
-      dialogConfig.autoFocus = false;
-      dialogConfig.panelClass = "list-dialog-dialog";
+    if (window.innerWidth > 800) {
+      dialogConfig.height = "400px";
+      dialogConfig.width = "650px";
+    }
+    dialogConfig.autoFocus = false;
+    dialogConfig.panelClass = "list-dialog-dialog";
 
-      let data: any = {};
+    let data: any = {};
 
-        data = {
-          ...data,
-          title: 'Meetings',
-          key: 'group',
-          all: this.appContext.allEvents,
-          hosted: this.appContext.hostedMeetingsList,
-          ongoing: this.appContext.ongoingMeetingsList,
-          scheduled: this.appContext.scheduledMeetingsList,
-          joined: this.appContext.joinedMeetingsList,
-        }
-        dialogConfig.data = data;
-   
+    data = {
+      ...data,
+      title: 'Meetings',
+      key: 'group',
+      all: this.appContext.allEvents,
+      hosted: this.appContext.hostedMeetingsList,
+      ongoing: this.appContext.ongoingMeetingsList,
+      scheduled: this.appContext.scheduledMeetingsList,
+      joined: this.appContext.joinedMeetingsList,
+    }
+    dialogConfig.data = data;
+
     // this.listDialogRef = this.dialog.open(ListDialogComponent, dialogConfig);
     let dialogRef = this.dialog.open(ListDialogComponent,
       {
 
-        data:dialogConfig,
-         panelClass: 'customcamerimagepopup'
+        data: dialogConfig,
+        panelClass: 'customcamerimagepopup'
       });
-      dialogRef.afterClosed().subscribe((result:any) => {
-       if(result?.event === 'start'){
-        console.log(result?.data,"respected event")
+    dialogRef.afterClosed().subscribe((result: any) => {
+      if (result?.event === 'start') {
+        console.log(result?.data, "respected event")
         this.startTeamTrack(result?.data);
-       }
-      })
+      }
+    })
   }
-  taskManagementRoute(){
+  taskManagementRoute() {
     this.router.navigate(['/taskManagement'])
     this.appContext.sidebarActive = false;
     this.appContext.isActiveInMeeting = false;
@@ -484,7 +495,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
   }
 
-showNextDialog() {
+  showNextDialog() {
     // if (this.appContext["nextDialog"] == "meeting") {
     //   this.showCreateMeetingTopic = true;
     // } else if (this.appContext["nextDialog"] == "schedule-meeting") {
@@ -492,8 +503,8 @@ showNextDialog() {
     // } else if (this.appContext["nextDialog"] == "tracker") {
     //   this.showTrackerDialog = true;
     // }
-    this.trackerApi.getAllEvents().subscribe((res:any)=>{
-      console.log(res,"res all events check")
+    this.trackerApi.getAllEvents().subscribe((res: any) => {
+      console.log(res, "res all events check")
       this.allEventsData = res?.data.sort((a, b) => b.eventCreatedTS - a.eventCreatedTS);
       this.appContext.allEvents = this.allEventsData;
     })
@@ -760,12 +771,11 @@ showNextDialog() {
         document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingTopic = this.meetingName;
       let conferenceTopic = _.capitalize(meetingTopic);
-      let shareLinkTemplate = `*${
-        this.appContext.currentUser.userName
-      }* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
-        /http(s)?/g,
-        "QuickMeet"
-      )}\n\nJoin using Conference Code: *${this.otum}*`;
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName
+        }* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
+          /http(s)?/g,
+          "QuickMeet"
+        )}\n\nJoin using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");
@@ -872,7 +882,7 @@ showNextDialog() {
         this.api
           .updateUserDetails({
             ...this.appContext.allUsersObj[
-              this.appContext.currentUser.userUUID
+            this.appContext.currentUser.userUUID
             ],
             verifiedemail: this.emailAddress,
           })
@@ -895,13 +905,13 @@ showNextDialog() {
       }
     });
   }
-  trackDeliveries(){
+  trackDeliveries() {
     this.debugDialog.open(FeatureComingSoonComponent,
       {
-        width:'400px',
-        height:'300px',
+        width: '400px',
+        height: '300px',
         panelClass: 'feature-coming-popup',
-       
-      }); 
+
+      });
   }
 }

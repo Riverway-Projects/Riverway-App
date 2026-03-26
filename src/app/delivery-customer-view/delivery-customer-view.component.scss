@@ -870,16 +870,17 @@ agm-map {
   .content-div{
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     grid-gap: 5px;
     .content{
-      text-align: center;
+      text-align: left;
       white-space: nowrap;
       width: 100%;
       overflow: hidden;
       text-overflow: ellipsis; 
       font-weight: 600; 
       font-size: 16px;
+      padding-left: 13px;
       span{
         font-weight: 600;
         color: #0077b6;

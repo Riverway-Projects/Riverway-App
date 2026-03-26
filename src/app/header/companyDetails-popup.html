@@ -19,7 +19,7 @@
        </div>              
     <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">    
         <div class="popup-logo-div"> 
-            <img class="company-logo company-logo-popup m-0 p-0" src="{{data?.company?.comLogo ? data?.company?.comLogo:'../../assets/img/companyLogo-BG.svg'}}">
+            <img class="company-logo company-logo-popup m-0 p-0" [src]="data?.company?.comLogo ? getsanitizeprofileurl(data?.company?.comLogo):'../../assets/img/companyLogo-BG.svg'">
             <!-- <p class="company-name-popup text-dark">{{data?.company?.comName ? data?.company?.comName:'Company name is currently unavailable'}}</p> -->
                 <!-- {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company name is currently unavailable'}} -->
         </div>  

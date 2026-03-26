@@ -246,6 +246,126 @@ highlightTaskId: string | null = null;
       // your logic here
     });
   }
+  // this._event.connectionStatusSubject.subscribe((status) => {
+  //   console.log("Socket status changed:", status);
+  //   this.eventstatus = status; // Update status in the component
+  //   if (this.eventstatus === "connected" && this.firstReload) {
+  //     this.getTaskData();
+  //   }
+  // });
+  // this.locservice.connectionStatusSubject.subscribe((status) => {
+  //   console.log("Socket status changed:", status);
+  //   this.locstatus = status; // Update status in the component
+  //   // if(this.eventstatus === "connected" && this.firstReload){
+  //   //  this.getTaskData();
+  //   // }
+  // });
+
+  document.addEventListener("visibilitychange", this.handleVisibilityChange);
+
+  }
+  handleVisibilityChange = () => {
+    if (document.hidden) {
+      console.log("🔒 User locked the phone or switched apps");
+      
+    } else {
+      console.log("🔒 User un locked the phone or switched apps");
+      this.getalltasktabchange();
+    }
+  };
+  getalltasktabchange(){
+    let type = 'taskdata';
+    this._api.getAllUsersForEvent().subscribe((users:any) => {
+      this._logger.info("UI","task-management getAllUsersForEvent Api call",users);
+      let user = [];
+      for(let i = 0; i < users?.data?.length;i++){
+        // i will need to check userEventsSubscribe function
+        console.log(this._appContext?.eventData,users?.data[i]?.userUUID,"match")
+        let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['data'][i]['userUUID'], userUUID: users['data'][i]['userUUID'],
+        eventName: this._appContext.eventData['eventName'], userName: users['data'][i]['userName'], source: "web" };
+        // this._logger.info("UI","task-management userEventsSubscribe",udata);
+       this._event.userEventsSubscribe(udata);
+      // this.trackerEventLocation.userEventsSubscribe(udata);
+        if(this._appContext?.eventData?.eventCreator == users?.data[i]?.userUUID){
+          // this.mapsAPILoader.load().then(() => {
+          //   if ('geolocation' in navigator) {
+          //     navigator.geolocation.getCurrentPosition((position) => {
+          //     this._logger.info("UI","task-management getCurrentPosition",position);
+              
+          //       const OFFSET = 0.1;
+          //       const bounds = new google.maps.LatLngBounds(
+          //         new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
+          //         new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
+          //       );
+          //       this.autocompleteOptions = {
+          //         location: new google.maps.LatLng(
+          //             position?.coords?.latitude,
+          //             position?.coords?.longitude
+          //         ),
+          //         radius: 60000, // 60 km bias toward user's location
+          //         bounds: bounds,
+          //         strictBounds: false, // Bias results without strict restrictions
+          //         // types: ["geocode"], // Prioritize addresses and places
+          //       // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+          //       }
+          //     })
+          //     };
+      
+          //     })
+          //get nearest places with user allowed or denied location
+// this.mapsAPILoader.load().then(() => {
+//   if ("geolocation" in navigator) {
+//     navigator.geolocation.getCurrentPosition(
+//       (position) => {
+//         // ✅ User allowed location
+//         this.initializeLocation(position.coords.latitude, position.coords.longitude);
+    
+   
+//       },
+//       (error) => {
+//         console.warn("User denied location — getting IP-based location...");
+//         this.getLocationFromIP(''); // 🧠 Dynamic fallback
+//       },
+//       { timeout: 7000 }
+//     );
+//   } else {
+//     this.getLocationFromIP('');
+//   }
+// });
+
+        }else{
+          let taskri = users?.data[i];
+          taskri['selected'] = false;
+          user.push(taskri)
+         
+          // this.taskallUsersData.push(user[i]);
+          // console.log(user[i],"user[i]")
+          // this.allUsersData['selected'] = false;
+
+        }
+      // console.log(this.taskallUsersData,"report all users");
+      
+      }
+      this.selectedTaskForm.get('selectedStatus').setValue(this.taskStatus[0]);
+      if(type === 'global'){
+        this.assignTaskForm.get('selectGroup').setValue(data);
+        this.globalallUsersData = user;
+        this.taskallUsersData = user;
+      }else{
+        this.gloabalGroupControl.setValue(data);
+        this.globalallUsersData = user;
+        this.taskallUsersData = user;
+        console.log(this.taskallUsersData,"taskallUsersData");
+        this.allTaskDetails(this.taskStatus[0]);
+       console.log(this.taskallUsersData, "taskStatus info")
+      }
+      
+      
+      })
+      setTimeout(()=>{
+        this.refreshCurrentTabData();
+      },1000)
+     
   }
   ngOnDestroy() {
     console.log("Component will be destroyed");
@@ -294,16 +414,14 @@ highlightTaskId: string | null = null;
       this.allTaskData = this.canceledData;
     }
     if (index === 4) {
-      console.log(this.rejectedData, "rejected");
-      // this.allTaskData = this.rejectedData;
-    
-      delete this.userFilter.taskerId;
-      // this.userFilter.prevTaskerId = '';
+      delete this.userFilter?.taskerId;
+      // this.userFilter['prevTaskerId'] = '';
     } 
     else {
-      // delete this.userFilter.prevTaskerId;
-      this.userFilter.taskerId = '';
+      // delete this.userFilter['prevTaskerId'];
+      this.userFilter['taskerId'] = '';
     }
+  
   }
   
   ngAfterViewInit() {
@@ -362,6 +480,7 @@ closeRejectedList(item: any) {
     .filter(t => t.taskId !== item.taskId);
 }
 scrollToTask(item: any) {
+  this.createTaskShow = false;
   if(this.currentTabIndex !=5){
     this.onTabChange(5);
   }
@@ -560,16 +679,19 @@ scrollToTask(item: any) {
   }
   
   pickupCurrentLoc() {
+    this.loading = true;
     this.mapsAPILoader.load().then(() => {
   
       // If browser does not support geolocation
       if (!("geolocation" in navigator)) {
         this.isLocationDenied = true;
+        this.loading = false;
         return;
       }
   
       // If already denied earlier, block
       if (this.isLocationDenied) {
+        this.loading = false;
         return;
       }
   
@@ -599,12 +721,14 @@ scrollToTask(item: any) {
             };
   
             this.assignTaskForm.get('pickupaddress')?.setValue(address);
+            this.loading = false;
             this.showPredefined = false;
             this.noAddressFoundpickup = false;
             this.finaladdrshowpickup = false;
           }
         },
         (error) => {
+          this.loading = false;
           console.warn('Geolocation error:', error.code);
   
           if (error.code === error.PERMISSION_DENIED) {
@@ -872,27 +996,70 @@ getaddressdetails(){
   )
  }
   getsocketListen(){
-    this._event.taskDetailsUpdated().subscribe((res:any)=>{
-      this._logger.info("UI","task-management taskDetailsUpdated event",res);
-      for (let i = 0; i < this.allTaskData?.length;i++) {
-        // console.log(res,this.userListData[i],"match data")
-            if(this.allTaskData[i]?.taskId == res?.taskId){
-              console.log(this.allTaskData[i].custMob,"this.allTaskData[i].custMob")
-              // this.allTaskData[i]['custAddr'] = res.custAddr;
-                  this.allTaskData[i]!.custAddr = res?.custAddr ? res?.custAddr :this.allTaskData[i].custAddr;
-                  this.allTaskData[i].custAddrLat = res?.custAddrLat ? res?.custAddrLat :this.allTaskData[i].custAddrLat;
-                  this.allTaskData[i].custAddrLon = res?.custAddrLon ? res?.custAddrLon :this.allTaskData[i].custAddrLon;
-                  this.allTaskData[i].custEmail = res?.custEmail ? res?.custEmail :this.allTaskData[i].custEmail;
-                  this.allTaskData[i].custMob = res?.custMob  ? res?.custMob :this.allTaskData[i].custMob;
-                  this.allTaskData[i].description = res?.description ? res?.description :this.allTaskData[i].description;
-                  this.allTaskData[i].updatedAt = res?.updatedAt ? res?.updatedAt :this.allTaskData[i].updatedAt;
-                  this.allTaskData[i].pickAddr = res?.pickAddr ? res?.pickAddr :this.allTaskData[i].pickAddr;
-                  this.allTaskData[i].pickAddrLat = res?.pickAddrLat ? res?.pickAddrLat :this.allTaskData[i].pickAddrLat;
-                  this.allTaskData[i].pickAddrLon = res?.pickAddrLon ? res?.pickAddrLon :this.allTaskData[i].pickAddrLon;
-                  console.log(this.allTaskData[i],"this.allTaskData[i]")
-            }
+    // this._event.taskDetailsUpdated().subscribe((res:any)=>{
+    //   this._logger.info("UI","task-management taskDetailsUpdated event",res);
+    //   for (let i = 0; i < this.allTaskData?.length;i++) {
+    //     // console.log(res,this.userListData[i],"match data")
+    //         if(this.allTaskData[i]?.taskId == res?.taskId){
+    //           console.log(this.allTaskData[i].custMob,"this.allTaskData[i].custMob")
+    //           // this.allTaskData[i]['custAddr'] = res.custAddr;
+    //               this.allTaskData[i]!.custAddr = res?.custAddr ? res?.custAddr :this.allTaskData[i].custAddr;
+    //               this.allTaskData[i].custAddrLat = res?.custAddrLat ? res?.custAddrLat :this.allTaskData[i].custAddrLat;
+    //               this.allTaskData[i].custAddrLon = res?.custAddrLon ? res?.custAddrLon :this.allTaskData[i].custAddrLon;
+    //               this.allTaskData[i].custEmail = res?.custEmail ? res?.custEmail :this.allTaskData[i].custEmail;
+    //               this.allTaskData[i].custMob = res?.custMob  ? res?.custMob :this.allTaskData[i].custMob;
+    //               this.allTaskData[i].description = res?.description ? res?.description :this.allTaskData[i].description;
+    //               this.allTaskData[i].updatedAt = res?.updatedAt ? res?.updatedAt :this.allTaskData[i].updatedAt;
+    //               this.allTaskData[i].pickAddr = res?.pickAddr ? res?.pickAddr :this.allTaskData[i].pickAddr;
+    //               this.allTaskData[i].pickAddrLat = res?.pickAddrLat ? res?.pickAddrLat :this.allTaskData[i].pickAddrLat;
+    //               this.allTaskData[i].pickAddrLon = res?.pickAddrLon ? res?.pickAddrLon :this.allTaskData[i].pickAddrLon;
+    //               console.log(this.allTaskData[i],"this.allTaskData[i]")
+    //         }
+    //       }
+
+          
+    // })
+    this._event.taskDetailsUpdated().subscribe((res: any) => {
+      this._logger.info("UI", "task-management taskDetailsUpdated event", res);
+    
+      // ✅ All task arrays
+      const allArrays = [
+        this.assignedData,
+        this.acceptedData,
+        this.inProgressData,
+        this.completedData,
+        this.rejectedData,
+        this.canceledData,
+        this.unassignData
+      ];
+    
+      // 🔁 Loop all arrays
+      allArrays.forEach(arr => {
+        arr?.forEach(task => {
+          if (task?.taskId === res?.taskId) {
+    
+            console.log(task.custMob, "before update");
+    
+            // ✅ Update only if value exists in response
+            task.custAddr = res?.custAddr ?? task.custAddr;
+            task.custAddrLat = res?.custAddrLat ?? task.custAddrLat;
+            task.custAddrLon = res?.custAddrLon ?? task.custAddrLon;
+            task.custEmail = res?.custEmail ?? task.custEmail;
+            task.custMob = res?.custMob ?? task.custMob;
+            task.description = res?.description ?? task.description;
+            task.updatedAt = res?.updatedAt ?? task.updatedAt;
+            task.pickAddr = res?.pickAddr ?? task.pickAddr;
+            task.pickAddrLat = res?.pickAddrLat ?? task.pickAddrLat;
+            task.pickAddrLon = res?.pickAddrLon ?? task.pickAddrLon;
+    
+            console.log(task, "after update");
           }
-    })
+        });
+      });
+    
+      // ✅ Refresh current tab UI
+      this.refreshCurrentTabData();
+    });
     this._event.taskUnassigned().subscribe((res:any)=>{
     
       if(res?.room === "event"){
@@ -905,6 +1072,7 @@ getaddressdetails(){
                 // const utcTimestamp = new Date(isoString).getTime();
                 this.assignedData[i]['taskClosedTime'] = res?.taskClosedTime;
                 this.assignedData[i]['updatedAt'] = res?.updatedAt;
+                this.assignedData[i]['prevTasker'] = res?.taskerId;
                 this.unassignData.push(this.assignedData[i]);
                 this.assignedData.splice(i,1);
                 
@@ -1271,51 +1439,114 @@ getaddressdetails(){
 
           })
 
-          this._event.addrApprovalStatus().subscribe((res:any)=>{
-            this._logger.info("UI","task-management addrApprovalStatus event",res);
-            console.log(res,"addrApprovalStatus")
-            if(res?.status === "pending"){
-              this.toastr.info("new address change pending by rider");
-                  for (let i = 0; i < this.allTaskData?.length;i++) {
+          // this._event.addrApprovalStatus().subscribe((res:any)=>{
+          //   this._logger.info("UI","task-management addrApprovalStatus event",res);
+          //   console.log(res,"addrApprovalStatus")
+          //   if(res?.status === "pending"){
+          //     this.toastr.info("new address change pending by rider");
+          //         for (let i = 0; i < this.allTaskData?.length;i++) {
                  
-                        if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
-                          this.allTaskData[i]['addrApprPending'] ??= {};
-                          this.allTaskData[i]['addrApprPending']['addr'] = res?.addr;
-                          this.allTaskData[i]['addrApprPending']['lat'] = res?.lat;
-                          this.allTaskData[i]['addrApprPending']['lon'] = res?.lon;
-                        }
+          //               if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+          //                 this.allTaskData[i]['addrApprPending'] ??= {};
+          //                 this.allTaskData[i]['addrApprPending']['addr'] = res?.addr;
+          //                 this.allTaskData[i]['addrApprPending']['lat'] = res?.lat;
+          //                 this.allTaskData[i]['addrApprPending']['lon'] = res?.lon;
+          //               }
                     
-                }
-              }
-              if(res?.status === "rejected"){
-                this.toastr.error("new address change rejected by rider")
-                for (let i = 0; i < this.allTaskData?.length;i++) {
+          //       }
+          //     }
+          //     if(res?.status === "rejected"){
+          //       this.toastr.error("new address change rejected by rider")
+          //       for (let i = 0; i < this.allTaskData?.length;i++) {
                   
-                      if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
-                        this.allTaskData[i]['addrApprPending']['addr'] = undefined;
-                          this.allTaskData[i]['addrApprPending']['lat'] = undefined;
-                          this.allTaskData[i]['addrApprPending']['lon'] = undefined;
-                      }
+          //             if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+          //               this.allTaskData[i]['addrApprPending']['addr'] = undefined;
+          //                 this.allTaskData[i]['addrApprPending']['lat'] = undefined;
+          //                 this.allTaskData[i]['addrApprPending']['lon'] = undefined;
+          //             }
                   
-              }
-            }
-            if(res?.status === "approved"){
-              this.toastr.info("new address change approved by rider")
-              for (let i = 0; i < this.allTaskData?.length;i++) {
+          //     }
+          //   }
+          //   if(res?.status === "approved"){
+          //     this.toastr.info("new address change approved by rider")
+          //     for (let i = 0; i < this.allTaskData?.length;i++) {
                
-                    if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
-                      this.allTaskData[i]['addrApprPending']['addr'] = undefined;
-                          this.allTaskData[i]['addrApprPending']['lat'] = undefined;
-                          this.allTaskData[i]['addrApprPending']['lon'] = undefined;
-                          this.allTaskData[i]['custAddr'] = res?.addr;
-                          this.allTaskData[i]['custAddrLat'] = res?.lat;
-                          this.allTaskData[i]['custAddrLon'] = res?.lon;
-                    }
+          //           if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+          //             this.allTaskData[i]['addrApprPending']['addr'] = undefined;
+          //                 this.allTaskData[i]['addrApprPending']['lat'] = undefined;
+          //                 this.allTaskData[i]['addrApprPending']['lon'] = undefined;
+          //                 this.allTaskData[i]['custAddr'] = res?.addr;
+          //                 this.allTaskData[i]['custAddrLat'] = res?.lat;
+          //                 this.allTaskData[i]['custAddrLon'] = res?.lon;
+          //           }
                 
-            }
-          }
+          //   }
+          // }
         
-           })
+          //  })
+          this._event.addrApprovalStatus().subscribe((res: any) => {
+            this._logger.info("UI", "task-management addrApprovalStatus event", res);
+            console.log(res, "addrApprovalStatus");
+          
+            // if (!(res?.room === "event" || res?.room === "user")) return;
+          
+            // ✅ All task arrays
+            const allArrays = [
+              this.assignedData,
+              this.acceptedData,
+              this.inProgressData,
+              this.completedData,
+              this.rejectedData,
+              this.canceledData,
+              this.unassignData
+            ];
+          
+            // 🔁 Loop all arrays and update matching task
+            allArrays.forEach(arr => {
+              arr?.forEach(task => {
+                if (task?.taskId === res?.taskId) {
+          
+                  // ✅ Ensure object exists
+                  task['addrApprPending'] ??= {};
+          
+                  // 🟡 PENDING
+                  if (res?.status === "pending") {
+                    this.toastr.info("New address change pending by rider");
+          
+                    task['addrApprPending']['addr'] = res?.addr;
+                    task['addrApprPending']['lat'] = res?.lat;
+                    task['addrApprPending']['lon'] = res?.lon;
+                  }
+          
+                  // 🔴 REJECTED
+                  else if (res?.status === "rejected") {
+                    this.toastr.error("New address change rejected by rider");
+          
+                    task['addrApprPending']['addr'] = undefined;
+                    task['addrApprPending']['lat'] = undefined;
+                    task['addrApprPending']['lon'] = undefined;
+                  }
+          
+                  // 🟢 APPROVED
+                  else if (res?.status === "approved") {
+                    this.toastr.info("New address change approved by rider");
+          
+                    task['addrApprPending']['addr'] = undefined;
+                    task['addrApprPending']['lat'] = undefined;
+                    task['addrApprPending']['lon'] = undefined;
+          
+                    task['custAddr'] = res?.addr;
+                    task['custAddrLat'] = res?.lat;
+                    task['custAddrLon'] = res?.lon;
+                  }
+          
+                }
+              });
+            });
+          
+            // ✅ Refresh current tab UI
+            this.refreshCurrentTabData();
+          });
 
            this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
            this._logger.info("UI","task-management userAddedtoGroupFromSocket event",res);
@@ -1420,6 +1651,15 @@ getaddressdetails(){
     // this.allTaskDetails(ev);
   
   }
+  refreshCurrentTabData() {
+    if (this.currentTabIndex == 0) this.allTaskData = this.assignedData;
+    if (this.currentTabIndex == 1) this.allTaskData = this.acceptedData;
+    if (this.currentTabIndex == 2) this.allTaskData = this.inProgressData;
+    if (this.currentTabIndex == 3) this.allTaskData = this.completedData;
+    if (this.currentTabIndex == 4) this.allTaskData = this.unassignData;
+    if (this.currentTabIndex == 5) this.allTaskData = this.rejectedData;
+    if (this.currentTabIndex == 6) this.allTaskData = this.canceledData;
+  }
 
   allTaskDetails(data){
     this._logger.info("UI","task-management getAllTaskData Req Input",data);
@@ -1427,7 +1667,8 @@ getaddressdetails(){
     this._logger.info("UI","task-management getAllTaskData 0",res);
     console.log(res,"All tasks details");
     this.assignedData = res?.data;
-    this.allTaskData = res?.data;
+    // this.allTaskData = res?.data;
+    if (this.currentTabIndex == 0) this.allTaskData = this.assignedData;
   });
   this._api.getAllTaskData(this.eventData?.eventUUID,1).subscribe((res:any)=>{
     this._logger.info("UI","task-management getAllTaskData 1",res);
@@ -1479,6 +1720,8 @@ getaddressdetails(){
     console.log(res,"All tasks details");
     this.canceledData = res?.data;
   })
+
+
 } 
 // allTaskData
  //edit and update the task details start
@@ -1554,6 +1797,20 @@ getaddressdetails(){
     // }
   }
   updateTaskAssign(){
+    this.loading = true;
+    if (!this.currentAddres?.addr || !this.currentAddres?.lat || !this.currentAddres?.lon) {
+      this.toastr.error("Please select destination address");
+      this.assignTaskForm.get('address')?.setValue(null);
+      this.loading = false;
+      return;
+    }
+    
+    if (!this.currentAddrespickup?.addr || !this.currentAddrespickup?.lat || !this.currentAddrespickup?.lon) {
+      this.toastr.error("Please select pickup address");
+      this.assignTaskForm.get('pickupaddress')?.setValue(null);
+      this.loading = false;
+      return;
+    }
     console.log(this.updatetaskdata,this.currentAddres,"this.currentAddres");
     let updatetaskReq:any = {};
     if(this.assignTaskForm.value.address != this.updatetaskdata?.custAddr){
@@ -1585,7 +1842,6 @@ getaddressdetails(){
   console.log(updatetaskReq,"upadatetaskReq")
   if (Object.keys(updatetaskReq).length > 0) {
     updatetaskReq['taskId'] = this.updatetaskdata?.taskId;
-    this.loading = true;
     this._logger.info("UI","task-management updateTaskDetailsFromAdmin req Input",{"orderId": this.assignTaskForm.value.orderId,
    
     "custEmail":this.assignTaskForm.value.email,
@@ -1664,7 +1920,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
     // this.assignTaskForm.reset();
     // this.taskAssignupdateShow = false;
   }, err=>{
-          // this.loading = false;
+          this.loading = false;
           // this.assignTaskForm.reset();
           // this.taskAssignupdateShow = false;
           // console.log(err,"eror")
@@ -1673,6 +1929,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
   })
 
 }else{
+  this.loading = false;
   // this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
   // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
@@ -1776,7 +2033,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
       });
   
       // 🔥 If rejected tab (index == 5)
-      if (this.currentTabIndex == 5) {
+      if (this.currentTabIndex == 4) {
         delete this.userFilter.taskerId;
         this.userFilter.prevTasker = { $or: arr };
       } 
@@ -1796,27 +2053,33 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
       delete this.userFilter.prevTasker;
     }
   }
-   optionClick() {
+  optionClick() {
     let newStatus = true;
-    let arr =[]
+    let arr: string[] = [];
+  
     this.select.options.forEach((item: MatOption) => {
-      console.log(item,"item")
       if (!item.selected) {
         newStatus = false;
-      }else{
+      } else {
         let uuid = item?.value?.userUUID.split(':')[1];
-       arr.push(uuid);
+        arr.push(uuid);
       }
     });
+  
     this.allSelected = newStatus;
-    console.log(arr,"arra");
-    if(arr?.length > 0){
-      this.userFilter.taskerId = { $or: arr };
-    }else{
-      this.userFilter.taskerId = '';
+  
+    if (arr.length > 0) {
+      if (this.currentTabIndex == 4) {
+        delete this.userFilter.taskerId;
+        this.userFilter.prevTasker = { $or: arr };
+      } else {
+        delete this.userFilter.prevTasker;
+        this.userFilter.taskerId = { $or: arr };
+      }
+    } else {
+      delete this.userFilter.taskerId;
+      delete this.userFilter.prevTasker;
     }
-   
-    
   }
 
 //select  rider dropdown end
@@ -1864,15 +2127,30 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
   }
   getTaskAssignErrorMobile() {
     return this.assignTaskForm.get('mobile').hasError('required') ? 'Mobile is required' :
-      this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
+      this.assignTaskForm.get('mobile').hasError('pattern') ? 'Please enter a valid 10-digit mobile number.' :
      '';
   }
   addTaskAssign(){
+    this.loading = true;
     let userUUID;
     console.log(this.assignTaskForm.value.assignToRider,"this.assignTaskForm.value.assignToRider")
   
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
       // console.log(res.lat(),res.lng(),"address res")
+      // this.currentAddres['lat'] = "";
+      if (!this.currentAddres?.addr || !this.currentAddres?.lat || !this.currentAddres?.lon) {
+        this.toastr.error("Please select destination address");
+        this.assignTaskForm.get('address')?.setValue(null);
+        this.loading = false;
+        return;
+      }
+      
+      if (!this.currentAddrespickup?.addr || !this.currentAddrespickup?.lat || !this.currentAddrespickup?.lon) {
+        this.toastr.error("Please select pickup address");
+        this.assignTaskForm.get('pickupaddress')?.setValue(null);
+        this.loading = false;
+        return;
+      }
       let reqobj= {"task" : {
         "orderId": this.assignTaskForm.value.orderId,
         "custName":this.assignTaskForm.value.custName,
@@ -1893,6 +2171,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
     // if(this.assignTaskForm?.value?.assignToRider == 'auto'){
 
     // }else 
+
     if(this.assignTaskForm?.value?.taskType == 'manual'){
      userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
      reqobj['task']['taskerId'] = userUUID;
@@ -1906,8 +2185,15 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
     "pickuplat": this.currentAddrespickup?.lat,
     "pickuplon": this.currentAddrespickup?.lon,  "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,"taskerId":reqobj?.task?.taskerId});
     this._api.createTaskAssign(reqobj).subscribe((res:any)=>{
+      this.loading = false;
       console.log(res,"task assign from api")
-      this.toastr.info(res?.message);
+      this.toastr.info(
+        `Task created successfully and assigned to ${this.getUserNameByTaskerId(res?.data?.taskerId)}`,
+        'Success',
+        {
+          timeOut: 5000
+        }
+      );
       this.createTaskShow = false;
       this.gloabalGroupControl.setValue(this.eventData)
       this.taskallUsersData = this.globalallUsersData;
@@ -1929,6 +2215,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
    
     },
     err=>{
+      this.loading = false;
       console.log(err,"eror")
       this.toastr.error(err?.error?.message);
       this._logger.error("UI","task-management createTaskAssign API error",err?.error);
@@ -1961,7 +2248,7 @@ if(this.assignTaskForm.value.pickupaddress != this.updatetaskdata?.pickAddr){
  
   getErrorMobile() {
     return this.assignTaskForm.get('mobile').hasError('required') ? 'Mobile is required' :
-      this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
+      this.assignTaskForm.get('mobile').hasError('pattern') ? 'Please enter a valid 10-digit mobile number.' :
      '';
   }
   // getErrorEmail() {
@@ -2457,7 +2744,13 @@ console.log(assignTask,"assignTask")
 this._logger.info("UI","task-management assignTask API Req Input",assignTask);
 this._api?.assignTask(assignTask).subscribe((res:any)=>{
   this._logger.info("UI","task-management assignTask API Res",res);
-  this.toastr.info(res?.message);
+  this.toastr.info(
+    `Task created successfully and assigned to ${this.getUserNameByTaskerId(res?.data?.taskerId)}`,
+    'Success',
+    {
+      timeOut: 5000
+    }
+  );
   if(type == 'reassign'){
     item['taskerId'] = res?.data?.taskerId;
     item['taskStatus'] = "0";

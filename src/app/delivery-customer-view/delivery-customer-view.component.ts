@@ -111,6 +111,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     totalDistance: 10000, // Total distance in meters (10 km)
     distance: 10000, // Current remaining distance in meters
   };
+  intervalId: any;
 
   constructor(
     private pLocation: PlatformLocation,
@@ -244,7 +245,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
         let socketTaskId = {
           taskId: this.customerRoomid?.roomId,
         };
+        //socket related start
         // localStorage.setItem("trackertoken",res?.token);
+       
         this._event?.init(res?.token);
         this.locservice?.listeners(res?.token, "");
         // if (environment.environment != "local") {
@@ -256,26 +259,33 @@ export class DeliveryCustomerViewComponent implements OnInit {
           });
           const { token, ...logPayload } = res;
           console.log(logPayload,"logPayload")
+         
           setTimeout(()=>{
             this._logger.info(
               "UI",
               "customer side getTaskOtsDetailsForCustomer",
               logPayload
             );
+            console.log(res, "task data");
+            let evTaskId = {
+              taskId: res?.task?.taskId,
+            };
+            if((Number(res?.task?.taskStatus) !== 2 && Number(res?.task?.taskStatus) !== 4) && evTaskId){
+            this._event.taskSubscribe(evTaskId);
+            this.locservice.taskSubscribe(evTaskId);
+          }
           },2000)
          
         // }
-
-        console.log(res, "task data");
-        let evTaskId = {
-          taskId: res?.task?.taskId,
-        };
-
-        this._event.taskSubscribe(evTaskId);
-        this.locservice.taskSubscribe(evTaskId);
+        
+       
+        //socket related end
         this._event.taskStatusUpdated().subscribe((res: any) => {
           this._logger.info("UI", "customer side taskStatusUpdated", res);
           this.customerDetails.taskStatus = res?.taskStatus;
+          if (this.intervalId) {
+            clearInterval(this.intervalId);
+          }
           for (let i = 0; i < this.data?.length; i++) {
             if (
               this.data[i]?.userName != "target destination" &&
@@ -283,6 +293,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
             ) {
               this.showContent = false;
               this.showData = res?.reason;
+              this._event.disconnectSocketfromclient();
+              this.locservice.disconnectSocketfromclient();
             } else if (
               this.data[i]?.userName != "target destination" &&
               this.customerDetails.taskStatus == 3
@@ -300,7 +312,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 this.data[i].lng = locp?.lng;
                 this.origin = locp;
                 this.deliveryloc = locp;
+              
               }
+              this.locationdelay();
 
               // const mexicoCity = new google.maps.LatLng(locp?.lat,locp?.lng);
               // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
@@ -322,6 +336,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               //   this.distanceData = response?.rows[0]?.elements[0];
               //   // console.log(this.distanceData,"distancedata")
               // })
+              
             } else if (
               this.data[i]?.userName != "target destination" &&
               this.customerDetails.taskStatus == 2
@@ -334,8 +349,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
               this.feedbackPopup();
               // this.data.splice(i,1);
               this.data = [];
-              this._event.disconnect();
-              this.locservice.disconnect();
+              this._event.disconnectSocketfromclient();
+              this.locservice.disconnectSocketfromclient();
+              if (this.intervalId) {
+                clearInterval(this.intervalId);
+              }
               // this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
             } else if (
               this.data[i]?.userName != "target destination" &&
@@ -346,7 +364,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               //  this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arriving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
             } else if (
               this.data[i]?.userName != "target destination" &&
-              this.customerDetails.taskStatus == -1
+              (this.customerDetails.taskStatus == -1 || this.customerDetails.taskStatus == -2)
             ) {
               this.showContent = true;
               this.showData = "We will assign a delivery partner shortly";
@@ -615,7 +633,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
             { timeOut: 50000 } // visible for 10 seconds
           );
           this.showContent = true;
-          this.showData = res?.reason;
+          this.showData = "We will assign a delivery partner shortly";
           this.distanceData = null;
           this.polylinePath = null;
           for (let i = 0; i < this.data?.length; i++) {
@@ -778,6 +796,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
         this.customerDetails = res?.task;
         this.customerAddressModel = this.customerDetails?.custAddr;
         this.data.push(del);
+        setTimeout(()=>{
         for (let i = 0; i < this.data?.length; i++) {
           if (
             this.data[i]?.userName != "target destination" &&
@@ -821,6 +840,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               setTimeout(() => {
                 this.fitPolylineBounds();
               }, 1000);
+              this.locationdelay();
 
               //  this.data[i]['isDistance'] = false;
               //  this.data[i]['distanceUTCTS'] = res?.tasker?.lastDirection?.utcTS;
@@ -864,11 +884,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
           } else if (this.customerDetails.taskStatus == 2) {
             this.showContent = true;
             this.showData = "Your order is delivered";
-            this._event.disconnect();
-            this.locservice.disconnect();
+            this._event.disconnectSocketfromclient();
+            this.locservice.disconnectSocketfromclient();
             this.showCustomerView = false;
+            if (this.intervalId) {
+              clearInterval(this.intervalId);
+            }
             // this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
-          } else if (this.customerDetails.taskStatus == -1) {
+          } else if (this.customerDetails.taskStatus == -1 || this.customerDetails.taskStatus == -2) {
             this.showContent = true;
             this.showData = "We will assign a delivery partner shortly";
           } else {
@@ -876,7 +899,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
         }
 
         if (res?.addrApprPending) {
-          let addrpend = JSON.parse(res?.addrApprPending?.directions);
+          let addrpend = res?.addrApprPending?.directions ? JSON.parse(res?.addrApprPending?.directions):null;
           this.showcontentfornewaddress =
             "Awaiting approval for new address change";
           this.newmarker = {
@@ -884,8 +907,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
             lng: parseFloat(res?.addrApprPending?.lon),
             addr: res?.addrApprPending?.addr,
             url: "../../assets/img/AddressUpdatedMulti.gif",
-            distance:addrpend?.distance,
-            duration:addrpend?.duration
+            distance:addrpend?.distance ? addrpend?.distance:'NA',
+            duration:addrpend?.duration ? addrpend?.duration:'NA'
 
           };
           setTimeout(() => {
@@ -898,6 +921,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
           
           }
         });
+      },2000)
       },
       (error1) => {
         console.log(error1?.error?.message, "error1");
@@ -909,26 +933,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
         this._logger.error("UI", "customer side getotsdetails", error1?.error);
       }
     );
-    setInterval(() => {
-      for (let i = 0; i < this.data?.length; i++) {
-        // console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
-        if (this.data[i]?.utcTS != undefined) {
-          let d = new Date().toISOString();
-          let t1 = new Date(d);
-          let t2 = new Date(this.data[i].utcTS);
-          let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
-          // console.log(dif,this.data[i],"diff")
-          if (dif > 15) {
-            this.data[i]["isStatus"] = true;
-          } else {
-            this.data[i]["isStatus"] = false;
-            this.data[i]["errorSelected"] = false;
-            // this.userListData[i]['isGreyOut'] = false;
-            // this.statusShowClose();
-          }
-        }
-      }
-    }, 6000);
+   
 
     setTimeout(() => {
       this.firstReload = true;
@@ -997,6 +1002,33 @@ export class DeliveryCustomerViewComponent implements OnInit {
     //   }
     // },30000)
 
+  }
+  locationdelay(){
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+    }
+  
+    this.intervalId =  setInterval(() => {
+      console.log("interval")
+      for (let i = 0; i < this.data?.length; i++) {
+        // console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
+        if (this.data[i]?.utcTS != undefined) {
+          let d = new Date().toISOString();
+          let t1 = new Date(d);
+          let t2 = new Date(this.data[i].utcTS);
+          let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
+          console.log(dif,this.data[i],"diff customer")
+          if (dif > 15) {
+            this.data[i]["isStatus"] = true;
+          } else {
+            this.data[i]["isStatus"] = false;
+            this.data[i]["errorSelected"] = false;
+            // this.userListData[i]['isGreyOut'] = false;
+            // this.statusShowClose();
+          }
+        }
+      }
+    }, 6000);
   }
 
   //near by locations
@@ -1095,6 +1127,40 @@ export class DeliveryCustomerViewComponent implements OnInit {
     return parts.join(" ");
   }
 
+  // private formatDistanceMeters(distanceInMeters: number): string {
+  //   if (!Number.isFinite(distanceInMeters) || distanceInMeters < 0) {
+  //     return "";
+  //   }
+
+  //   if (distanceInMeters < 1000) {
+  //     return `${Math.round(distanceInMeters)} m`;
+  //   }
+
+  //   return `${(distanceInMeters / 1000).toFixed(1)} km`;
+  // }
+
+  getFormattedDeliverySummary(): string {
+    const duration = Number(this.distanceData?.Duration);
+    // const totalDuation = Number(this.distanceData?.totalDuration);
+    // const distance = Number(this.distanceData?.Distance);
+    // const totalDistance = Number(this.distanceData?.totalDistance);
+
+    let durationText = "";
+    if (Number.isFinite(duration) && duration >= 0) {
+      durationText = this.formatTime(duration);
+    }
+
+    // let distanceText = "";
+    // if (Number.isFinite(distance) && distance >= 0) {
+    //   distanceText = this.formatDistanceMeters(distance);
+    //   if (Number.isFinite(totalDistance) && totalDistance >= 0) {
+    //     distanceText = `${distanceText} / ${this.formatDistanceMeters(totalDistance)}`;
+    //   }
+    // }
+
+    return durationText
+  }
+
   getTaskData() {
     let url1 = (this.pLocation as any).location.href;
     let ots1 = url1.split("=")[1];
@@ -1145,10 +1211,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
         let evTaskId = {
           taskId: res?.task?.taskId,
         };
-
+        if((Number(res?.task?.taskStatus) !== 2 && Number(res?.task?.taskStatus) !== 4) && evTaskId){
         this._event.taskSubscribe(evTaskId);
         this.locservice.taskSubscribe(evTaskId);
-
+        }
         let obj = {
           lat: parseFloat(res?.task?.custAddrLat),
           lng: parseFloat(res?.task?.custAddrLon),
@@ -1210,6 +1276,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 this.origin = locp;
                 this.deliveryloc = locp;
                 this.data[i]["utcTS"] = res?.tasker?.lastDirection?.utcTS;
+                this.locationdelay();
               }
             }
             this.destination = {
@@ -1241,11 +1308,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
           } else if (this.customerDetails.taskStatus == 2) {
             this.showContent = true;
             this.showData = "Your order is delivered";
-            this._event.disconnect();
-            this.locservice.disconnect();
+            this._event.disconnectSocketfromclient();
+            this.locservice.disconnectSocketfromclient();
             this.showCustomerView = false;
+            if(this.intervalId){
+              clearInterval(this.intervalId);
+            }
             // this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
-          } else if (this.customerDetails.taskStatus == -1) {
+          } else if (this.customerDetails.taskStatus == -1 || this.customerDetails.taskStatus == -2) {
             this.showContent = true;
             this.showData = "We will assign a delivery partner shortly";
           } else {
@@ -1293,6 +1363,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
   handleVisibilityChange = () => {
     if (document.hidden) {
       console.log("🔒 User locked the phone or switched apps");
+      if (this.intervalId) {
+        clearInterval(this.intervalId);
+      }
     } else {
       console.log("🔒 User un locked the phone or switched apps");
       this.getTaskData();
@@ -1632,7 +1705,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
         .updateTaskCustSideUpdateDetails(ca, this.headerCompanyData?.token)
         .subscribe(
           (res1: any) => {
-            // alert("api updated")
             this._logger.info(
               "UI",
               "customer side updateTaskCustSideUpdateDetails API Res",
@@ -1863,7 +1935,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     return this.mobileForm.get("mobile").hasError("required")
       ? "Mobile is required"
       : this.mobileForm.get("mobile").hasError("pattern")
-      ? "Not a valid mobile number"
+      ? "Please enter a valid 10-digit mobile number."
       : "";
   }
   showMobileEdit() {
@@ -2025,58 +2097,86 @@ export class DeliveryCustomerViewComponent implements OnInit {
     if (this.progressInterval) {
       clearInterval(this.progressInterval);
     }
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+    }
   }
 
   calculateDeliveryProgress(progressData) {
-    console.log('[debug] ', progressData);
-    
-    // Helper function to parse duration string to minutes
-    const parseDuration = (durationStr: string): number => {
-      if (!durationStr) return 0;
-      const hoursMatch = durationStr.match(/(\d+)\s*h/);
-      const minutesMatch = durationStr.match(/(\d+)\s*min/);
-      const hours = hoursMatch ? parseInt(hoursMatch[1]) : 0;
-      const minutes = minutesMatch ? parseInt(minutesMatch[1]) : 0;
-      return (hours * 60) + minutes;
+    if (!progressData) {
+      return;
+    }
+
+    const toSeconds = (value: any): number => {
+      if (typeof value === "number" && Number.isFinite(value)) {
+        return value;
+      }
+      if (typeof value !== "string") {
+        return 0;
+      }
+
+      const numeric = Number(value);
+      if (Number.isFinite(numeric)) {
+        return numeric;
+      }
+
+      const hoursMatch = value.match(/(\d+)\s*h/);
+      const minutesMatch = value.match(/(\d+)\s*min/);
+      const secondsMatch = value.match(/(\d+)\s*s/);
+      const hours = hoursMatch ? parseInt(hoursMatch[1], 10) : 0;
+      const minutes = minutesMatch ? parseInt(minutesMatch[1], 10) : 0;
+      const seconds = secondsMatch ? parseInt(secondsMatch[1], 10) : 0;
+      return hours * 3600 + minutes * 60 + seconds;
     };
 
-    // Helper function to parse distance string to meters
-    const parseDistance = (distanceStr: string): number => {
-      if (!distanceStr) return 0;
-      const kmMatch = distanceStr.match(/([\d.]+)\s*km/);
-      const mMatch = distanceStr.match(/(\d+)\s*m/);
+    const toMeters = (value: any): number => {
+      if (typeof value === "number" && Number.isFinite(value)) {
+        return value;
+      }
+      if (typeof value !== "string") {
+        return 0;
+      }
+
+      const numeric = Number(value);
+      if (Number.isFinite(numeric)) {
+        return numeric;
+      }
+
+      const kmMatch = value.match(/([\d.]+)\s*km/i);
+      const mMatch = value.match(/([\d.]+)\s*m/i);
       if (kmMatch) {
         return parseFloat(kmMatch[1]) * 1000;
-      } else if (mMatch) {
-        return parseInt(mMatch[1]);
+      }
+      if (mMatch) {
+        return parseFloat(mMatch[1]);
       }
       return 0;
     };
-    
-    if (progressData.totalDuration && progressData.Duration !== undefined) {
-      // Parse duration string and calculate progress based on time elapsed
-      // totalDuration is in minutes
-      const remainingDurationMinutes = parseDuration(progressData.Duration);
-      const timeElapsed = progressData.totalDuration - remainingDurationMinutes;
-      const progressPercentage =
-        (timeElapsed / progressData.totalDuration) * 100;
-      this.deliveryProgress = Math.max(0, Math.min(100, progressPercentage));
 
-      console.log('[debug] totalDuration(min):', progressData.totalDuration, 'timeElapsed(min):', timeElapsed, 'remainingDuration(min):', remainingDurationMinutes, 'progressPercentage:', progressPercentage, 'deliveryProgress:', this.deliveryProgress);
-    } else if (
-      progressData.totalDistance &&
-      progressData.Distance !== undefined
-    ) {
-      // Parse distance string and fallback to distance-based calculation
-      // totalDistance is already in meters
-      const remainingDistanceMeters = parseDistance(progressData.Distance);
-      const distanceElapsed =
-        progressData.totalDistance - remainingDistanceMeters;
-      const progressPercentage =
-        (distanceElapsed / progressData.totalDistance) * 100;
-      this.deliveryProgress = Math.max(0, Math.min(100, progressPercentage));
-      
-      console.log('[debug] totalDistance(m):', progressData.totalDistance, 'distanceElapsed(m):', distanceElapsed, 'remainingDistance(m):', remainingDistanceMeters, 'progressPercentage:', progressPercentage, 'deliveryProgress:', this.deliveryProgress);
+    let progressPercentage: number | null = null;
+
+    const totalDurationSeconds = toSeconds(progressData.totalDuration);
+    const remainingDurationSeconds = toSeconds(progressData.Duration);
+    if (totalDurationSeconds > 0 && remainingDurationSeconds >= 0) {
+      const timeElapsed = totalDurationSeconds - remainingDurationSeconds;
+      progressPercentage = (timeElapsed / totalDurationSeconds) * 100;
+    }
+
+    if (progressPercentage === null) {
+      const totalDistanceMeters = toMeters(progressData.totalDistance);
+      const remainingDistanceMeters = toMeters(progressData.Distance);
+      if (totalDistanceMeters > 0 && remainingDistanceMeters >= 0) {
+        const distanceElapsed = totalDistanceMeters - remainingDistanceMeters;
+        progressPercentage = (distanceElapsed / totalDistanceMeters) * 100;
+      }
+    }
+
+    if (progressPercentage !== null) {
+      const clamped = Math.max(0, Math.min(100, progressPercentage));
+      this.zone?.run(() => {
+        this.deliveryProgress = clamped;
+        this.cdref?.detectChanges();
+      });
     }
   }
 

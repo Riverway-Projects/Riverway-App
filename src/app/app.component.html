@@ -1,5 +1,6 @@
 <ion-app>
   <ion-router-outlet *ngIf="checkDataAvailable == true"></ion-router-outlet>
+  <ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>
 </ion-app>
 
 <div class="new-session">

@@ -32,9 +32,9 @@ export class ApiService {
     ).pipe(
       tap( // Log the result or error
         (data: any) => {
-          if(data.data?.upgradedToFree) {
-            window.location.reload();
-          }
+          // if(data.data?.upgradedToFree) {
+          //   window.location.reload();
+          // }
           console.log(data)
         },
         error => {
@@ -207,6 +207,19 @@ export class ApiService {
       )
     );
   }
+
+  getSubscription(){
+    let url = this.util.getTrackerApiSocketUrl(`payment/subscription`);
+    return this._http.get(url, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => console.log('getSubscription', data),
+        error => this.error('getSubscription', error)
+      )
+    );
+  }
+  
   createMultipleEvents() {
     let obj: any = this.appContext.newEvent;
     return this._http.post(

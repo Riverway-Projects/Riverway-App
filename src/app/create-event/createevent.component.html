@@ -72,14 +72,51 @@
                   <mat-form-field class="username w-100">
                     <!-- <mat-label>User Name</mat-label> -->
                     <input matInput placeholder="Enter Name" autofocus [(ngModel)]="appContext.newEvent.username"
-                      name="appContext.newEvent.username" maxlength="32" /><!-- required -->
+                      minlength="3" maxlength="32"
+                      name="username"
+                      #username="ngModel"
+                      required />
+                      <mat-error *ngIf="username.touched && username.errors?.['required']">
+                        User name is required
+                      </mat-error>
+                      
+                      <mat-error *ngIf="username.touched && username.errors?.['minlength']">
+                        Minimum 3 characters required
+                      </mat-error>
+                      
+                      <mat-hint align="end">
+                        {{ username.value?.length || 0 }} / 32
+                      </mat-hint>
+                      
+                      <div *ngIf="username.value?.length === 32" class="text-warning">
+                        Maximum 32 characters reached
+                      </div>
                   </mat-form-field>
                 </div>
                 <div class="username col-12"   *ngIf="(appContext?.eventData?.eventCreatorName != undefined && appContext.currentUser) || (appContext?.eventData?.eventCreatorName == undefined)">
                   <mat-form-field class="username w-100">
                     <!-- <mat-label>User Name</mat-label> -->
                     <input  matInput placeholder="Enter Group Title" autofocus [(ngModel)]="appContext.newEvent.roomname"
-                      name="appContext.newEvent.roomname" maxlength="32" /><!-- required -->
+                      minlength="3" maxlength="32"
+                      name="eventname"
+                      #eventname="ngModel"
+                      required
+                       />
+                      <mat-error *ngIf="eventname.touched && eventname.errors?.['required']">
+                        Event name is required
+                      </mat-error>
+                      
+                      <mat-error *ngIf="eventname.touched && eventname.errors?.['minlength']">
+                        Minimum 3 characters required
+                      </mat-error>
+                      
+                      <mat-hint align="end">
+                        {{ eventname.value?.length || 0 }} / 32
+                      </mat-hint>
+                      
+                      <div *ngIf="eventname.value?.length === 32" class="text-warning">
+                        Maximum 32 characters reached
+                      </div>
                   </mat-form-field>
                 </div>
                 <!-- <div class="roomname col-12">
@@ -97,10 +134,25 @@
                 </button> -->
                   <!-- Group -->
                   <!-- <h1>{{appContext?.eventData?.eventCreatorName}}</h1> -->
-                <button *ngIf="appContext?.currentUser?.userName == undefined && appContext?.eventData?.eventCreatorName == undefined" (click)="create();" [disabled]="!appContext.newEvent.roomname  || !appContext.newEvent.username || disableSubmit"
+                <button *ngIf="appContext?.currentUser?.userName == undefined && appContext?.eventData?.eventCreatorName == undefined" (click)="create();"
+                [disabled]="
+                !appContext.newEvent?.username ||
+                appContext.newEvent.username.length < 3 ||
+                appContext.newEvent.username.length > 32 ||
+            
+                !appContext.newEvent?.roomname ||
+                appContext.newEvent.roomname.length < 3 ||
+                appContext.newEvent.roomname.length > 32 ||          
+                disableSubmit
+              "
                   class="text-white ml-3 mr-1 custom-button tiny primary">Submit
                 </button>
-                <button *ngIf="appContext?.currentUser?.userName" (click)="createMultipleEvents();" [disabled]="!appContext.newEvent.roomname || disableSubmit"
+                <button *ngIf="appContext?.currentUser?.userName" (click)="createMultipleEvents();" 
+                [disabled]="!appContext.newEvent?.roomname ||
+                appContext.newEvent.roomname.length < 3 ||
+                appContext.newEvent.roomname.length > 32 ||
+                disableSubmit
+              "
                   class="text-white ml-3 mr-1 custom-button tiny primary" >Submit
                   </button>
                 <!-- Group -->
@@ -267,4 +319,5 @@
       </div>
     </div>
   </div>
+  <ngx-loading [show]="disableSubmit" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>
 </p-dialog>

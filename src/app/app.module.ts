@@ -181,7 +181,9 @@ class MyErrorHandler implements ErrorHandler {
 }
 
 FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
-
+const params = new URLSearchParams(window.location.search);
+const ots = params.get('ots');
+const disableGoogleLogin = !!ots;
 @NgModule({
   declarations: [
     AppComponent,
@@ -388,17 +390,24 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     {
       provide: 'SocialAuthServiceConfig',
       useValue: {
-        autoLogin: false,
-        providers: [
-          {
-            id: GoogleLoginProvider.PROVIDER_ID,
-            provider: new GoogleLoginProvider(environment.googleClientId, {
-              use_fedcm_for_prompt: true   // 👈 enable FedCM here
-            } as any
-            )
-          }
-        ]
-      } as SocialAuthServiceConfig
+        autoLogin: !disableGoogleLogin,
+        providers: disableGoogleLogin
+          ? [] // 🔴 remove google provider completely
+          : [
+              {
+                id: GoogleLoginProvider.PROVIDER_ID,
+                provider: new GoogleLoginProvider(
+                  environment.googleClientId,
+                  {
+                    use_fedcm_for_prompt: false
+                  } as any
+                )
+              }
+            ],
+        onError: (err) => {
+          console.error('Google Auth Error:', err);
+        }
+      } as SocialAuthServiceConfig,
     }
   ],
   bootstrap: [AppComponent],
