@@ -1127,6 +1127,40 @@ export class DeliveryCustomerViewComponent implements OnInit {
     return parts.join(" ");
   }
 
+  // private formatDistanceMeters(distanceInMeters: number): string {
+  //   if (!Number.isFinite(distanceInMeters) || distanceInMeters < 0) {
+  //     return "";
+  //   }
+
+  //   if (distanceInMeters < 1000) {
+  //     return `${Math.round(distanceInMeters)} m`;
+  //   }
+
+  //   return `${(distanceInMeters / 1000).toFixed(1)} km`;
+  // }
+
+  getFormattedDeliverySummary(): string {
+    const duration = Number(this.distanceData?.Duration);
+    // const totalDuation = Number(this.distanceData?.totalDuration);
+    // const distance = Number(this.distanceData?.Distance);
+    // const totalDistance = Number(this.distanceData?.totalDistance);
+
+    let durationText = "";
+    if (Number.isFinite(duration) && duration >= 0) {
+      durationText = this.formatTime(duration);
+    }
+
+    // let distanceText = "";
+    // if (Number.isFinite(distance) && distance >= 0) {
+    //   distanceText = this.formatDistanceMeters(distance);
+    //   if (Number.isFinite(totalDistance) && totalDistance >= 0) {
+    //     distanceText = `${distanceText} / ${this.formatDistanceMeters(totalDistance)}`;
+    //   }
+    // }
+
+    return durationText
+  }
+
   getTaskData() {
     let url1 = (this.pLocation as any).location.href;
     let ots1 = url1.split("=")[1];
@@ -2069,55 +2103,80 @@ export class DeliveryCustomerViewComponent implements OnInit {
   }
 
   calculateDeliveryProgress(progressData) {
-    console.log('[debug] ', progressData);
-    
-    // Helper function to parse duration string to minutes
-    const parseDuration = (durationStr: string): number => {
-      if (!durationStr) return 0;
-      const hoursMatch = durationStr.match(/(\d+)\s*h/);
-      const minutesMatch = durationStr.match(/(\d+)\s*min/);
-      const hours = hoursMatch ? parseInt(hoursMatch[1]) : 0;
-      const minutes = minutesMatch ? parseInt(minutesMatch[1]) : 0;
-      return (hours * 60) + minutes;
+    if (!progressData) {
+      return;
+    }
+
+    const toSeconds = (value: any): number => {
+      if (typeof value === "number" && Number.isFinite(value)) {
+        return value;
+      }
+      if (typeof value !== "string") {
+        return 0;
+      }
+
+      const numeric = Number(value);
+      if (Number.isFinite(numeric)) {
+        return numeric;
+      }
+
+      const hoursMatch = value.match(/(\d+)\s*h/);
+      const minutesMatch = value.match(/(\d+)\s*min/);
+      const secondsMatch = value.match(/(\d+)\s*s/);
+      const hours = hoursMatch ? parseInt(hoursMatch[1], 10) : 0;
+      const minutes = minutesMatch ? parseInt(minutesMatch[1], 10) : 0;
+      const seconds = secondsMatch ? parseInt(secondsMatch[1], 10) : 0;
+      return hours * 3600 + minutes * 60 + seconds;
     };
 
-    // Helper function to parse distance string to meters
-    const parseDistance = (distanceStr: string): number => {
-      if (!distanceStr) return 0;
-      const kmMatch = distanceStr.match(/([\d.]+)\s*km/);
-      const mMatch = distanceStr.match(/(\d+)\s*m/);
+    const toMeters = (value: any): number => {
+      if (typeof value === "number" && Number.isFinite(value)) {
+        return value;
+      }
+      if (typeof value !== "string") {
+        return 0;
+      }
+
+      const numeric = Number(value);
+      if (Number.isFinite(numeric)) {
+        return numeric;
+      }
+
+      const kmMatch = value.match(/([\d.]+)\s*km/i);
+      const mMatch = value.match(/([\d.]+)\s*m/i);
       if (kmMatch) {
         return parseFloat(kmMatch[1]) * 1000;
-      } else if (mMatch) {
-        return parseInt(mMatch[1]);
+      }
+      if (mMatch) {
+        return parseFloat(mMatch[1]);
       }
       return 0;
     };
-    
-    if (progressData.totalDuration && progressData.Duration !== undefined) {
-      // Parse duration string and calculate progress based on time elapsed
-      // totalDuration is in minutes
-      const remainingDurationMinutes = parseDuration(progressData.Duration);
-      const timeElapsed = progressData.totalDuration - remainingDurationMinutes;
-      const progressPercentage =
-        (timeElapsed / progressData.totalDuration) * 100;
-      this.deliveryProgress = Math.max(0, Math.min(100, progressPercentage));
 
-      console.log('[debug] totalDuration(min):', progressData.totalDuration, 'timeElapsed(min):', timeElapsed, 'remainingDuration(min):', remainingDurationMinutes, 'progressPercentage:', progressPercentage, 'deliveryProgress:', this.deliveryProgress);
-    } else if (
-      progressData.totalDistance &&
-      progressData.Distance !== undefined
-    ) {
-      // Parse distance string and fallback to distance-based calculation
-      // totalDistance is already in meters
-      const remainingDistanceMeters = parseDistance(progressData.Distance);
-      const distanceElapsed =
-        progressData.totalDistance - remainingDistanceMeters;
-      const progressPercentage =
-        (distanceElapsed / progressData.totalDistance) * 100;
-      this.deliveryProgress = Math.max(0, Math.min(100, progressPercentage));
-      
-      console.log('[debug] totalDistance(m):', progressData.totalDistance, 'distanceElapsed(m):', distanceElapsed, 'remainingDistance(m):', remainingDistanceMeters, 'progressPercentage:', progressPercentage, 'deliveryProgress:', this.deliveryProgress);
+    let progressPercentage: number | null = null;
+
+    const totalDurationSeconds = toSeconds(progressData.totalDuration);
+    const remainingDurationSeconds = toSeconds(progressData.Duration);
+    if (totalDurationSeconds > 0 && remainingDurationSeconds >= 0) {
+      const timeElapsed = totalDurationSeconds - remainingDurationSeconds;
+      progressPercentage = (timeElapsed / totalDurationSeconds) * 100;
+    }
+
+    if (progressPercentage === null) {
+      const totalDistanceMeters = toMeters(progressData.totalDistance);
+      const remainingDistanceMeters = toMeters(progressData.Distance);
+      if (totalDistanceMeters > 0 && remainingDistanceMeters >= 0) {
+        const distanceElapsed = totalDistanceMeters - remainingDistanceMeters;
+        progressPercentage = (distanceElapsed / totalDistanceMeters) * 100;
+      }
+    }
+
+    if (progressPercentage !== null) {
+      const clamped = Math.max(0, Math.min(100, progressPercentage));
+      this.zone?.run(() => {
+        this.deliveryProgress = clamped;
+        this.cdref?.detectChanges();
+      });
     }
   }
 
