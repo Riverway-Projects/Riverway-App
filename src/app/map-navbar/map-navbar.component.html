@@ -33,12 +33,12 @@
                     <li class="member_inf">
                       <a href="javascript:void(0)" title="">
                         <span class="member_img">
-                          <img id="userimg" (click)="panUser(userObj.userUUID, $event)" alt="Default User pic"
-                            [src]="userObj.userimg ? getBackground(userObj.userimg) : 'assets/img/user-prof-pic.png'">
+                          <img id="userimg" (click)="panUser(userObj?.userUUID, $event)" alt="Default User pic"
+                            [src]="userListData[userObj?.userUUID]?.userProfile ? getBackground(userListData[userObj?.userUUID]?.userProfile) : 'assets/img/user-prof-pic.png'">
                         </span>
-                        <span class="memebr-title" id="memebr-title" (click)="panUser(userObj.userUUID, $event)">{{
-                          userObj.userName
-                          || userObj.userUUID }}</span>
+                        <span class="memebr-title" id="memebr-title" (click)="panUser(userObj?.userUUID, $event)">{{
+                          this.userListData[userObj?.userUUID]?.userName
+                          || userObj?.userUUID }}</span>
                       </a>
                     </li>
                     <!-- <li>
@@ -253,17 +253,17 @@
               <h3>Group Members</h3>
             </div>
             <div id="team_find_list">
-              <div *ngFor="let item of usersList | keyvalue | filter : searchText;  index as i" class="list_row">
+              <div *ngFor="let item of userListData | keyvalue | filter : searchText;  index as i" class="list_row">
                 <!-- | filter : searchText; -->
                 <a (click)="panUser(item.value.userUUID, $event)">
                   <div class="userlist_dropdown">
                     <div class="userPic_name" (click)="setMarkersPos(item)">
                       <span class="user_pic">
                         <img alt="Default User pic"
-                          [src]="item.value.userimg ? getBackground(item.value.userimg) : 'assets/img/user-prof-pic.png'" />
+                          [src]="item.value.userProfile ? getBackground(item.value.userProfile) : 'assets/img/user-prof-pic.png'" />
                       </span>
                       <h3 title="{{item.value.userUUID}}">{{item.value.userName}} <span
-                          *ngIf="userObj.userUUID == item.value.userUUID">(Me)</span> <mat-icon class="no-location"
+                          *ngIf="userObj?.userUUID == item.value.userUUID">(Me)</span> <mat-icon class="no-location"
                           *ngIf="item?.value?.lastLocation == undefined"> location_off</mat-icon><span
                           (click)="panUser(item.value.userUUID, $event, true)"
                           class="userlist-message {{item.value.uniqName}}"></span>
@@ -274,12 +274,12 @@
                       <span class="message" style="display: none;"><i class="fa fa-comment"></i></span>
                       <span class="phone" style="display: none;"><i class="fa fa-phone"></i></span>
                       <span class="video" style="display: none;"><i class="fa fa-video-camera"></i></span>
-                      <span *ngIf="userObj.userUUID !== item.value.userUUID" style="display: none;"
+                      <span *ngIf="userObj?.userUUID !== item.value.userUUID" style="display: none;"
                         (click)="removeUserFromEvent(item.value.userUUID)"><i class="fa fa-trash"></i></span>
                     </div>
                   </div>
 
-                  <span class="actions" *ngIf="item.value.userUUID != userObj.userUUID">
+                  <span class="actions" *ngIf="item.value.userUUID != userObj?.userUUID">
                     <!-- *ngIf="item.value.userUUID!=userObj.userUUID" -->
                     <!-- (click)="makeRTC(item.value.userUUID, 'audio')" -->
                     <a (click)="comingSoonPopup()" class="action-thumb"><img src="../../assets/img/phone-call.svg"
@@ -291,7 +291,7 @@
                     <a (click)="comingSoonPopup()" class="action-thumb"><img src="../../assets/img/chat_orange.png"
                         alt=""></a>
                     <!-- (click)="removeUserFromEvent(item.value.userUUID)" -->
-                    <span *ngIf="userObj.userUUID !== item.value.userUUID" (click)="comingSoonPopup()"><i
+                    <span *ngIf="userObj?.userUUID !== item.value.userUUID" (click)="comingSoonPopup()"><i
                         class="fa fa-trash"></i></span>
                   </span>
                 </a>

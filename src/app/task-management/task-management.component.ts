@@ -110,6 +110,7 @@ usersLoaded = false;
 
 highlightTaskId: string | null = null;
   isLocationDenied: boolean;
+  dismissedRejectedIds = new Set<string>();
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
     private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService,
@@ -287,51 +288,7 @@ highlightTaskId: string | null = null;
        this._event.userEventsSubscribe(udata);
       // this.trackerEventLocation.userEventsSubscribe(udata);
         if(this._appContext?.eventData?.eventCreator == users?.data[i]?.userUUID){
-          // this.mapsAPILoader.load().then(() => {
-          //   if ('geolocation' in navigator) {
-          //     navigator.geolocation.getCurrentPosition((position) => {
-          //     this._logger.info("UI","task-management getCurrentPosition",position);
-              
-          //       const OFFSET = 0.1;
-          //       const bounds = new google.maps.LatLngBounds(
-          //         new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
-          //         new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
-          //       );
-          //       this.autocompleteOptions = {
-          //         location: new google.maps.LatLng(
-          //             position?.coords?.latitude,
-          //             position?.coords?.longitude
-          //         ),
-          //         radius: 60000, // 60 km bias toward user's location
-          //         bounds: bounds,
-          //         strictBounds: false, // Bias results without strict restrictions
-          //         // types: ["geocode"], // Prioritize addresses and places
-          //       // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
-          //       }
-          //     })
-          //     };
-      
-          //     })
-          //get nearest places with user allowed or denied location
-// this.mapsAPILoader.load().then(() => {
-//   if ("geolocation" in navigator) {
-//     navigator.geolocation.getCurrentPosition(
-//       (position) => {
-//         // ✅ User allowed location
-//         this.initializeLocation(position.coords.latitude, position.coords.longitude);
-    
-   
-//       },
-//       (error) => {
-//         console.warn("User denied location — getting IP-based location...");
-//         this.getLocationFromIP(''); // 🧠 Dynamic fallback
-//       },
-//       { timeout: 7000 }
-//     );
-//   } else {
-//     this.getLocationFromIP('');
-//   }
-// });
+
 
         }else{
           let taskri = users?.data[i];
@@ -346,13 +303,13 @@ highlightTaskId: string | null = null;
       // console.log(this.taskallUsersData,"report all users");
       
       }
-      this.selectedTaskForm.get('selectedStatus').setValue(this.taskStatus[0]);
+      // this.selectedTaskForm.get('selectedStatus').setValue(this.taskStatus[0]);
       if(type === 'global'){
-        this.assignTaskForm.get('selectGroup').setValue(data);
+        // this.assignTaskForm.get('selectGroup').setValue(data);
         this.globalallUsersData = user;
         this.taskallUsersData = user;
       }else{
-        this.gloabalGroupControl.setValue(data);
+        // this.gloabalGroupControl.setValue(data);
         this.globalallUsersData = user;
         this.taskallUsersData = user;
         console.log(this.taskallUsersData,"taskallUsersData");
@@ -362,9 +319,7 @@ highlightTaskId: string | null = null;
       
       
       })
-      setTimeout(()=>{
-        this.refreshCurrentTabData();
-      },1000)
+ 
      
   }
   ngOnDestroy() {
@@ -475,9 +430,15 @@ getUserNameByTaskerId(taskerId: string): string {
 
 
 
-closeRejectedList(item: any) {
-  this.rejectedDataView = this.rejectedDataView
-    .filter(t => t.taskId !== item.taskId);
+// closeRejectedList(item: any) {
+//   this.rejectedDataView = this.rejectedDataView
+//     .filter(t => t.taskId !== item.taskId);
+// }
+closeRejectedList(item) {
+  this.dismissedRejectedIds ??= new Set();
+  this.dismissedRejectedIds.add(item.taskId);
+  this.rejectedDataView = this.rejectedDataView.filter(t => t.taskId !== item.taskId);
+  // this.rejectedDataView = [...this.rejectedData];
 }
 scrollToTask(item: any) {
   this.createTaskShow = false;
@@ -1662,6 +1623,7 @@ getaddressdetails(){
   }
 
   allTaskDetails(data){
+    console.log(this.currentTabIndex,"this.currentTabIndex get all")
     this._logger.info("UI","task-management getAllTaskData Req Input",data);
   this._api.getAllTaskData(this.eventData?.eventUUID,0).subscribe((res:any)=>{
     this._logger.info("UI","task-management getAllTaskData 0",res);
@@ -1674,51 +1636,103 @@ getaddressdetails(){
     this._logger.info("UI","task-management getAllTaskData 1",res);
     console.log(res,"All tasks details");
     this.acceptedData = res?.data;
+    if (this.currentTabIndex == 1) this.allTaskData = this.acceptedData;
   })
   this._api.getAllTaskData(this.eventData?.eventUUID,2).subscribe((res:any)=>{
     this._logger.info("UI","task-management getAllTaskData 2",res);
     console.log(res,"All tasks details");
     this.completedData = res?.data;
+    if (this.currentTabIndex == 3) this.allTaskData = this.completedData;
   })
   this._api.getAllTaskData(this.eventData?.eventUUID,3).subscribe((res:any)=>{
     this._logger.info("UI","task-management getAllTaskData 3",res);
     console.log(res,"All tasks details");
     this.inProgressData = res?.data;
+    if (this.currentTabIndex == 2) this.allTaskData = this.inProgressData;
   })
   this._api.getAllTaskData(this.eventData?.eventUUID,-1).subscribe((res:any)=>{
     this._logger.info("UI","task-management getAllTaskData 3",res);
     console.log(res,"All tasks details");
     this.unassignData = res?.data;
+    if (this.currentTabIndex == 4) this.allTaskData = this.unassignData;
   })
-  this._api.getAllTaskData(this.eventData?.eventUUID,-2).subscribe((res:any)=>{
-    this._logger.info("UI","task-management getAllTaskData -1",res);
-    console.log(res,"All tasks details");
-    //rejected list start
+  // this._api.getAllTaskData(this.eventData?.eventUUID,-2).subscribe((res:any)=>{
+  //   this._logger.info("UI","task-management getAllTaskData -1",res);
+  //   console.log(res,"All tasks details");
+  //   //rejected list start
+  //   const rejectedTasks = Array.isArray(res?.data) ? res.data : [];
+  //   this.rejectedData = rejectedTasks.map(task => ({
+  //     ...task,
+  //     userName: this.getUserNameByTaskerId(task.taskerId),
+  //     source: 'api'
+  //   }));
+  //   this.rejectedDataView = [...this.rejectedData];
+  //   this.showRejectedTaskList = this.rejectedData.length > 0;
+  //      // 🔔 PLAY SOUND if ONE or MORE records
+  //   if (this.rejectedData.length > 0) {
+  //     this.playNotificationSound();
+  //   }
+  //   this._logger.info("Task Management Component Rejected Task", "Rejected tasks processed", {
+  //     eventUUID: this.eventData?.eventUUID,
+  //     rejectedCount: this.rejectedData.length,
+  //     rejectedTasks: this.rejectedData
+  //   });
+  //   console.log('✅ Rejected tasks with usernames:', this.rejectedData);
+  //   //rejected list end
+
+  // })
+  this._api.getAllTaskData(this.eventData?.eventUUID, -2).subscribe((res: any) => {
+    this._logger.info("UI", "task-management getAllTaskData -1", res);
+  this.rejectedData = res?.data;
     const rejectedTasks = Array.isArray(res?.data) ? res.data : [];
-    this.rejectedData = rejectedTasks.map(task => ({
-      ...task,
-      userName: this.getUserNameByTaskerId(task.taskerId),
-      source: 'api'
-    }));
-    this.rejectedDataView = [...this.rejectedData];
+  
+    // ✅ Existing IDs (already in UI)
+    const existingIds = new Set(this.rejectedDataView.map(t => t.taskId));
+  
+    // ✅ Dismissed IDs (closed by user)
+    const dismissedIds = this.dismissedRejectedIds || new Set();
+  
+    let hasNew = false;
+  
+    rejectedTasks.forEach(task => {
+  
+      // ❌ Skip if user already closed this task
+      if (dismissedIds.has(task.taskId)) {
+        return;
+      }
+  
+      // ✅ Add only if not already present
+      if (!existingIds.has(task.taskId)) {
+        this.rejectedDataView.unshift({
+          ...task,
+          userName: this.getUserNameByTaskerId(task.taskerId),
+          source: 'api'
+        });
+  
+        hasNew = true;
+      }
+    });
+  
+    // ✅ Update view
+    // this.rejectedDataView = [...this.rejectedData];
+    if (this.currentTabIndex == 5) this.allTaskData = this.rejectedData;
     this.showRejectedTaskList = this.rejectedData.length > 0;
-       // 🔔 PLAY SOUND if ONE or MORE records
-    if (this.rejectedData.length > 0) {
+  
+    // 🔔 Play sound ONLY if new tasks came
+    if (hasNew) {
       this.playNotificationSound();
     }
-    this._logger.info("Task Management Component Rejected Task", "Rejected tasks processed", {
-      eventUUID: this.eventData?.eventUUID,
-      rejectedCount: this.rejectedData.length,
-      rejectedTasks: this.rejectedData
+  
+    this._logger.info("Rejected Task Update", "Processed with dismissed + existing check", {
+      total: this.rejectedData.length,
+      hasNew
     });
-    console.log('✅ Rejected tasks with usernames:', this.rejectedData);
-    //rejected list end
-
-  })
+  });
   this._api.getAllTaskData(this.eventData?.eventUUID,4).subscribe((res:any)=>{
     this._logger.info("UI","task-management getAllTaskData 4",res);
     console.log(res,"All tasks details");
     this.canceledData = res?.data;
+    if (this.currentTabIndex == 6) this.allTaskData = this.canceledData;
   })
 
 

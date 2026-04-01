@@ -463,8 +463,8 @@
                   <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && i?.userInfoShow" class="profile_head "
                     style="margin-top: 0px;width:100px;">
                     <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event,i)"
-                      (keyup)="handleKeyUp($event)" type="text" class="profile_name profile_name_pos" minlength="1"
-                      maxlength="20">
+                      (keyup)="handleKeyUp($event)" type="text" class="profile_name profile_name_pos" minlength="3"
+                      maxlength="32">
                   </div>
                   <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && !i?.userInfoShow"
                     (click)="userInfoShowFun(i,ind)" class="profile_head user-name"
@@ -830,7 +830,7 @@
                 <div class="phone_holder">
                   <span class="mobile_label re_edit_phone"></span>
                   <div>
-                    <a class="editMobile" href="javascript:void(0)">Mobile: {{i?.usermobile ? i?.usermobile:'NA'}}</a>
+                    <a class="editMobile" href="javascript:void(0)">Mobile: {{i?.phoneNumber ? i?.phoneNumber:'NA'}}</a>
                   </div>
                 </div>
 
@@ -1454,7 +1454,7 @@
 </agm-map> -->
   <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
-  <map-navbar *ngIf="userListData?.length > 0" (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData" [mapnavloc]="currentPosition"
+  <map-navbar  (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="navUsersList" [mapnavloc]="currentPosition"
     (showAllMarkersEmit)="showAllMarkers()" (configaddressclose)="configaddressclose($event)"></map-navbar>
   <!-- <ng-template #markerContainer></ng-template> -->
   <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->

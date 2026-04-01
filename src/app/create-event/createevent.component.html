@@ -24,7 +24,7 @@
         <mat-card class="card">
 
           <mat-card-header *ngIf="createLoginFlow === 0 && !joinExisting">
-            <mat-card-title>{{appContext?.currentUser ? appContext?.currentUser?.userName:"Your Name"}}</mat-card-title>
+            <mat-card-title class="creater-name">{{appContext?.currentUser ? appContext?.currentUser?.userName:"Your Name"}}</mat-card-title>
             <mat-card-subtitle>
               <!-- Start messaging, video and audio calling your friends. -->
               This what user will see you as.

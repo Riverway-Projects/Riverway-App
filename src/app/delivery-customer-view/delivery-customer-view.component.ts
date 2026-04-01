@@ -1128,6 +1128,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
   }
 
   getTaskData() {
+    this.showcontentfornewaddress = "";
+    this.distanceData = null;
+    this.polylinePath = null;
+    this.newmarker = null;
     let url1 = (this.pLocation as any).location.href;
     let ots1 = url1.split("=")[1];
     // console.log(url,ots,"url")
