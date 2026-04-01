@@ -1727,7 +1727,7 @@ closeRejectedList(item:any) {
       return;
     }
     
-    this._api.getAllTaskData(this.eventData?.eventUUID, -1).subscribe((res: any) => {
+    this._api.getAllTaskData(this.eventData?.eventUUID, -2).subscribe((res: any) => {
         const rejected = Array.isArray(res?.data) ? res.data : [];
           // 📥 API response received
       this._logger.info(
