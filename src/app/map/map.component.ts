@@ -1024,8 +1024,9 @@ this.navUsersList = { ...this.navUsersList };
         if(res?.userUUID == this.userListData[i]?.userUUID){
             this.userListData[i].userName = res?.userName ? res?.userName:this.userListData[i].userName;
             this.userListData[i].userProfile = res?.userProfile ? res?.userProfile:this.userListData[i].userProfile;
-            this.userListData[i].usermobile = res?.usermobile ? res?.usermobile:this.userListData[i].usermobile;
-            this.userListData[i].useremail = res?.useremail ? res?.useremail:this.userListData[i].useremail;
+            this.userListData[i].phoneNumber = res?.phoneNumber ? res?.phoneNumber:this.userListData[i].phoneNumber;
+            this.userListData[i].email = res?.email ? res?.email:this.userListData[i].email;
+            this.navUsersList[res?.userUUID] = this.userListData[i];
          
           }
          }

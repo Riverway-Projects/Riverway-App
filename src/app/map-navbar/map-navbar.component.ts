@@ -1990,6 +1990,10 @@ this.initializeLocation(this.data?.coords?.latitude,this.data?.coords?.longitude
       this.companySettingsForm.controls['comEmail']?.setValue(this.companyDetailsData?.comEmail ? this.companyDetailsData?.comEmail : null);
       this.companySettingsForm.controls['comAddr']?.setValue(this.companyDetailsData?.comAddr ? this.companyDetailsData?.comAddr : null);
       this.croppedImage = this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : "";
+      this.currentAddres['addr'] = this.companyDetailsData?.comAddr ? this.companyDetailsData?.comAddr : null;
+      this.currentAddres['lat'] = this.companyDetailsData?.comLat ? this.companyDetailsData?.comLat : null;
+      this.currentAddres['lon'] = this.companyDetailsData?.comLon ? this.companyDetailsData?.comLon : null;
+      
       // this.companySettingsForm.controls['comLogo']?.setValue(this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : null);
     // },
     // err=>{
@@ -2263,10 +2267,11 @@ imageChangedEvent: any = '';
           console.log("✅ Address updated");
 
         } else {
-          // ➕ ADD
+          if (!this._appContext.configAddress || this._appContext.configAddress?.length == 0) {
           this._appContext.configAddress.unshift(addressObj);
 
           console.log("✅ Address added");
+          }
         }
 
         // ✅ PRIMARY handling (only one true)

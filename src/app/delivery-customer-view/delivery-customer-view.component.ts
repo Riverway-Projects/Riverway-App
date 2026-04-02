@@ -1621,6 +1621,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     this.changeAddress.addr = final;
     this.changeAddress.lat = address.geometry.location.lat();
     this.changeAddress.lon = address.geometry.location.lng();
+    this.customerAddressModel = this.changeAddress.addr;
     console.log(this.changeAddress, "this.changeAddress");
   }
   isiOS() {

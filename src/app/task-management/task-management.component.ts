@@ -368,13 +368,22 @@ highlightTaskId: string | null = null;
       console.log(this.canceledData,"this.canceledData");
       this.allTaskData = this.canceledData;
     }
-    if (index === 4) {
+    
+    if (index == 4) {
       delete this.userFilter?.taskerId;
       // this.userFilter['prevTaskerId'] = '';
     } 
     else {
       // delete this.userFilter['prevTaskerId'];
+      if(index == 6){
+        this.userFilter['prevTasker'] = '';
+        delete this.userFilter['taskerId'];
+      }else{
+
+     
       this.userFilter['taskerId'] = '';
+      delete this.userFilter['prevTasker'];
+    }
     }
   
   }
@@ -1026,8 +1035,8 @@ getaddressdetails(){
       if(res?.room === "event"){
         if(this.currentTabIndex == 0){
           if(res?.cTaskStatus == 0){
-            for(let i = 0;this.assignedData?.length;i++){
-              if(this.assignedData[i]['taskId'] == res?.taskId){
+            for(let i = 0;i < this.assignedData?.length;i++){
+              if(this.assignedData[i]?.taskId == res?.taskId){
                 this.assignedData[i]['taskStatus'] = "-1";
                 // const isoString = new Date().toISOString();
                 // const utcTimestamp = new Date(isoString).getTime();
@@ -1036,7 +1045,6 @@ getaddressdetails(){
                 this.assignedData[i]['prevTasker'] = res?.taskerId;
                 this.unassignData.push(this.assignedData[i]);
                 this.assignedData.splice(i,1);
-                
               }
             }
             
@@ -1044,8 +1052,8 @@ getaddressdetails(){
         }
         if(this.currentTabIndex == 1){
           if(res?.cTaskStatus == 1){
-            for(let i = 0;this.acceptedData?.length;i++){
-              if(this.acceptedData[i]['taskId'] == res?.taskId){
+            for(let i = 0;i < this.acceptedData?.length;i++){
+              if(this.acceptedData[i]?.taskId == res?.taskId){
                 this.acceptedData[i]['taskStatus'] = "-1";
                 // const isoString = new Date().toISOString();
                 // const utcTimestamp = new Date(isoString).getTime();
@@ -1060,25 +1068,76 @@ getaddressdetails(){
           }
         }
         
-        if(this.currentTabIndex == 5){
-          if(res?.cTaskStatus == -2){
-            for(let i = 0;this.rejectedData?.length;i++){
-              if(this.rejectedData[i]['taskId'] == res?.taskId){
+        if (this.currentTabIndex == 5) {
+
+          if (res?.cTaskStatus == -2) {
+        
+            for (let i = 0; i < this.rejectedData?.length; i++) {
+        
+              if (this.rejectedData[i]?.taskId == res?.taskId) {
+        
                 this.rejectedData[i]['taskStatus'] = "-1";
-                // const isoString = new Date().toISOString();
-                // const utcTimestamp = new Date(isoString).getTime();
                 this.rejectedData[i]['taskClosedTime'] = res?.taskClosedTime;
                 this.rejectedData[i]['updatedAt'] = res?.updatedAt;
+        
                 this.unassignData.push(this.rejectedData[i]);
-                this.rejectedData.splice(i,1);
-                
+        
+                this.rejectedData.splice(i, 1);
+        
+                break; // ✅ IMPORTANT (stop loop after match)
               }
             }
-            
+        
+            // ✅ Update view array
+            if (this.rejectedDataView?.length) {
+        
+              const index1 = this.rejectedDataView.findIndex(
+                item => item?.taskId === res?.taskId
+              );
+        
+              if (index1 !== -1) {
+                this.rejectedDataView.splice(index1, 1);
+              }
+            }
           }
         }
       }
     })
+    this._event.taskReassigned().subscribe((res: any) => {
+
+      if (res?.room === "event") {
+    
+        // ✅ Find index safely
+        const index = this.unassignData.findIndex(
+          item => item?.taskId === res?.taskId
+        );
+    
+        if (index !== -1) {
+    
+          const item = this.unassignData[index];
+    
+          item.taskStatus = "-1";
+          item.taskClosedTime = res?.taskClosedTime;
+          item.updatedAt = res?.updatedAt;
+    
+          // ✅ Remove from list
+          this.unassignData.splice(index, 1);
+        }
+    
+        // ✅ Remove from rejected view
+        if (this.rejectedDataView?.length) {
+    
+          const index1 = this.rejectedDataView.findIndex(
+            item => item?.taskId === res?.taskId
+          );
+    
+          if (index1 !== -1) {
+            this.rejectedDataView.splice(index1, 1);
+          }
+        }
+      }
+    });
+    
     this._event.taskStatusUpdated().subscribe((res:any)=>{
       this._logger.info("UI","task-management taskStatusUpdated event",res);
       console.log(res,"reciving res task update");
@@ -1130,8 +1189,8 @@ getaddressdetails(){
 
       if(res?.room == "event"){
         if(res?.taskStatus == 1){
-          for(let i = 0;this.assignedData?.length;i++){
-            if(this.assignedData[i]['taskId'] == res?.taskId){
+          for(let i = 0;i < this.assignedData?.length;i++){
+            if(this.assignedData[i]?.taskId == res?.taskId){
               this.assignedData[i]['taskStatus'] = "1";
               // const isoString = new Date().toISOString();
               // const utcTimestamp = new Date(isoString).getTime();
@@ -1145,8 +1204,8 @@ getaddressdetails(){
           
         }
         if(res?.taskStatus == 2){
-          for(let i = 0;this.inProgressData?.length;i++){
-            if(this.inProgressData[i]['taskId'] == res?.taskId){
+          for(let i = 0;i < this.inProgressData?.length;i++){
+            if(this.inProgressData[i]?.taskId == res?.taskId){
               this.inProgressData[i]['taskStatus'] = "2";
               // const isoString = new Date().toISOString();
               // const utcTimestamp = new Date(isoString).getTime();
@@ -1159,8 +1218,8 @@ getaddressdetails(){
           }
         }
         if(res?.taskStatus == 3){
-          for(let i = 0;this.acceptedData?.length;i++){
-            if(this.acceptedData[i]['taskId'] == res?.taskId){
+          for(let i = 0;i < this.acceptedData?.length;i++){
+            if(this.acceptedData[i]?.taskId == res?.taskId){
               this.acceptedData[i]['taskStatus'] = "3";
               // const isoString = new Date().toISOString();
               // const utcTimestamp = new Date(isoString).getTime();
@@ -1195,7 +1254,7 @@ getaddressdetails(){
 
               // 🔒 DUPLICATE CHECK (API + SOCKET SAFE)
               const exists = this.rejectedData.some(
-                t => t.taskId === rejectedTask.taskId
+                t => t?.taskId === rejectedTask?.taskId
               );
 
               if (!exists) {
@@ -1260,9 +1319,10 @@ getaddressdetails(){
         // }
         if(res?.taskStatus == 4){
           if(this.currentTabIndex == 0){
-            for(let i = 0;this.assignedData?.length;i++){
-              if(this.assignedData[i]['taskId'] == res?.taskId){
+            for(let i = 0;i < this.assignedData?.length;i++){
+              if(this.assignedData[i]?.taskId == res?.taskId){
                 this.assignedData[i]['taskStatus'] = "4";
+                this.assignedData[i]['prevTasker'] = this.assignedData[i]['taskerId'];
                 // const isoString = new Date().toISOString();
                 // const utcTimestamp = new Date(isoString).getTime();
                 this.assignedData[i]['taskClosedTime'] = res?.taskClosedTime;
@@ -1273,9 +1333,10 @@ getaddressdetails(){
             }
           }
           if(this.currentTabIndex == 1){
-            for(let i = 0;this.acceptedData?.length;i++){
-              if(this.acceptedData[i]['taskId'] == res?.taskId){
+            for(let i = 0; i < this.acceptedData?.length;i++){
+              if(this.acceptedData[i]?.taskId == res?.taskId){
                 this.acceptedData[i]['taskStatus'] = "4";
+                this.acceptedData[i]['prevTasker'] = this.acceptedData[i]['taskerId'];
                 // const isoString = new Date().toISOString();
                 // const utcTimestamp = new Date(isoString).getTime();
                 this.acceptedData[i]['taskClosedTime'] = res?.taskClosedTime;
@@ -1287,9 +1348,10 @@ getaddressdetails(){
           }
          
           if(this.currentTabIndex == 2){
-            for(let i = 0;this.inProgressData?.length;i++){
-              if(this.inProgressData[i]['taskId'] == res?.taskId){
+            for(let i = 0;i < this.inProgressData?.length;i++){
+              if(this.inProgressData[i]?.taskId == res?.taskId){
                 this.inProgressData[i]['taskStatus'] = "4";
+                this.inProgressData[i]['prevTasker'] = this.inProgressData[i]['taskerId'];
                 // const isoString = new Date().toISOString();
                 // const utcTimestamp = new Date(isoString).getTime();
                 this.inProgressData[i]['taskClosedTime'] = res?.taskClosedTime;
@@ -1300,9 +1362,10 @@ getaddressdetails(){
             }
           }
           if(this.currentTabIndex == 4){
-            for(let i = 0;this.unassignData?.length;i++){
-              if(this.unassignData[i]['taskId'] == res?.taskId){
+            for(let i = 0;i < this.unassignData?.length;i++){
+              if(this.unassignData[i]?.taskId == res?.taskId){
                 this.unassignData[i]['taskStatus'] = "4";
+                this.unassignData[i]['prevTasker'] = this.unassignData[i]['taskerId'];
                 // const isoString = new Date().toISOString();
                 // const utcTimestamp = new Date(isoString).getTime();
                 // this.rejectedData[i]['taskClosedTime'] = res?.taskClosedTime;
@@ -1333,10 +1396,20 @@ getaddressdetails(){
               if (index !== -1) {
                 // Update status
                 this.rejectedData[index].taskStatus = "4";
+                this.rejectedData[index]['prevTasker'] = this.rejectedData[index]['taskerId'];
                 // Move to canceled array
                 this.canceledData.push(this.rejectedData[index]);
                 // Remove from rejected array
                 this.rejectedData.splice(index, 1);
+              }
+            }
+            if(this.rejectedDataView?.length){
+              const index1 = this.rejectedDataView.findIndex(
+                item => item?.taskId === res?.taskId
+              );
+            
+              if (index1 !== -1) {
+                this.rejectedDataView.splice(index1, 1);
               }
             }
           }
@@ -1783,6 +1856,11 @@ getaddressdetails(){
       addr:task?.pickAddr,
       lat:task?.pickAddrLat,
       lon:task?.pickAddrLon
+    }
+    this.currentAddres = {
+      addr:task?.custAddr,
+      lat:task?.custAddrLat,
+      lon:task?.custAddrLon
     }
     // this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.address == task?.pickAddr); 
     // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
