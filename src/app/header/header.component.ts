@@ -68,7 +68,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   timeUnitControl = new FormControl('minutes');
 
   // Contact information form controls for notifications
-  notificationEmailControl = new FormControl('', [Validators.required, Validators.email]);
+  notificationEmailControl = new FormControl({value: '', disabled: true}, [Validators.required, Validators.email]);
   notificationPhoneControl = new FormControl('', [Validators.pattern(/^[\+]?[1-9][\d]{0,15}$/)]);
 
   userName = ""
@@ -1214,6 +1214,7 @@ timerInterval: any;
 
         sessionStorage.removeItem(distanceKey);
         sessionStorage.removeItem(timeKey);
+        this.closeNotificationDialog();
       },
       error: (error) => {
         // If update fails, try setting new preferences
@@ -1224,6 +1225,7 @@ timerInterval: any;
             // Reload preferences to ensure form stays in sync with saved data
             this.preferencesLoaded = false;
             this.loadNotificationPreferences();
+            this.closeNotificationDialog();
           },
           error: (error) => {
             this.appContext.showSnackBar('error', 'Failed to save notification settings. Please try again.', 3000);

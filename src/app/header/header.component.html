@@ -555,7 +555,7 @@
             <mat-icon matSuffix>email</mat-icon>
           </mat-form-field>
           
-          <mat-form-field class="w-100">
+          <mat-form-field class="w-100 d-none">
             <mat-label>Phone</mat-label>
             <input matInput 
                    type="tel" 
@@ -577,7 +577,8 @@
             </mat-checkbox>
             <mat-form-field class="small-input mt-2" *ngIf="notificationSettings.distanceEnabled">
               <input matInput 
-                     type="number" 
+                     type="number"
+                     min="1"
                      [formControl]="distanceControl"
                      placeholder="1.0">
               <span matSuffix>km</span>
@@ -593,7 +594,8 @@
             <div class="time-inputs mt-2" *ngIf="notificationSettings.timeEnabled">
               <mat-form-field class="small-input">
                 <input matInput 
-                       type="number" 
+                       type="number"
+                       min="1"
                        [formControl]="timeControl"
                        placeholder="10">
               </mat-form-field>
