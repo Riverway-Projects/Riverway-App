@@ -259,10 +259,10 @@ export class SubscriptionComponent implements OnInit {
             console.log(
               res,
               subscriptionId,
-              res?.data?.RPSubId,
+              res?.data?.subscription?.RPSubId,
               "subscription res checking",
             );
-            if (res?.data?.RPSubId == subscriptionId) {
+            if (res?.data?.subscription?.RPSubId == subscriptionId) {
               this.loading = false;
               console.log("✅ Subscription activated via webhook:", res);
               this.successBanner = {
