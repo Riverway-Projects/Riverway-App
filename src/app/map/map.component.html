@@ -637,7 +637,7 @@
                     </div>
                     <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched"
                       class="email_error_message" style="color: red">
-                      <p class="mb-0">{{getErrorEmail()}}</p>
+                      <p class="mb-0 small">{{getErrorEmail()}}</p>
                     </div>
                   </div>
 
@@ -660,7 +660,7 @@
                   </div>
                   <div *ngIf="!otpForm.controls['otp'].valid && otpForm.controls['otp'].touched"
                     class="email_error_message" style="color: red">
-                    <p>{{otpmsg}}</p>
+                    <p class="small">{{otpmsg}}</p>
                   </div>
                 </form>
               </div>
@@ -692,7 +692,7 @@
                     </div>
                     <div *ngIf="!mobileForm.controls['mobile'].valid && mobileForm.controls['mobile'].touched"
                       class="mobile_error_message" style="color: red">
-                      <p class="mb-0">{{getErrorMobile()}}</p>
+                      <p class="mb-0 small">{{getErrorMobile()}}</p>
                     </div>
                     <!-- <button class="mobile_submit">save</button> -->
                   </div>
@@ -716,7 +716,7 @@
                   </div>
                   <div *ngIf="!mobileOtpForm.controls['otp'].valid && mobileOtpForm.controls['otp'].touched"
                     class="email_error_message" style="color: red">
-                    <p>{{otpmsg}}</p>
+                    <p class="small">{{otpmsg}}</p>
                   </div>
                 </form>
               </div>
