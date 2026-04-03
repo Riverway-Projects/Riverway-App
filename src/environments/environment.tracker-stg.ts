@@ -10,7 +10,7 @@ export const environment = {
   loggerSocketURL: "https://tracker-stg-log.riverway.in",
   trackerEventSocketURL: "https://tracker-stg-event.riverway.in",
   locationSocketURL: "https://tracker-stg-loc.riverway.in",
-  lambdaURL:"https://7qyfguegm9.execute-api.ap-south-1.amazonaws.com/qa",
+  lambdaURL:"https://elpi0i63rg.execute-api.ap-south-1.amazonaws.com/sanity",
   iotURL: "https://iot.riverway.in",
   rtcSocketURL: "https://rtctrk.riverway.in",
   conferenceServer: "https://mediat.riverway.in",
