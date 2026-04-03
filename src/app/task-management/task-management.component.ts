@@ -124,7 +124,9 @@ highlightTaskId: string | null = null;
       console.log(this._appContext.eventData,"this._appContext.eventData")
       this.taskAssignForm();
         if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
+          this.loading = true;
           this._api.getAllEvents().subscribe((res:any)=>{
+            this.loading = false;
             this._logger.info("UI","task-management get all events api",res);
             console.log(res,"res all events check")
             this.allEventsData = res?.data;
@@ -142,9 +144,15 @@ highlightTaskId: string | null = null;
             //   localStorage.setItem("trackereventtoken",res['eventData']['token']);
             // })
            
+          },err=>{
+            this.loading = false;
+            this.toastr.error(err?.error?.message)
+            this._logger.error("UI","get all events err task-management comp",err);
           });
         }else{
+          this.loading = true;
           this._api.getAllEvents().subscribe((res:any)=>{
+            this.loading = false;
             this._logger.info("UI","task-management get all events api",res);
             this.allEventsData = res?.data;
             const index = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
@@ -163,6 +171,10 @@ highlightTaskId: string | null = null;
             //   localStorage.setItem("trackereventtoken",res['eventData']['token']);
             // })
            
+          },err=>{
+            this.loading = false;
+            this.toastr.error(err?.error?.message)
+            this._logger.error("UI","get all events err task-management comp",err);
           });
           
          
@@ -898,7 +910,24 @@ companyaddressPopupFun(){
     console.log(data,"event data checking")
     this._logger.info("UI","task-management getAllusersBasedOnEventId request Input",data);
       this._api?.joinEvent(data?.eventUUID).subscribe((res:any)=>{
-        this._logger.info("UI","task-management joinEvent API response",res)
+        const {
+          token,
+          ...safeUserData
+        } = res?.data?.userData || {};
+  
+        const {
+          eventToken,
+          ...safeData
+        } = res?.data || {};
+  
+        const loggerPayload = {
+          ...res,
+          data: {
+            ...safeData,
+            userData: safeUserData
+          }
+        };
+        this._logger.info("UI","task-management joinEvent API response",loggerPayload)
         this._event.disconnectSocketfromclient();
         this.trackerEventLocation.disconnectSocketfromclient();
         console.log(res,"cureent details");
