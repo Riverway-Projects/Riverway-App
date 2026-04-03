@@ -1718,7 +1718,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
 
 
-  closeRejectedTask(task) {
+  closeRejectedList(task) {
 
     // ✅ store dismissed id
     this.dismissedRejectedIds.add(task.taskId);
