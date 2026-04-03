@@ -68,7 +68,7 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   timeUnitControl = new FormControl('minutes');
 
   // Contact information form controls for notifications
-  notificationEmailControl = new FormControl({value: '', disabled: true}, [Validators.required, Validators.email]);
+  notificationEmailControl = new FormControl({value: ''}, [Validators.required, Validators.email]);
   notificationPhoneControl = new FormControl('', [Validators.pattern(/^[\+]?[1-9][\d]{0,15}$/)]);
 
   userName = ""
@@ -437,7 +437,7 @@ timerInterval: any;
       this.type === 'deliverycomp' && this.headerCompanyData?.token) {
 
       // Initialize contact information from the new customer data
-      this.initializeContactInformation();
+      // this.initializeContactInformation();
 
       // Load notification preferences when headerCompanyData becomes available (only once)
       if (!this.preferencesLoaded) {
@@ -963,7 +963,7 @@ timerInterval: any;
     this.showNotificationDialog = true;
 
     // Initialize contact information from existing customer data first
-    this.initializeContactInformation();
+    // this.initializeContactInformation();
 
     // Always try to load preferences if not already loaded and we have a token
     if (!this.preferencesLoaded && this.headerCompanyData?.token) {
@@ -992,34 +992,12 @@ timerInterval: any;
     // Try to get email from various sources
     if (this.headerCompanyData?.task?.custEmail) {
       customerEmail = this.headerCompanyData.task.custEmail;
-    } else if (this.headerCompanyData?.task?.customerEmail) {
-      customerEmail = this.headerCompanyData.task.customerEmail;
-    } else if (this.headerCompanyData?.customer?.email) {
-      customerEmail = this.headerCompanyData.customer.email;
-    } else if (this.headerCompanyData?.custEmail) {
-      customerEmail = this.headerCompanyData.custEmail;
-    } else if (this.headerCompanyData?.email) {
-      customerEmail = this.headerCompanyData.email;
-    } else if (this.appContext?.currentUser?.verifiedemail) {
-      customerEmail = this.appContext.currentUser.verifiedemail;
     }
 
     // Try to get phone from customer data if available
-    if (this.headerCompanyData?.task?.custPhone) {
-      customerPhone = this.headerCompanyData.task.custPhone;
-    } else if (this.headerCompanyData?.task?.custMobile) {
-      customerPhone = this.headerCompanyData.task.custMobile;
-    } else if (this.headerCompanyData?.task?.customerPhone) {
-      customerPhone = this.headerCompanyData.task.customerPhone;
-    } else if (this.headerCompanyData?.customer?.phone) {
-      customerPhone = this.headerCompanyData.customer.phone;
-    } else if (this.headerCompanyData?.custPhone) {
-      customerPhone = this.headerCompanyData.custPhone;
-    } else if (this.headerCompanyData?.custMobile) {
-      customerPhone = this.headerCompanyData.custMobile;
-    } else if (this.headerCompanyData?.phone) {
-      customerPhone = this.headerCompanyData.phone;
-    }
+    if (this.headerCompanyData?.task?.custMob) {
+      customerPhone = this.headerCompanyData.task.custMob;
+    } 
 
     // Set the form controls with existing data
     this.notificationEmailControl.setValue(customerEmail);
@@ -1293,19 +1271,17 @@ timerInterval: any;
       if (preferences.email) {
         this.notificationEmailControl.setValue(preferences.email);
       } else {
-        // If no saved email, use current customer email but don't override if already set
-        if (!this.notificationEmailControl.value) {
-          this.initializeContactInformation();
-        }
+        // If no saved email, fall back to customer data
+        const fallbackEmail = this.headerCompanyData?.task?.custEmail || '';
+        this.notificationEmailControl.setValue(fallbackEmail);
       }
 
       if (preferences.phone) {
         this.notificationPhoneControl.setValue(preferences.phone);
       } else {
-        // If no saved phone, use current customer phone but don't override if already set
-        if (!this.notificationPhoneControl.value) {
-          this.initializeContactInformation();
-        }
+        // If no saved phone, fall back to customer data
+        const fallbackPhone = this.headerCompanyData?.task?.custMob || '';
+        this.notificationPhoneControl.setValue(fallbackPhone);
       }
 
       // Handle distance preferences
