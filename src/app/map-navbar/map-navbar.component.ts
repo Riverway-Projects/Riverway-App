@@ -2250,6 +2250,8 @@ imageChangedEvent: any = '';
         if (!this._appContext.configAddress || this._appContext.configAddress?.length == 0) {
           this._appContext.configAddress = [];
           addressObj['primary'] = "true";
+        }else{
+           addressObj['primary'] = "false";
         }
 
         // ✅ Find existing address
@@ -2267,11 +2269,11 @@ imageChangedEvent: any = '';
           console.log("✅ Address updated");
 
         } else {
-          if (!this._appContext.configAddress || this._appContext.configAddress?.length == 0) {
+          // if (!this._appContext.configAddress || this._appContext.configAddress?.length == 0) {
           this._appContext.configAddress.unshift(addressObj);
 
           console.log("✅ Address added");
-          }
+          // }
         }
 
         // ✅ PRIMARY handling (only one true)

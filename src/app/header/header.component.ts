@@ -463,6 +463,7 @@ timerInterval: any;
     const currentUrl = window.location.href;
     if (
       currentUrl.includes('tracker-dev.riverway.in') ||
+      currentUrl.includes('tracker-sanity.riverway.in') ||
       currentUrl.includes('localhost:4200')
     ) {
       this.showVersion = true;
