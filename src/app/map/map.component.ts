@@ -1644,6 +1644,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       this.navUsersList = {};   
       this.navProcessedUsers.clear();
       this.initializeNavbarData();
+      this.rejectedTaskListFun();
     },
     err=>{
       this._logger.error("UI","getAllUsersForEvent going to some other page come back",err);
