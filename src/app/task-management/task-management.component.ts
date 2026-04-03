@@ -115,11 +115,12 @@ highlightTaskId: string | null = null;
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
     private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService,
     private mapsAPILoader?: MapsAPILoader, public dialog?: MatDialog,private _logger?: LoggerService,
-    private mapService?: MapService,private http?:HttpClient) { }
+    private mapService?: MapService,private http?:HttpClient,private router?:Router) { }
 
   ngOnInit() {
     
     this.paramsSubscription = this.activatedRoute.params.subscribe( params => {
+      this.dismissedRejectedIds.clear();
       console.log(this._appContext.eventData,"this._appContext.eventData")
       this.taskAssignForm();
         if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
@@ -266,6 +267,7 @@ highlightTaskId: string | null = null;
 
   }
   handleVisibilityChange = () => {
+    if (this.router.url.includes('/taskManagement')) {
     if (document.hidden) {
       console.log("🔒 User locked the phone or switched apps");
       
@@ -273,6 +275,7 @@ highlightTaskId: string | null = null;
       console.log("🔒 User un locked the phone or switched apps");
       this.getalltasktabchange();
     }
+  }
   };
   getalltasktabchange(){
     let type = 'taskdata';
@@ -325,6 +328,7 @@ highlightTaskId: string | null = null;
   ngOnDestroy() {
     console.log("Component will be destroyed");
     this.paramsSubscription.unsubscribe();
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
   }
   onTabChange(index: number) {
     this.currentTabIndex = index;
@@ -648,28 +652,100 @@ scrollToTask(item: any) {
     );
   }
   
+  // pickupCurrentLoc() {
+  //   this.loading = true;
+  //   this.mapsAPILoader.load().then(() => {
+  
+  //     // If browser does not support geolocation
+  //     if (!("geolocation" in navigator)) {
+  //       this.isLocationDenied = true;
+  //       this.loading = false;
+  //       return;
+  //     }
+  
+  //     // If already denied earlier, block
+  //     if (this.isLocationDenied) {
+  //       this.loading = false;
+  //       return;
+  //     }
+  
+  //     navigator.geolocation.getCurrentPosition(
+  //       async (pos) => {
+  
+  //         this.isLocationDenied = false; // permission allowed
+  
+  //         const address = await firstValueFrom(
+  //           this.mapService.getGeoLocation({
+  //             lat: pos.coords.latitude,
+  //             lng: pos.coords.longitude
+  //           }).pipe(catchError(() => of('')))
+  //         );
+  
+  //         if (!this.assignTaskForm.get('pickupaddress')?.value) {
+  //           this.pickupCurrentLocation = {
+  //             lat: pos.coords.latitude,
+  //             lon: pos.coords.longitude,
+  //             address
+  //           };
+  
+  //           this.currentAddrespickup = {
+  //             lat: pos.coords.latitude,
+  //             lon: pos.coords.longitude,
+  //             addr: address
+  //           };
+  
+  //           this.assignTaskForm.get('pickupaddress')?.setValue(address);
+  //           this.loading = false;
+  //           this.showPredefined = false;
+  //           this.noAddressFoundpickup = false;
+  //           this.finaladdrshowpickup = false;
+  //         }
+  //       },
+  //       (error) => {
+  //         this.loading = false;
+  //         console.warn('Geolocation error:', error.code);
+  
+  //         if (error.code === error.PERMISSION_DENIED) {
+  //           this.isLocationDenied = true; // 🚫 mark denied
+  //         }
+  //       },
+  //       { enableHighAccuracy: true }
+  //     );
+  
+  //   });
+  // }
   pickupCurrentLoc() {
     this.loading = true;
+  
+    // ⏱ fallback: stop loader if too long
+    const loaderTimeout = setTimeout(() => {
+      if (this.loading) {
+        this.loading = false;
+        console.warn('Location is taking too long');
+        this.toastr?.warning('Fetching location is taking longer than expected');
+      }
+    }, 10000);
+  
     this.mapsAPILoader.load().then(() => {
   
-      // If browser does not support geolocation
-      if (!("geolocation" in navigator)) {
+      // ❌ Geolocation not supported
+      if (!('geolocation' in navigator)) {
         this.isLocationDenied = true;
         this.loading = false;
+        clearTimeout(loaderTimeout);
         return;
       }
   
-      // If already denied earlier, block
+      // ❌ Already denied earlier
       if (this.isLocationDenied) {
         this.loading = false;
+        clearTimeout(loaderTimeout);
         return;
       }
   
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-  
-          this.isLocationDenied = false; // permission allowed
-  
+      // ✅ COMMON FUNCTION (avoid duplicate code)
+      const setPickupLocation = async (pos: GeolocationPosition) => {
+        try {
           const address = await firstValueFrom(
             this.mapService.getGeoLocation({
               lat: pos.coords.latitude,
@@ -677,6 +753,7 @@ scrollToTask(item: any) {
             }).pipe(catchError(() => of('')))
           );
   
+          // Only update if empty
           if (!this.assignTaskForm.get('pickupaddress')?.value) {
             this.pickupCurrentLocation = {
               lat: pos.coords.latitude,
@@ -691,21 +768,54 @@ scrollToTask(item: any) {
             };
   
             this.assignTaskForm.get('pickupaddress')?.setValue(address);
-            this.loading = false;
-            this.showPredefined = false;
-            this.noAddressFoundpickup = false;
-            this.finaladdrshowpickup = false;
           }
+  
+        } catch (err) {
+          console.error('Geo address error:', err);
+        } finally {
+          this.loading = false;
+          clearTimeout(loaderTimeout);
+  
+          this.showPredefined = false;
+          this.noAddressFoundpickup = false;
+          this.finaladdrshowpickup = false;
+        }
+      };
+  
+      // 🚀 1. FAST (cached location)
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          this.isLocationDenied = false;
+          setPickupLocation(pos);
+        },
+        () => {},
+        {
+          enableHighAccuracy: false,   // ⚡ fast
+          maximumAge: 60000,           // use cached (1 min)
+          timeout: 5000
+        }
+      );
+  
+      // 🎯 2. ACCURATE (background update)
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          this.isLocationDenied = false;
+          setPickupLocation(pos);
         },
         (error) => {
-          this.loading = false;
           console.warn('Geolocation error:', error.code);
   
+          this.loading = false;
+          clearTimeout(loaderTimeout);
+  
           if (error.code === error.PERMISSION_DENIED) {
-            this.isLocationDenied = true; // 🚫 mark denied
+            this.isLocationDenied = true;
           }
         },
-        { enableHighAccuracy: true }
+        {
+          enableHighAccuracy: true,  // 🎯 accurate
+          timeout: 10000
+        }
       );
   
     });

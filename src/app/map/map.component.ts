@@ -433,33 +433,6 @@ dismissedRejectedIds = new Set<string>();
 
 
   ngOnInit() {
-      // Dummy rejected tasks for testing UI
-//  this.rejectTaskData = [
-//   {
-//     taskId: '101',
-//     userName: 'Ravi Kumar',
-//     taskStatus: -2,
-//     source: 'socket'
-//   },
-//   {
-//     taskId: '102',
-//     userName: 'Suresh',
-//     taskStatus: -2,
-//     source: 'api'
-//   },
-//   {
-//     taskId: '103',
-//     userName: 'Imran',
-//     taskStatus: -2,
-//     source: 'socket'
-//   },
-//   {
-//     taskId: '104',
-//     userName: 'John',
-//     taskStatus: -2,
-//     source: 'api'
-//   }
-// ];
     this.routerSub = this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
         const currentUrl = this.router.url;
@@ -467,7 +440,7 @@ dismissedRejectedIds = new Set<string>();
         if (currentUrl.startsWith('/tracker') && !nextUrl.startsWith('/tracker')) {
           this.stopTracking(); 
           this._logger.debug("UI", "ngOnDestroy function", { clientFunction: "ngOnDestroy", component: "Map" });
-         
+          document.removeEventListener('visibilitychange', this.handleVisibilityChange);
           this._event.disconnectSocketfromclient();
           this.locservice.disconnectSocketfromclient();
           this.subs.forEach(s => s.unsubscribe());
@@ -475,14 +448,17 @@ dismissedRejectedIds = new Set<string>();
         }
       }
     });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        this.stopTracking();
-      } else {
-        this.trackFromBrowser();
-        this.getAllusers();
-      }
-    });
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
+    // document.addEventListener('visibilitychange', () => {
+    //   if (this.router.url.includes('/tracker')) { 
+    //   if (document.hidden) {
+    //     this.stopTracking();
+    //   } else {
+    //     this.trackFromBrowser();
+    //     this.getAllusers();
+    //   }
+    // }
+    // });
       this._geofenceService.refreshGeofences$.subscribe((refresh) => {
     if (refresh) {
       this.getAllGFlist(); // ✅ reload and redraw geofences
@@ -1588,6 +1564,16 @@ for(let i = 0;i < this.userListData?.length;i++){
     this.rejectedTaskListFun();//rejection task api call funcation           
  
   }
+  handleVisibilityChange = () => {
+    if (this.router.url.includes('/tracker')) { 
+        if (document.hidden) {
+          this.stopTracking();
+        } else {
+          this.trackFromBrowser();
+          this.getAllusers();
+        }
+      }
+  };
   getAllusers(){
     this._api.getAllUsersForEvent().subscribe((users) => {
       this._logger.info("UI","getAllUsersForEvent going to some other page come back",users);
