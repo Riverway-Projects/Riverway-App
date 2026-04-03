@@ -363,7 +363,7 @@ circleListenersInitialized = false;
  
   mapProjection!: google.maps.Projection;
 
- rejectTaskData: RejectedTask[] = [];
+ rejectTaskData: any[] = [];
  eventData
   audioPathNotification = '../../assets/audio/filling-your-inbox.ogg';
   private audioNotification = new Audio();
@@ -379,6 +379,7 @@ isLocationDenied: boolean = false;
 taskFields:boolean = false;
 navUsersList: { [key: string]: any } = {};
 navProcessedUsers = new Set<string>();
+dismissedRejectedIds = new Set<string>();
   // ngOnDestroy() {
   //   this.subs.forEach(s => s.unsubscribe());
   // }
@@ -1717,16 +1718,22 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
 
 
-closeRejectedList(item:any) {
- this.rejectTaskData = this.rejectTaskData
-    .filter(t => t.taskId !== item.taskId);
-}
+  closeRejectedTask(task) {
+
+    // ✅ store dismissed id
+    this.dismissedRejectedIds.add(task.taskId);
+  
+    // ✅ remove from UI
+    this.rejectTaskData = this.rejectTaskData.filter(
+      t => t.taskId !== task.taskId
+    );
+  
+  }
 
 //rejected task list api call start
 rejectedTaskListFun() {
 
   if (!this.usersLoaded || !this.userListData?.length) {
-    console.warn('⏳ Users not loaded yet. Skipping rejected tasks.');
     return;
   }
 
@@ -1734,56 +1741,42 @@ rejectedTaskListFun() {
 
     const rejected = Array.isArray(res?.data) ? res.data : [];
 
-    this._logger.info(
-      'mapcomponent-rejectedTaskList',
-      'rejected task api response received',
-      {
-        source: 'api',
-        totalRecords: rejected.length
-      }
-    );
-
-    const apiRejected = rejected.map(item => ({
-      taskId: item?.taskId,
-      taskerId: item?.taskerId,
-      userName:
-        this.getUserNameByTaskerId(item.taskerId) !== 'Unknown User'
-          ? this.getUserNameByTaskerId(item.taskerId)
-          : item.custName,
-      taskStatus: -1,
-      source: 'api'
-    }));
-
-    // ✅ Create Set for fast lookup (existing IDs)
     const existingIds = new Set(this.rejectTaskData.map(t => t.taskId));
 
     let newRecords = 0;
 
-    apiRejected.forEach(task => {
+    rejected.forEach(item => {
 
-      // ✅ Only push if NOT already present
-      if (!existingIds.has(task.taskId)) {
+      const taskId = item?.taskId;
 
-        this.rejectTaskData = [...this.rejectTaskData, task];
-        existingIds.add(task.taskId); // 🔥 keep set updated
-        newRecords++;
-
-        this._logger.info(
-          'mapcomponent-rejectedTaskList',
-          'new rejected task added',
-          {
-            event: 'TASK_REJECTED',
-            taskId: task.taskId,
-            userName: task.userName,
-            taskStatus: -1,
-            source: 'api'
-          }
-        );
+      // ❌ Skip if already closed by user
+      if (this.dismissedRejectedIds.has(taskId)) {
+        return;
       }
+
+      // ❌ Skip if already exists
+      if (existingIds.has(taskId)) {
+        return;
+      }
+
+      const task = {
+        taskId,
+        taskerId: item?.taskerId,
+        userName:
+          this.getUserNameByTaskerId(item.taskerId) !== 'Unknown User'
+            ? this.getUserNameByTaskerId(item.taskerId)
+            : item.custName,
+        taskStatus: -1,
+        source: 'api'
+      };
+
+      this.rejectTaskData = [...this.rejectTaskData, task];
+      existingIds.add(taskId);
+      newRecords++;
 
     });
 
-    // 🔔 Play sound ONLY if new records added
+    // 🔔 only for NEW tasks
     if (newRecords > 0) {
       this.playNotificationSound();
     }
