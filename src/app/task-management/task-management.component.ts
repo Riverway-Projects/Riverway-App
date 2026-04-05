@@ -1369,7 +1369,80 @@ getaddressdetails(){
             }
           }
         }
+        // if (Number(res?.taskStatus) === -2) {
+        //   if (!Array.isArray(this.assignedData) || !this.assignedData.length) {
+        //     console.warn('⚠️ assignedData empty');
+        //     this._logger.info("UI", "assignedData empty when socket task rejection received", {
+        //       taskId: res?.taskId,
+        //       eventUUID: this.eventData?.eventUUID
+        //     });
+        //     return;
+        //   }
+        //   for (let i = 0; i < this.assignedData.length; i++) {
+        //     if (this.assignedData[i]?.taskId === res?.taskId) {
+        //       const rejectedTask = {
+        //         ...this.assignedData[i],
+        //         taskStatus: -2,
+        //         taskRejectedTime: res?.taskRejectedTime || new Date().toISOString(),
+        //         updatedAt: res?.updatedAt || new Date().toISOString(),
+        //         userName: this.getUserNameByTaskerId(
+        //           this.assignedData[i].taskerId
+        //         ),
+        //         source: 'socket'
+        //       };
+
+        //       // 🔒 DUPLICATE CHECK (API + SOCKET SAFE)
+        //       const exists = this.rejectedData.some(
+        //         t => t?.taskId === rejectedTask?.taskId
+        //       );
+
+        //       if (!exists) {
+
+        //         // 🔥 ADD ONLY NEW SOCKET RECORD ON TOP
+        //         this.rejectedData.unshift(rejectedTask);
+
+        //         // 🔁 UI COPY (IMPORTANT)
+        //         this.rejectedDataView = [...this.rejectedData];
+        //         this.showRejectedTaskList = true;
+
+        //         // 🔔 SOUND
+        //         this.playNotificationSound();
+
+        //         // ✅ TOASTR
+        //         this.toastr.success(
+        //           `${rejectedTask.userName} - task rejected`
+        //         );
+        //         // 📝 LOG with LoggerService
+        //         this._logger.info("Task Management Component Rejected Task", "Socket rejected task added", {
+        //           eventUUID: this.eventData?.eventUUID,
+        //           taskId: rejectedTask.taskId,
+        //           taskerId: rejectedTask.taskerId,
+        //           userName: rejectedTask.userName,
+        //           source: rejectedTask.source,
+        //         });
+        //       } else {
+        //         console.warn(
+        //           '⚠️ Duplicate rejected task ignored:',
+        //           rejectedTask.taskId
+        //         );
+        //         // 📝 LOG duplicate warning
+        //         this._logger.debug("Task Management Component Rejected Task", "Duplicate rejected task ignored", {
+        //           eventUUID: this.eventData?.eventUUID,
+        //           taskId: rejectedTask.taskId,
+        //           userName: rejectedTask.userName,
+        //           source: rejectedTask.source,
+        //         });
+
+        //       }
+
+        //       // 🧹 REMOVE FROM ASSIGNED LIST
+        //       this.assignedData.splice(i, 1);
+        //       break;
+        //     }
+        //   }
+        // }
         if (Number(res?.taskStatus) === -2) {
+
           if (!Array.isArray(this.assignedData) || !this.assignedData.length) {
             console.warn('⚠️ assignedData empty');
             this._logger.info("UI", "assignedData empty when socket task rejection received", {
@@ -1378,65 +1451,39 @@ getaddressdetails(){
             });
             return;
           }
+        
           for (let i = 0; i < this.assignedData.length; i++) {
+        
             if (this.assignedData[i]?.taskId === res?.taskId) {
+        
+              // ✅ USERNAME RESOLVE (SAFE)
+              const rawTaskerId = res?.taskerId;
+        
+              let userName =
+                this.getUserNameByTaskerId(rawTaskerId) ||
+             
+                'Unknown User';
+        
               const rejectedTask = {
                 ...this.assignedData[i],
                 taskStatus: -2,
                 taskRejectedTime: res?.taskRejectedTime || new Date().toISOString(),
                 updatedAt: res?.updatedAt || new Date().toISOString(),
-                userName: this.getUserNameByTaskerId(
-                  this.assignedData[i].taskerId
-                ),
+                userName: userName,
                 source: 'socket'
               };
-
-              // 🔒 DUPLICATE CHECK (API + SOCKET SAFE)
-              const exists = this.rejectedData.some(
-                t => t?.taskId === rejectedTask?.taskId
-              );
-
-              if (!exists) {
-
-                // 🔥 ADD ONLY NEW SOCKET RECORD ON TOP
-                this.rejectedData.unshift(rejectedTask);
-
-                // 🔁 UI COPY (IMPORTANT)
-                this.rejectedDataView = [...this.rejectedData];
+        
+            this.rejectedData.push(rejectedTask);
+            this.rejectedDataView.push(rejectedTask);
                 this.showRejectedTaskList = true;
-
-                // 🔔 SOUND
+        
+                // 🔔 PLAY SOUND (ONLY NEW)
                 this.playNotificationSound();
-
-                // ✅ TOASTR
-                this.toastr.success(
-                  `${rejectedTask.userName} - task rejected`
-                );
-                // 📝 LOG with LoggerService
-                this._logger.info("Task Management Component Rejected Task", "Socket rejected task added", {
-                  eventUUID: this.eventData?.eventUUID,
-                  taskId: rejectedTask.taskId,
-                  taskerId: rejectedTask.taskerId,
-                  userName: rejectedTask.userName,
-                  source: rejectedTask.source,
-                });
-              } else {
-                console.warn(
-                  '⚠️ Duplicate rejected task ignored:',
-                  rejectedTask.taskId
-                );
-                // 📝 LOG duplicate warning
-                this._logger.debug("Task Management Component Rejected Task", "Duplicate rejected task ignored", {
-                  eventUUID: this.eventData?.eventUUID,
-                  taskId: rejectedTask.taskId,
-                  userName: rejectedTask.userName,
-                  source: rejectedTask.source,
-                });
-
-              }
-
-              // 🧹 REMOVE FROM ASSIGNED LIST
+        
+                // ✅ TOAST (ONLY NEW)
+                this.toastr.success(`${userName} - task rejected`);
               this.assignedData.splice(i, 1);
+        
               break;
             }
           }
