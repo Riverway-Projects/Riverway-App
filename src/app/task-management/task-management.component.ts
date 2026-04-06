@@ -1463,17 +1463,16 @@ getaddressdetails(){
                 this.getUserNameByTaskerId(rawTaskerId) ||
              
                 'Unknown User';
-        
+                this.assignedData[i]['taskStatus'] = '-2';
+                this.assignedData[i]['taskRejectedTime'] = res?.taskRejectedTime || new Date().toISOString();
+                this.assignedData[i]['updatedAt'] = res?.updatedAt || new Date().toISOString();
               const rejectedTask = {
                 ...this.assignedData[i],
-                taskStatus: -2,
-                taskRejectedTime: res?.taskRejectedTime || new Date().toISOString(),
-                updatedAt: res?.updatedAt || new Date().toISOString(),
                 userName: userName,
                 source: 'socket'
               };
         
-            this.rejectedData.push(rejectedTask);
+            this.rejectedData.push(this.assignedData[i]);
             this.rejectedDataView.push(rejectedTask);
                 this.showRejectedTaskList = true;
         
@@ -2873,21 +2872,21 @@ selectPredefined(item: any) {
   }
   getTaskStatus(st){
     let res;
-    if(st === '0'){
+    if(st == '0'){
       res = 'Assigned';
-    }else if(st === '1'){
+    }else if(st == '1'){
       res = "Accepted";
-    }else if(st === '3'){
+    }else if(st == '3'){
       res = "In Progress";
-    }else if(st === '2'){
+    }else if(st == '2'){
       res = "Completed";
-    }else if(st === '-1'){
+    }else if(st == '-1'){
       res = "Un Assigned";
     }
-  else if(st === '-2'){
+  else if(st == '-2'){
     res = "Rejected";
   }
-    else if(st === '4'){
+    else if(st == '4'){
       res = "Canceled";
     }
     return res;
