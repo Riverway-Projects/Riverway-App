@@ -60,7 +60,7 @@ export class MapNavbarComponent implements OnInit {
   values;
   usersList = {};
   EVENTNAME = "";
-  MEMBERSCOUNT = "..";
+  MEMBERSCOUNT: string | number = "..";
   SHARE_URL;
   userObj;
   eventObj;
@@ -86,6 +86,7 @@ export class MapNavbarComponent implements OnInit {
   userAddedToGroupShow:boolean = false;
   useraddedfitboundshow: boolean = false;
   showCopyConfirm = false;
+  navUserListData: any[] = [];
   constructor(private _event: EventService, private _location: LocationEventService, public appContext: ContextService,
     private _logger: LoggerService, private _sanitizer: DomSanitizer, public platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
@@ -124,30 +125,30 @@ export class MapNavbarComponent implements OnInit {
     //   this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
     //   // this.userAddedAudio();
     //  })
-    this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-        let userObj = res;
-        let userUUID = userObj['userUUID'];
-        this.usersList[userUUID] = userObj;
-        this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
-        this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-        this._location.userRoomSubscribe(userUUID).subscribe(this.updateUserLocation.bind(this));
-        this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    // this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
+    //     let userObj = res;
+    //     let userUUID = userObj['userUUID'];
+    //     this.usersList[userUUID] = userObj;
+    //     this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
+    //     this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+    //     this._location.userRoomSubscribe(userUUID).subscribe(this.updateUserLocation.bind(this));
+    //     this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
-    })
-    this._location.disconnectSocket().subscribe((res:any)=>{
-      this._logger.error("UI","location socket disconnected",res)
+    // })
+    // this._location.disconnectSocket().subscribe((res:any)=>{
+    //   this._logger.error("UI","location socket disconnected",res)
         
-            if(res?.reason == "user left"){
-             delete this.usersList[res?.userUUID];
-             this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-            }
-    })
+    //         if(res?.reason == "user left"){
+    //          delete this.usersList[res?.userUUID];
+    //          this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+    //         }
+    // })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
-        this.usersList[res?.userUUID].userName = res?.userName ? res?.userName:this.usersList[res?.userUUID].userName;
-        this.usersList[res?.userUUID].userProfile = res?.userProfile ? res?.userProfile:this.usersList[res?.userUUID].userProfile;
-        this.usersList[res?.userUUID].usermobile = res?.usermobile ? res?.usermobile:this.usersList[res?.userUUID].usermobile;
-        this.usersList[res?.userUUID].useremail = res?.useremail ? res?.useremail:this.usersList[res?.userUUID].useremail;
-      this.usersList[res?.userUUID].uniqName = res?.userUUID?.split('User:')[1];
+        this.userListData[res?.userUUID].userName = res?.userName ? res?.userName:this.userListData[res?.userUUID].userName;
+        this.userListData[res?.userUUID].userProfile = res?.userProfile ? res?.userProfile:this.userListData[res?.userUUID].userProfile;
+        this.userListData[res?.userUUID].usermobile = res?.usermobile ? res?.usermobile:this.userListData[res?.userUUID].usermobile;
+        this.userListData[res?.userUUID].useremail = res?.useremail ? res?.useremail:this.userListData[res?.userUUID].useremail;
+      this.userListData[res?.userUUID].uniqName = res?.userUUID?.split('User:')[1];
     })
     this._event.eventDetailsUpdateFromSocket().subscribe((res:any)=>{
       console.log(res,"event details")
@@ -163,23 +164,23 @@ export class MapNavbarComponent implements OnInit {
         }
     })
     
-    this._event.userRemovedFromSocket().subscribe((res:any)=>{
-      console.log(res,"res user remove")
-      let userObj = res['userObject'];
-        let userUUID = userObj['userUUID'];
-        this._location.userRoomUnSubscribe(this.usersList[userUUID].userUUID,this.usersList[userUUID].locationHandler);
-        delete this.usersList[userUUID];
-        this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-        this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    // this._event.userRemovedFromSocket().subscribe((res:any)=>{
+    //   console.log(res,"res user remove")
+    //   let userObj = res['userObject'];
+    //     let userUUID = userObj['userUUID'];
+    //     this._location.userRoomUnSubscribe(this.usersList[userUUID].userUUID,this.usersList[userUUID].locationHandler);
+    //     delete this.usersList[userUUID];
+    //     this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+    //     this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
         
-      })
-      this._TrackerService.userControlObs.subscribe(res=>{
-        if(res === true){
-          this.useraddedfitboundshow = true;
-        }else{
-          this.useraddedfitboundshow = false;
-        }
-      })
+    //   })
+    //   this._TrackerService.userControlObs.subscribe(res=>{
+    //     if(res === true){
+    //       this.useraddedfitboundshow = true;
+    //     }else{
+    //       this.useraddedfitboundshow = false;
+    //     }
+    //   })
     // appContext.userListUpdated.subscribe((userList: any) => {
     //   if (userList == "") return;
     //   this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });
@@ -297,7 +298,7 @@ companySettingsPopupFun(){
     });
     dialogRef.afterClosed().subscribe((result:any) => {
       if(result?.events == 'submit'){
-        this.configaddressclose.emit();
+        // this.configaddressclose.emit();
        
       }
       })
@@ -323,32 +324,33 @@ companyaddressPopupFun(){
 
 //config config address end
   ngOnInit() {
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-      } else {
-        this.getAllusers();
-      }
-    });
+    // console.log(this.userListData,"userlist map-nav")
+    // document.addEventListener('visibilitychange', () => {
+    //   if (document.hidden) {
+    //   } else {
+    //     // this.getAllusers();
+    //   }
+    // });
     // promt user to install app.
     window.addEventListener('beforeinstallprompt', (event: any) => {
       this.appPromptEvent = event;
       this.showInstallButton = true;
     });
-    this._api.getAllUsers().subscribe((users) => {
-      let userList = users['data'];
-      console.log(users,"user map-nav")
-      this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
-        this.usersList = {};
-      for (let user in userList) {
-        this.usersList[userList[user]['userUUID']] = userList[user];
-        // this.usersList[userList[user]['userUUID']]['lastLoc'] = JSON.stringify(userList[user]?.lastLocation);
+    // this._api.getAllUsers().subscribe((users) => {
+      // let userList = this.userListData;
+      // console.log(this.userListData,"user map-nav")
+      // // this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
+      //   // this.usersList = {};
+      // for (let user in userList) {
+      //   this.usersList[userList[user]['userUUID']] = userList[user];
+      //   // this.usersList[userList[user]['userUUID']]['lastLoc'] = JSON.stringify(userList[user]?.lastLocation);
   
-        this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
-        this._location.userRoomSubscribe(userList[user].userUUID).subscribe(this.updateUserLocation.bind(this));
-      }
-      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+      //   this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
+      //   this._location.userRoomSubscribe(userList[user].userUUID).subscribe(this.updateUserLocation.bind(this));
+      // }
+      // this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
      
-    })
+    // })
     this._logger.info("UI", 'Narbar Initialize started.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
     this._TrackerService.headerDialogMin.subscribe(res=>{
       console.log(res,"check dailog res")
@@ -633,33 +635,12 @@ companyaddressPopupFun(){
     //   window['urlstring'] = this.SHARE_URL;
     // });
   }
-
-  getAllusers(){
-    this._api.getAllUsers().subscribe((users) => {
-      let userList = users['data'];
-      this.usersList = this.usersList || {};
-      for (let i = 0; i < userList.length; i++) {
-        const user = userList[i];
-        const userUUID = user.userUUID;
-        // ✅ ONLY CHECK → if not exists
-        if (!this.usersList[userUUID]) {
-          // 🆕 ADD USER
-          this.usersList[userUUID] = user;
+  ngOnChanges() {
     
-          this.usersList[userUUID].uniqName =
-            userUUID.split('User:')[1];
-    
-            this._location.userRoomSubscribe(userUUID)
-              .subscribe(this.updateUserLocation.bind(this));
-          }
-        
-    
-      }
-    
-      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-    
-    });
+    this.MEMBERSCOUNT = Object.keys(this.userListData).length;
   }
+
+
   //after copy link free trial popup start
 onCopyLinkClick() {
   this.copyURL(1);
@@ -706,7 +687,7 @@ cancelCopyConfirm() {
   }
 
   getBackground(image) {
-    return this._sanitizer.bypassSecurityTrustResourceUrl('data:image/jpg;base64,' + image);
+    return this._sanitizer.bypassSecurityTrustUrl(image);
   }
 
   createGroup() {
@@ -1998,23 +1979,28 @@ this.initializeLocation(this.data?.coords?.latitude,this.data?.coords?.longitude
  
 
   getcompanyDetails(){
-    this._api.getCompanyDetails().subscribe((res:any)=>{
-      console.log(res,"company res");
-      this.logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
-      this.companyDetailsData = res?.data;
+    console.log( this._appContext?.eventData," this._appContext?.eventData")
+    // this._api.getCompanyDetails().subscribe((res:any)=>{
+      // console.log(res,"company res");
+      // this.logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
+      this.companyDetailsData = this._appContext?.eventData;
       this.companySettingsForm.controls['comName']?.setValue(this.companyDetailsData?.comName ? this.companyDetailsData?.comName : null);
       this.companySettingsForm.controls['comDesc']?.setValue(this.companyDetailsData?.comDesc ? this.companyDetailsData?.comDesc : null);
       this.companySettingsForm.controls['comPhone']?.setValue(this.companyDetailsData?.comPhone ? this.companyDetailsData?.comPhone : null);
       this.companySettingsForm.controls['comEmail']?.setValue(this.companyDetailsData?.comEmail ? this.companyDetailsData?.comEmail : null);
-      this.companySettingsForm.controls['comAddr']?.setValue(this.companyDetailsData?.address?.address ? this.companyDetailsData?.address?.address : null);
+      this.companySettingsForm.controls['comAddr']?.setValue(this.companyDetailsData?.comAddr ? this.companyDetailsData?.comAddr : null);
       this.croppedImage = this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : "";
+      this.currentAddres['addr'] = this.companyDetailsData?.comAddr ? this.companyDetailsData?.comAddr : null;
+      this.currentAddres['lat'] = this.companyDetailsData?.comLat ? this.companyDetailsData?.comLat : null;
+      this.currentAddres['lon'] = this.companyDetailsData?.comLon ? this.companyDetailsData?.comLon : null;
+      
       // this.companySettingsForm.controls['comLogo']?.setValue(this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : null);
-    },
-    err=>{
-      console.log(err,"get company error");
-      this.logger.error("UI","getTaskAssignData API error",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
-    }
-    )
+    // },
+    // err=>{
+    //   console.log(err,"get company error");
+    //   this.logger.error("UI","getTaskAssignData API error",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+    // }
+    // )
   }
   companySettingsFormVal(){
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
@@ -2231,8 +2217,78 @@ imageChangedEvent: any = '';
       this.loading = false;
       this.logger.info("UI","sending the company details to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
       console.log(res,"company setting res")
+      this._appContext.eventData['comLogo'] = addCompanyData['comLogo'];
+      this._appContext.eventData['comAddr'] = addCompanyData['comAddr'] ?  addCompanyData['comAddr']:this._appContext.eventData['comAddr'];
+      this._appContext.eventData['comLat'] = addCompanyData['comLat']  ?  addCompanyData['comLat']:this._appContext.eventData['comLat'];
+      this._appContext.eventData['comLon'] = addCompanyData['comLon']  ?  addCompanyData['comLon']:this._appContext.eventData['comLon'];
+      this._appContext.eventData['comName'] = addCompanyData['comName'];
+      this._appContext.eventData['comDesc'] = addCompanyData['comDesc'];
+      this._appContext.eventData['comPhone'] = addCompanyData['comPhone'];
+      this._appContext.eventData['comEmail'] = addCompanyData['comEmail'];
+      console.log(addCompanyData,"addCompanyData")
+      console.log(this._appContext.eventData,"this._appContext.eventData")
+   
+      const apiAddressId = res?.statusCode?.addressId;
+
+      if (!apiAddressId) {
+        console.warn("⚠️ No addressId from API, skipping configAddress update");
+      } else {
+        this._appContext.eventData['addressId'] = apiAddressId;
+        // ✅ Prepare address object
+        const addressObj = {
+          addressId: apiAddressId,
+          userUUID: this._appContext.currentUser?.userUUID,
+          lat: addCompanyData['comLat'],
+          lon: addCompanyData['comLon'],
+          address: addCompanyData['comAddr'],
+          eventUUID: this._appContext.eventData?.eventUUID,
+          createdAt: new Date().getTime().toString()
+        };
+      
+
+        // ✅ Ensure array exists
+        if (!this._appContext.configAddress || this._appContext.configAddress?.length == 0) {
+          this._appContext.configAddress = [];
+          addressObj['primary'] = "true";
+        }else{
+           addressObj['primary'] = "false";
+        }
+
+        // ✅ Find existing address
+        const index = this._appContext.configAddress.findIndex(
+          (item: any) => item.addressId === apiAddressId
+        );
+
+        if (index !== -1) {
+          // 🔁 UPDATE
+          this._appContext.configAddress[index] = {
+            ...this._appContext.configAddress[index],
+            ...addressObj
+          };
+
+          console.log("✅ Address updated");
+
+        } else {
+          // if (!this._appContext.configAddress || this._appContext.configAddress?.length == 0) {
+          this._appContext.configAddress.unshift(addressObj);
+
+          console.log("✅ Address added");
+          // }
+        }
+
+        // ✅ PRIMARY handling (only one true)
+        // this._appContext.configAddress.forEach((addr: any) => {
+        //   addr.primary = addr.addressId === apiAddressId ? "true" : "false";
+        // });
+
+        // 🔥 IMPORTANT: trigger UI update
+        this._appContext.configAddress = [...this._appContext.configAddress];
+
+        console.log("✅ Final configAddress:", this._appContext.configAddress);
+      }
       this.toastr.info(res?.message);
       this.dialogRef.close({events:"submit"})
+
       
     }, err=>{
       this.loading = false;
@@ -2246,18 +2302,16 @@ imageChangedEvent: any = '';
 cancelUpload(){
   this.croppedImage = '';
   this.cropImage = false;
-  // if(this.companyDetailsData?.address == undefined){
+  if(!this._appContext.eventData?.comAddr){
     this.toastr.info("please register company details")
-  // }else{
+  }
     this.dialogRef.close();
-  // }
 }
 closepopup(){
-  // if(this.companyDetailsData?.address == undefined){
+  if(!this._appContext.eventData?.comAddr){
     this.toastr.info("please register company details")
-  // }else{
+  }
     this.dialogRef.close();
-  // }
 }
 redirectHome(){
   location.reload();
@@ -2294,7 +2348,7 @@ export class CompanyAddressPopup implements OnInit {
   ngOnInit() {
 
     this.companySettingsFormVal();
-    this.getaddressdetails();
+    // this.getaddressdetails();
     this.initializeLocation(this.data?.coords?.latitude,this.data?.coords?.longitude);
       
   }
@@ -2331,19 +2385,19 @@ export class CompanyAddressPopup implements OnInit {
   
   
 
- getaddressdetails(){
-  this._api.getaddressDetails().subscribe((res:any)=>{
-    console.log(res,"get address");
-    this.addresslistdata = res?.data;
-    this._appContext!.configAddress = res?.data;
-    this.logger.info("UI","get address details",res);
-  },
-  err=>{
-    this.toastr.error(err?.error?.message);
-    this.logger.error("UI","get address details API error",err?.error);
-  }
-  )
- }
+//  getaddressdetails(){
+//   this._api.getaddressDetails().subscribe((res:any)=>{
+//     console.log(res,"get address");
+//     this.addresslistdata = res?.data;
+//     this._appContext!.configAddress = res?.data;
+//     this.logger.info("UI","get address details",res);
+//   },
+//   err=>{
+//     this.toastr.error(err?.error?.message);
+//     this.logger.error("UI","get address details API error",err?.error);
+//   }
+//   )
+//  }
   companySettingsFormVal(){
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
@@ -2438,7 +2492,7 @@ export class CompanyAddressPopup implements OnInit {
     this.loading = true;
     console.log(this.companyAddressForm.value,"this.companyAddressForm.controls")
     this.companyAddressForm.value.primary = this.companyAddressForm.value.primary ? this.companyAddressForm.value.primary:false;
-    if(this.companyAddressForm.value.primary == false && this.addresslistdata?.length == 0){
+    if(this.companyAddressForm.value.primary == false && this._appContext.configAddress?.length == 0){
      
       this.toastr.error("Please mark one address as primary.")
       this.loading = false;
@@ -2446,41 +2500,73 @@ export class CompanyAddressPopup implements OnInit {
     }
     this.addAddressAPI();
   }
-  addAddressAPI(){
-    // if(this.companyAddressForm.value?.primary == false && this.addresslistdata?.length == 0){
-    
-    // }  
-   
-    this.logger.info("UI","add address req Input",this.companyAddressForm.value);
-    this._api.addconfigaddress(this.companyAddressForm.value).subscribe((res:any)=>{
-      console.log(res,"config address res");
-      this.loading = false;
-      this.logger.info("UI","add address response",res);
-      if(res?.statusCode == 200){
-        this.toastr.info(res?.message);
+  
+  addAddressAPI() {
 
-        if(this.companyAddressForm.value?.primary == true && this.addresslistdata?.length > 0){
-          this.addresslistdata.map(a=>a.primary = false);
+    this.logger.info("UI", "add address req Input", this.companyAddressForm.value);
+    this.loading = true;
+  
+    this._api.addconfigaddress(this.companyAddressForm.value).subscribe(
+      (res: any) => {
+  
+        console.log(res, "config address res");
+        this.loading = false;
+  
+        this.logger.info("UI", "add address response", res);
+  
+        if (res?.statusCode == 200) {
+  
+          this.toastr.info(res?.message);
+  
+          // ✅ Ensure array exists
+          if (!this._appContext.configAddress) {
+            this._appContext.configAddress = [];
+          }
+  
+          // ✅ If new one is primary → reset others
+          if (this.companyAddressForm.value?.primary === true) {
+            this._appContext.configAddress.forEach((addr: any) => {
+              addr.primary = false;
+            });
+          }
+  
+          // ✅ Prepare new address object
+          const addAddress = {
+            addressId: res?.data?.addressId,
+            address: this.companyAddressForm.value.address,
+            lat: this.companyAddressForm.value.lat,
+            lon: this.companyAddressForm.value.lon,
+            primary: this.companyAddressForm.value.primary ? "true" : "false",
+            userUUID: this._appContext.currentUser?.userUUID,
+            eventUUID: this._appContext.eventData?.eventUUID,
+            createdAt: new Date().getTime().toString()
+          };
+  
+          // ✅ ADD (top insert optional)
+          this._appContext.configAddress.unshift(addAddress);
+  
+          // 🔥 IMPORTANT → trigger UI update
+          this._appContext.configAddress = [...this._appContext.configAddress];
+  
+          console.log("✅ Updated configAddress:", this._appContext.configAddress);
+  
+          // ✅ Reset form
+          this.companyAddressForm.reset();
+          this.primaryvalue = false;
         }
-        let addAddress = {
-          addressId:res?.data?.addressId,
-          address:this.companyAddressForm.value.address,
-          lat:this.companyAddressForm.value.lat,
-          lon:this.companyAddressForm.value.lon,
-          primary:this.companyAddressForm.value.primary
-        }
-        this.addresslistdata.push(addAddress);
-        this._appContext.configAddress = this.addresslistdata;
-        this.companyAddressForm.reset();
-        this.primaryvalue = false;
+  
+      },
+      (err) => {
+  
+        this.loading = false;
+  
+        this.toastr.error(err?.error?.message);
+  
+        this.logger.error("UI", "add address error", {
+          data: this.companyAddressForm.value,
+          err: err?.error
+        });
       }
-     
-    },
-    err=>{
-      this.loading = false;
-      this.toastr.error(err?.error?.message);
-      this.logger.error("UI","add address error",{data:this.companyAddressForm.value,err:err?.error});
-    }
     );
   }
   editAddress(data,ind){
@@ -2509,90 +2595,103 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     }
   }
  
-  updateaddressconfig(){
-    this.loading = true;
-    console.log(this.companyAddressForm.value,"update this.companyAddressForm.value");
-    console.log(this.addresslistdata?.length,"this.addresslistdata?.length")
-    // this.companyAddressForm.controls['primary'].setValue(this.primaryvalue);
-    let updateaddress = this.companyAddressForm.value;
-     if(String(this.companyAddressForm.value.primary) == "false" && this.addresslistdata?.length > 0){
-        for(let i= 0; i < this.addresslistdata?.length;i++){
-          console.log(this.addresslistdata[i]['primary'],this.companyAddressForm.value.primary)
-          console.log(typeof this.addresslistdata[i]['primary'],typeof this.companyAddressForm.value.primary)
-          if(String(this.addresslistdata[i]['primary']) == "true" && String(this.companyAddressForm.value.primary) == "false"){
-            let msg = this.addresslistdata?.length === 0
-            ? 'Please add at least one address.'
-            : 'Please set another address as primary.';
-            this.toastr.error(msg);
-            this.loading = false;
-             return;
-          }
-        }
-     }
-     if(String(this.companyAddressForm.value.primary) == "true" && this.addresslistdata?.length >= 1){
-      this.addresslistdata.map(a=>a.primary = "false");
-    }
-    // if(this.companyAddressForm.value.primary == true && this.addresslistdata?.length > 0){
-    updateaddress['addressId'] = this.addresslistdata[this.currentindex]['addressId'];
-    this.logger.info("UI","update address req input",updateaddress);
-    
-    this._api.updateconfigaddress(updateaddress).subscribe((res:any)=>{
-      this.loading = false;
-      this.logger.info("UI","update address api response",res);
-      console.log(res,"update res");
-      this.addresslistdata[this.currentindex]['address'] = this.companyAddressForm.value.address;
-      this.addresslistdata[this.currentindex]['lat'] = this.companyAddressForm.value.lat;
-      this.addresslistdata[this.currentindex]['lon'] = this.companyAddressForm.value.lon;
-      this.addresslistdata[this.currentindex]['primary'] = String(this.companyAddressForm.value.primary);
-      this._appContext!.configAddress = this.addresslistdata;
-      this.companyAddressForm.reset();
-      this.conditionbutton = false;
-      // this.primaryvalue = false;
-    },
-    err=>{
-      this.loading = false;
-      this.toastr.error(err?.error?.message);
-      this.logger.error("UI","update address api error",{data:updateaddress,err:err?.error})
-    }
-    )
-  // }else{
   
-  // }
+  updateaddressconfig() {
+    this.loading = true;
+    let updateaddress = this.companyAddressForm.value;
+    // 👉 PRIMARY LOGIC ONLY
+    if (String(updateaddress.primary) === "true") {
+      // Make all others false
+      this._appContext?.configAddress.forEach((addr, index) => {
+        addr.primary = index === this.currentindex ? "true" : "false";
+      });
+  
+    } else {
+  
+      // Check if at least one primary exists (excluding current)
+      const hasOtherPrimary = this._appContext?.configAddress.some(
+        (addr, index) =>
+          index !== this.currentindex && String(addr.primary) === "true"
+      );
+  
+      // ❌ Block only if no primary left
+      if (!hasOtherPrimary) {
+        this.toastr.error("At least one primary address is required");
+        this.loading = false;
+        return;
+      }
+  
+      // Otherwise allow
+      this._appContext.configAddress[this.currentindex].primary = "false";
+    }
+  
+    // 👉 Always allow address update
+    updateaddress['addressId'] =
+    this._appContext.configAddress[this.currentindex]['addressId'];
+  this.logger.info("UI","update config address req input",updateaddress)
+    this._api.updateconfigaddress(updateaddress).subscribe(
+      (res: any) => {
+        this.loading = false;
+        this.logger.info("UI","update config address response",res);
+        // ✅ Always update address fields
+        this._appContext.configAddress[this.currentindex]['address'] = updateaddress.address;
+        this._appContext.configAddress[this.currentindex]['lat'] = updateaddress.lat;
+        this._appContext.configAddress[this.currentindex]['lon'] = updateaddress.lon;
+        const currentEventAddressId = this._appContext?.eventData?.addressId;
+
+        if (this._appContext.configAddress[this.currentindex]['addressId'] === currentEventAddressId) {
+          this._appContext.eventData['comAddr'] = updateaddress.address;
+          this._appContext.eventData['comLat'] = updateaddress.lat;
+          this._appContext.eventData['comLon'] = updateaddress.lon;
+        
+          console.log("✅ eventData updated (matched addressId)");
+        }
+        this.companyAddressForm.reset();
+        this.conditionbutton = false;
+
+      },
+      (err) => {
+        this.loading = false;
+        this.toastr.error(err?.error?.message);
+      }
+    );
   }
   canceladdressconfig(){
     this.conditionbutton = false;
     this.companyAddressForm.reset();
     this.primaryvalue = false;
   }
-  deleteAddress(item,ind){
+  
+  deleteAddress(item, ind) {
     this.loading = true;
-    console.log(this.addresslistdata,"this.addresslistdata")
-    let del = {addressId:item?.addressId}
-    if(this.addresslistdata?.length > 1){
-    // for(let i= 0; i < this.addresslistdata?.length;i++){
-    
-      if(String(item['primary']) == "true"){
-        this.toastr.error('Please set another address as primary.');
+  
+    // ✅ Case 1: Only one address → block delete
+    if (this._appContext.configAddress?.length == 1) {
+      this.toastr.error('At least one primary address is required. Please add another address before deleting.');
+      this.loading = false;
+      return;
+    }
+  
+    // ✅ Case 2: If deleting PRIMARY → block delete (only toast)
+    if (String(item?.primary) === "true") {
+      this.toastr.error('Please select another primary address before deleting this one.');
+      this.loading = false;
+      return;
+    }
+    let del = { addressId: item?.addressId };
+  this.logger.info("UI","delete company config address request input",del);
+    this._api.deleteconfigaddress(del).subscribe(
+      (res: any) => {
+        this.loading = false; 
+        this._appContext.configAddress.splice(ind, 1);
+        this.toastr.success('Address deleted successfully');
+        this.logger.info("UI","delete company config address response",res);
+      },
+      err => {
         this.loading = false;
-         return;
-      // }
-    }
-  }
-    this._api.deleteconfigaddress(del).subscribe((res:any)=>{
-      this.loading = false;
-      console.log(res,"delete res");
-      this.addresslistdata.splice(ind,1);
-      this._appContext!.configAddress = this.addresslistdata;
-      this.toastr.info(res?.message);
-      this.logger.info("UI","removing the address",del)
-    },
-    err=>{
-      this.loading = false;
-      console.log(err,"error map nav")
-      this.toastr.error(err?.error?.message);
-      this.logger.error("UI","removing address",{addressId:item?.addressId,err:err?.error?.message})
-    }
-    )
+        this.toastr.error(err?.error?.message || 'Delete failed');
+      }
+    );
   }
   closeInfo(){
     this.dialogRef.close({events:"closeconfigaddr"})

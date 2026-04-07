@@ -363,7 +363,7 @@ circleListenersInitialized = false;
  
   mapProjection!: google.maps.Projection;
 
- rejectTaskData: RejectedTask[] = [];
+ rejectTaskData: any[] = [];
  eventData
   audioPathNotification = '../../assets/audio/filling-your-inbox.ogg';
   private audioNotification = new Audio();
@@ -377,6 +377,9 @@ private lastPosition: GeolocationPosition | null = null;
 isLocationDenied: boolean = false;
   mapnavloc: { lat: number; lng: number; };
 taskFields:boolean = false;
+navUsersList: { [key: string]: any } = {};
+navProcessedUsers = new Set<string>();
+dismissedRejectedIds = new Set<string>();
   // ngOnDestroy() {
   //   this.subs.forEach(s => s.unsubscribe());
   // }
@@ -430,33 +433,6 @@ taskFields:boolean = false;
 
 
   ngOnInit() {
-      // Dummy rejected tasks for testing UI
-//  this.rejectTaskData = [
-//   {
-//     taskId: '101',
-//     userName: 'Ravi Kumar',
-//     taskStatus: -2,
-//     source: 'socket'
-//   },
-//   {
-//     taskId: '102',
-//     userName: 'Suresh',
-//     taskStatus: -2,
-//     source: 'api'
-//   },
-//   {
-//     taskId: '103',
-//     userName: 'Imran',
-//     taskStatus: -2,
-//     source: 'socket'
-//   },
-//   {
-//     taskId: '104',
-//     userName: 'John',
-//     taskStatus: -2,
-//     source: 'api'
-//   }
-// ];
     this.routerSub = this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
         const currentUrl = this.router.url;
@@ -464,7 +440,7 @@ taskFields:boolean = false;
         if (currentUrl.startsWith('/tracker') && !nextUrl.startsWith('/tracker')) {
           this.stopTracking(); 
           this._logger.debug("UI", "ngOnDestroy function", { clientFunction: "ngOnDestroy", component: "Map" });
-         
+          document.removeEventListener('visibilitychange', this.handleVisibilityChange);
           this._event.disconnectSocketfromclient();
           this.locservice.disconnectSocketfromclient();
           this.subs.forEach(s => s.unsubscribe());
@@ -472,14 +448,17 @@ taskFields:boolean = false;
         }
       }
     });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        this.stopTracking();
-      } else {
-        this.trackFromBrowser();
-        this.getAllusers();
-      }
-    });
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
+    // document.addEventListener('visibilitychange', () => {
+    //   if (this.router.url.includes('/tracker')) { 
+    //   if (document.hidden) {
+    //     this.stopTracking();
+    //   } else {
+    //     this.trackFromBrowser();
+    //     this.getAllusers();
+    //   }
+    // }
+    // });
       this._geofenceService.refreshGeofences$.subscribe((refresh) => {
     if (refresh) {
       this.getAllGFlist(); // ✅ reload and redraw geofences
@@ -663,6 +642,7 @@ this.mapsAPILoader.load().then(async () => {
          subscribe(this.updateUserLocation.bind(this))
       }
       this.userListData = users['data'];
+      this.initializeNavbarData();
       this.trackFromBrowser();
        let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
 if(this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
@@ -832,89 +812,188 @@ err=>{
 
   
    this.getAllGFlist();
-    this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-      // this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
-      //  for(let i = 0;i < this.userListData?.length;i++){
-      //     if(this.userListData[i]?.userUUID !== res?.userObject?.userUUID){
-      //       let useradded = res?.userObject;
-      //       useradded['isStatus'] = false;
-      //       useradded['isGreyOut'] = false;
-      //       useradded['infoSelected'] = false;
-      //       useradded['errorSelected'] = false;
-      //       useradded['locationDelaySelected'] = false;
-      //       let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
-      //       this._event.userEventsSubscribe(sdata);
-      //       this.locservice.userEventsSubscribe(sdata);
-      //       useradded.locationHandler =  (loc)=>{
-      //         this.updateUserLocation(sdata,loc)
-      //       }
-      //       this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
-      //      this.userListData.push(useradded);
-      //        console.log(this.userListData,"this.userListData new user");
-      //     }
-      //  }
-      const result = this.userListData?.filter((val:any) => val.userUUID == res?.userUUID);
-      if(result?.length > 0){
-      }else{
-        let useradded = res;
-        useradded['utcTS'] = new Date().toISOString();
-        useradded['isStatus'] = false;
-        useradded['isGreyOut'] = false;
-        useradded['infoSelected'] = false;
-        useradded['errorSelected'] = false;
-        useradded['locationDelaySelected'] = false;
-        useradded['userInfoShow'] = true;
-        useradded['markerShow'] = false;
-        useradded['selectedTask'] = 0;
-        this.userListData.push(useradded);
-        let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTS:useradded['utcTS'], source: "web" }
-        this._event.userEventsSubscribe(sdata);
-        this.locservice.userEventsSubscribe(sdata);
-        this.useraddedfitboundshow = true;
-        // useradded.locationHandler =  (loc)=>{
-        //   this.updateUserLocation(useradded,loc)
-        //   if(loc && this.useraddedfitboundshow == true){
-        //     // setTimeout(()=>{
-        //       this._api.useraddedfitboundshow = true;
-        //       if(this._api.userControl == false){
-        //         this.showAllMarkers();
-        //       }
-        //     // },1000)
-        //     this.useraddedfitboundshow = false;
-        //     setTimeout(()=>{
-        //       this._api.useraddedfitboundshow = false;
-        //     },10000)
-        //   }
-        // }
+    // this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
+    //   // this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
+    //   //  for(let i = 0;i < this.userListData?.length;i++){
+    //   //     if(this.userListData[i]?.userUUID !== res?.userObject?.userUUID){
+    //   //       let useradded = res?.userObject;
+    //   //       useradded['isStatus'] = false;
+    //   //       useradded['isGreyOut'] = false;
+    //   //       useradded['infoSelected'] = false;
+    //   //       useradded['errorSelected'] = false;
+    //   //       useradded['locationDelaySelected'] = false;
+    //   //       let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
+    //   //       this._event.userEventsSubscribe(sdata);
+    //   //       this.locservice.userEventsSubscribe(sdata);
+    //   //       useradded.locationHandler =  (loc)=>{
+    //   //         this.updateUserLocation(sdata,loc)
+    //   //       }
+    //   //       this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
+    //   //      this.userListData.push(useradded);
+    //   //        console.log(this.userListData,"this.userListData new user");
+    //   //     }
+    //   //  }
+    //   const result = this.userListData?.filter((val:any) => val.userUUID == res?.userUUID);
+    //   if(result?.length > 0){
+    //   }else{
+    //     let useradded = res;
+    //     useradded['utcTS'] = new Date().toISOString();
+    //     useradded['isStatus'] = false;
+    //     useradded['isGreyOut'] = false;
+    //     useradded['infoSelected'] = false;
+    //     useradded['errorSelected'] = false;
+    //     useradded['locationDelaySelected'] = false;
+    //     useradded['userInfoShow'] = true;
+    //     useradded['markerShow'] = false;
+    //     useradded['selectedTask'] = 0;
+    //     this.userListData = [...this.userListData, useradded];
+    //     let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTS:useradded['utcTS'], source: "web" }
+    //     this._event.userEventsSubscribe(sdata);
+    //     this.locservice.userEventsSubscribe(sdata);
+       
+    //     // this.initializeNavbarData();
+    //     this.useraddedfitboundshow = true;
+    //     // useradded.locationHandler =  (loc)=>{
+    //     //   this.updateUserLocation(useradded,loc)
+    //     //   if(loc && this.useraddedfitboundshow == true){
+    //     //     // setTimeout(()=>{
+    //     //       this._api.useraddedfitboundshow = true;
+    //     //       if(this._api.userControl == false){
+    //     //         this.showAllMarkers();
+    //     //       }
+    //     //     // },1000)
+    //     //     this.useraddedfitboundshow = false;
+    //     //     setTimeout(()=>{
+    //     //       this._api.useraddedfitboundshow = false;
+    //     //     },10000)
+    //     //   }
+    //     // }
  
-        this.locservice.userRoomSubscribe(sdata.userUUID).subscribe(res=>{
-          this.updateUserLocation(res);
-          if(res && this.useraddedfitboundshow == true){
-              this._api.useraddedfitboundshow = true;
-              if(this._api.userControl == false){
-                this.showAllMarkers();
-              }else{
-                  if(this._appContext?.currentUser?.userUUID == useradded?.userUUID){
-                    this._api.userControlObs.next(false);
-                  }else{
-                    this._api.userControlObs.next(true);
-                    // this.toastr.info(`${useradded?.userName}- joined to group`);
-                    this.toastr.info(`${useradded?.userName}- joined to group`, '', {
-                      timeOut: 5000, // Custom duration for this toast (10 seconds)
-                    });
-                  }
-               }
-            this.useraddedfitboundshow = false;
-            setTimeout(()=>{
-              this._api.useraddedfitboundshow = false;
-              this._api.userControlObs.next(false);
-            },5000)
-          }
-        })
-      }
+    //     this.locservice.userRoomSubscribe(sdata.userUUID).subscribe(res=>{
+    //       this.updateUserLocation(res);
+    //       if(res && this.useraddedfitboundshow == true){
+    //           this._api.useraddedfitboundshow = true;
+    //           if(this._api.userControl == false){
+    //             this.showAllMarkers();
+    //           }else{
+    //               if(this._appContext?.currentUser?.userUUID == useradded?.userUUID){
+    //                 this._api.userControlObs.next(false);
+    //               }else{
+    //                 this._api.userControlObs.next(true);
+    //                 // this.toastr.info(`${useradded?.userName}- joined to group`);
+    //                 this.toastr.info(`${useradded?.userName}- joined to group`, '', {
+    //                   timeOut: 5000, // Custom duration for this toast (10 seconds)
+    //                 });
+    //               }
+    //            }
+    //         this.useraddedfitboundshow = false;
+    //         setTimeout(()=>{
+    //           this._api.useraddedfitboundshow = false;
+    //           this._api.userControlObs.next(false);
+    //         },5000)
+    //       }
+    //     })
+    //     this.navUserListData = [
+    //       ...this.navUserListData,
+    //       {
+    //         ...useradded,
+    //         uniqName: useradded.userUUID.split('User:')[1]
+    //       }
+    //     ];
+
+    //   }
  
     
-    })
+    // })
+    this._event.userAddedtoGroupFromSocket().subscribe((res: any) => {
+
+      const exists = this.userListData?.some(
+        (val: any) => val.userUUID === res?.userUUID
+      );
+    
+      if (exists) return;
+    
+      // ✅ Prepare user object
+      const useradded = {
+        ...res,
+        lastLocation:null,
+        utcTS: new Date().toISOString(),
+        isStatus: false,
+        isGreyOut: false,
+        infoSelected: false,
+        errorSelected: false,
+        locationDelaySelected: false,
+        userInfoShow: true,
+        markerShow: false,
+        selectedTask: 0
+      };
+    
+      // ✅ Add to MAP immediately
+      this.userListData = [...this.userListData, useradded];
+      const userUUID = useradded.userUUID;
+
+// ✅ add immediately (no location yet)
+this.navUsersList[userUUID] = {
+  ...useradded,
+  uniqName: userUUID.split('User:')[1],
+  lastLocation: null
+};
+
+// ❌ not processed yet
+this.navProcessedUsers.delete(userUUID);
+
+// 🔥 trigger UI update
+this.navUsersList = { ...this.navUsersList };
+      const sdata = {
+        eventId: this._appContext.eventData['eventUUID'],
+        userId: useradded.userUUID,
+        userUUID: useradded.userUUID,
+        eventName: this._appContext.eventData['eventName'],
+        userName: useradded.userName,
+        utcTS: useradded.utcTS,
+        source: "web"
+      };
+    
+      this._event.userEventsSubscribe(sdata);
+      this.locservice.userEventsSubscribe(sdata);
+    
+      this.useraddedfitboundshow = true;
+    
+      // ✅ Subscribe to location
+      this.locservice.userRoomSubscribe(sdata.userUUID).subscribe(locRes => {
+    
+        this.updateUserLocation(locRes); // 🔥 handles navbar also
+    
+        if (locRes && this.useraddedfitboundshow) {
+    
+          this._api.useraddedfitboundshow = true;
+    
+          if (!this._api.userControl) {
+            this.showAllMarkers();
+          } else {
+            if (this._appContext?.currentUser?.userUUID === useradded?.userUUID) {
+              this._api.userControlObs.next(false);
+            } else {
+              this._api.userControlObs.next(true);
+    
+              this.toastr.info(
+                `${useradded?.userName} - joined to group`,
+                '',
+                { timeOut: 5000 }
+              );
+            }
+          }
+    
+          this.useraddedfitboundshow = false;
+    
+          setTimeout(() => {
+            this._api.useraddedfitboundshow = false;
+            this._api.userControlObs.next(false);
+          }, 5000);
+        }
+      });
+    
+    });
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
       this._logger.info("mapcomponent-userDetailsUpdateFromSocket","user details updated Recived from socket",{data:res})
       if(res?.userUUID != this._appContext.currentUser.userUUID){
@@ -922,23 +1001,58 @@ err=>{
         if(res?.userUUID == this.userListData[i]?.userUUID){
             this.userListData[i].userName = res?.userName ? res?.userName:this.userListData[i].userName;
             this.userListData[i].userProfile = res?.userProfile ? res?.userProfile:this.userListData[i].userProfile;
-            this.userListData[i].usermobile = res?.usermobile ? res?.usermobile:this.userListData[i].usermobile;
-            this.userListData[i].useremail = res?.useremail ? res?.useremail:this.userListData[i].useremail;
+            this.userListData[i].phoneNumber = res?.phoneNumber ? res?.phoneNumber:this.userListData[i].phoneNumber;
+            this.userListData[i].email = res?.email ? res?.email:this.userListData[i].email;
+            this.navUsersList[res?.userUUID] = this.userListData[i];
          
           }
          }
         }
     })
-    this._event.userRemovedFromSocket().subscribe((res:any)=>{
-      let userObj = res['userObject'];
-      for(let i = 0;i < this.userListData?.length;i++){
-        if(userObj?.userUUID === this.userListData[i]?.userUUID){
-          this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
-            this.userListData.splice(i,1);
-        }
-      }
+  //   this._event.userRemovedFromSocket().subscribe((res:any)=>{
+  //     let userObj = res['userObject'];
+  //     for(let i = 0;i < this.userListData?.length;i++){
+  //       if(userObj?.userUUID === this.userListData[i]?.userUUID){
+  //         this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
+  //           this.userListData.splice(i,1);
+  //       }
+  //     }
      
-        this._logger.info("mapcomponent-userRemovedFromSocket", 'User Removed Received', {data:res});
+  //       this._logger.info("mapcomponent-userRemovedFromSocket", 'User Removed Received', {data:res});
+  // });
+  this._event.userRemovedFromSocket().subscribe((res: any) => {
+
+    const userUUID = res?.userObject?.userUUID;
+  
+    if (!userUUID) return;
+  
+    // ✅ find user before removing (for unsubscribe)
+    const user = this.userListData.find(u => u.userUUID === userUUID);
+  
+    if (user) {
+      // ✅ unsubscribe safely
+      if (user.locationHandler) {
+        this.locservice.userRoomUnSubscribe(user.userUUID, user.locationHandler);
+      }
+    }
+  
+    // ✅ remove user (immutable way → triggers child update)
+    this.userListData = this.userListData.filter(
+      u => u.userUUID !== userUUID
+    );
+    delete this.navUsersList[userUUID];
+this.navProcessedUsers.delete(userUUID);
+
+// 🔥 trigger UI update
+this.navUsersList = { ...this.navUsersList };
+  
+    // ✅ logging
+    this._logger.info(
+      "mapcomponent-userRemovedFromSocket",
+      "User Removed Received",
+      { data: res }
+    );
+  
   });
  
   this._event.adminTaskAssignToDelivery().subscribe((res:any)=>{
@@ -1222,38 +1336,107 @@ for (let i = 0; i < this.userListData?.length;i++) {
   }
 
    })
-  this.locservice.disconnectSocket().subscribe((res:any)=>{
-    this._logger.error("mapcomponent-disconnectSocket","location socket disconnected location socket resp",{data:res})
-    for(let i=0;i < this.userListData?.length;i++){
-        if(this.userListData[i]?.userUUID == res?.userUUID){
-          console.log(this.userListData[i]?.userUUID,res,"checking")
-          if(res?.reason == "user left"){
-            this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
-           // this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
-           this.toastr.error(`${this.userListData[i]?.userName} user left from group`,'',{
-            timeOut: 5000, // Custom duration for this toast (10 seconds)
-          });
-           setTimeout(()=>{
-              this.userListData.splice(i,1);
-              if(this._api.userControl == false){
-                this.showAllMarkers();
-              }else{
-                this._api.userControlObs.next(true);
-                setTimeout(()=>{
-                  this._api.userControlObs.next(false);
-                },5000)
-              }
-            },100)
+  // this.locservice.disconnectSocket().subscribe((res:any)=>{
+  //   this._logger.error("mapcomponent-disconnectSocket","location socket disconnected location socket resp",{data:res})
+  //   for(let i=0;i < this.userListData?.length;i++){
+  //       if(this.userListData[i]?.userUUID == res?.userUUID){
+  //         console.log(this.userListData[i]?.userUUID,res,"checking")
+  //         if(res?.reason == "user left"){
+  //           this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
+  //          // this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
+  //          this.toastr.error(`${this.userListData[i]?.userName} user left from group`,'',{
+  //           timeOut: 5000, // Custom duration for this toast (10 seconds)
+  //         });
+  //          setTimeout(()=>{
+  //             this.userListData.splice(i,1);
+  //             delete this.navUsersList[res?.userUUID];
+  //             this.navProcessedUsers.delete(res?.userUUID);
+
+  //             // 🔥 trigger UI update
+  //             this.navUsersList = { ...this.navUsersList };
+  //             if(this._api.userControl == false){
+  //               this.showAllMarkers();
+  //             }else{
+  //               this._api.userControlObs.next(true);
+  //               setTimeout(()=>{
+  //                 this._api.userControlObs.next(false);
+  //               },5000)
+  //             }
+  //           },100)
            
-          }else{
-            this.userListData[i]['isStatus'] = false;
-            this.userListData[i]['isGreyOut'] = true;
-          }
+  //         }else{
+  //           this.userListData[i]['isStatus'] = false;
+  //           this.userListData[i]['isGreyOut'] = true;
+  //         }
         
-        }
-    }
+  //       }
+  //   }
  
-  })
+  // })
+  this.locservice.disconnectSocket().subscribe((res: any) => {
+
+    this._logger.error(
+      "mapcomponent-disconnectSocket",
+      "location socket disconnected location socket resp",
+      { data: res }
+    );
+  
+    const index = this.userListData.findIndex(
+      user => user.userUUID === res?.userUUID
+    );
+  
+    if (index === -1) return;
+  
+    const user = this.userListData[index];
+  
+    if (res?.reason === "user left") {
+  
+      this.locservice.userRoomUnSubscribe(user.userUUID, user.locationHandler);
+  
+      this.toastr.error(`${user?.userName} user left from group`, '', {
+        timeOut: 5000
+      });
+  
+      setTimeout(() => {
+  
+        // ✅ FIX: new reference (important)
+        this.userListData = this.userListData.filter(
+          u => u.userUUID !== res?.userUUID
+        );
+  
+        // ✅ navbar update
+        delete this.navUsersList[res?.userUUID];
+        this.navProcessedUsers.delete(res?.userUUID);
+  
+        this.navUsersList = { ...this.navUsersList };
+  
+        // ✅ map logic
+        if (this._api.userControl == false) {
+          this.showAllMarkers();
+        } else {
+          this._api.userControlObs.next(true);
+          setTimeout(() => {
+            this._api.userControlObs.next(false);
+          }, 5000);
+        }
+  
+      }, 100);
+  
+    } else {
+  
+      // ✅ also update with new reference (important)
+      const updatedUser = {
+        ...user,
+        isStatus: false,
+        isGreyOut: true
+      };
+  
+      this.userListData[index] = updatedUser;
+      this.userListData = [...this.userListData]; // 🔥 trigger change
+  
+    }
+  
+  });
 
   this.locservice.connectionStatusSubject.subscribe(
     (status) => {
@@ -1274,8 +1457,9 @@ for (let i = 0; i < this.userListData?.length;i++) {
     }
   ); 
   if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
-    this.getcompanyDetails();
     this.getaddressdetails();
+    this.getcompanyDetails();
+    // this.getaddressdetails();
 
 }
  
@@ -1380,6 +1564,16 @@ for(let i = 0;i < this.userListData?.length;i++){
     this.rejectedTaskListFun();//rejection task api call funcation           
  
   }
+  handleVisibilityChange = () => {
+    if (this.router.url.includes('/tracker')) { 
+        if (document.hidden) {
+          this.stopTracking();
+        } else {
+          this.trackFromBrowser();
+          this.getAllusers();
+        }
+      }
+  };
   getAllusers(){
     this._api.getAllUsersForEvent().subscribe((users) => {
       this._logger.info("UI","getAllUsersForEvent going to some other page come back",users);
@@ -1425,7 +1619,7 @@ for(let i = 0;i < this.userListData?.length;i++){
             userName: user.userName,
             source: "web"
           };
-      
+          
           this._event.userEventsSubscribe(udata);
           this.locservice.userEventsSubscribe(udata);
       
@@ -1434,12 +1628,36 @@ for(let i = 0;i < this.userListData?.length;i++){
         }
       
       });
-
+      this.navUsersList = {};   
+      this.navProcessedUsers.clear();
+      this.initializeNavbarData();
+      this.rejectedTaskListFun();
     },
     err=>{
       this._logger.error("UI","getAllUsersForEvent going to some other page come back",err);
     })
 
+  }
+
+  initializeNavbarData() {
+
+    if (Object.keys(this.navUsersList).length === 0 && this.userListData?.length) {
+  
+      this.userListData.forEach(user => {
+  
+        this.navUsersList[user.userUUID] = {
+          ...user,
+          uniqName: user.userUUID.split('User:')[1],
+          lastLocation: user?.lastLocation || null 
+        };
+  
+        if (user?.lastLocation?.lat) {
+          this.navProcessedUsers.add(user.userUUID);
+        }
+  
+      });
+      this.navUsersList = { ...this.navUsersList };
+    }
   }
 //rejection task notification code start
   playNotificationSound() {
@@ -1486,66 +1704,71 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
 
 
-closeRejectedList(item:any) {
- this.rejectTaskData = this.rejectTaskData
-    .filter(t => t.taskId !== item.taskId);
-}
+  closeRejectedList(task) {
+
+    // ✅ store dismissed id
+    this.dismissedRejectedIds.add(task.taskId);
+  
+    // ✅ remove from UI
+    this.rejectTaskData = this.rejectTaskData.filter(
+      t => t.taskId !== task.taskId
+    );
+  
+  }
 
 //rejected task list api call start
-  rejectedTaskListFun() {
-    if (!this.usersLoaded || !this.userListData?.length) {
-      console.warn('⏳ Users not loaded yet. Skipping rejected tasks.');
-      return;
-    }
-    
-    this._api.getAllTaskData(this.eventData?.eventUUID, -1).subscribe((res: any) => {
-        const rejected = Array.isArray(res?.data) ? res.data : [];
-          // 📥 API response received
-      this._logger.info(
-        'mapcomponent-rejectedTaskList',
-        'rejected task api response received',
-        {
-          source: 'api',
-          totalRecords: rejected.length
-        }
-      );
-        const apiRejected = rejected.map(item => ({
-          taskId: item?.taskId,
-          taskerId: item?.taskerId,
-          userName:
-            this.getUserNameByTaskerId(item.taskerId) !== 'Unknown User'
-              ? this.getUserNameByTaskerId(item.taskerId)
-              : item.custName,
-          taskStatus: -1,
-          source: 'api'
-        }));
-        console.log('🟢 STABLE REJECTED:', apiRejected);
-        let newRecords = 0;
-        apiRejected.forEach(task => {
-          const exists = this.rejectTaskData
-            .some(t => t.taskId === task.taskId);
-          if (!exists) {
-            this.rejectTaskData = [...this.rejectTaskData, task];
-            newRecords++;
-        // 🆕 New rejected task added
-          this._logger.info(
-            'mapcomponent-rejectedTaskList',
-            'new rejected task added',
-            {
-              event: 'TASK_REJECTED',
-              taskId: task.taskId,
-              userName: task.userName,
-              taskStatus: -1,
-              source: 'api'
-            }
-          );
-          }
-        });
-        if (newRecords > 0) {
-          this.playNotificationSound();
-        }
-      });
+rejectedTaskListFun() {
+
+  if (!this.usersLoaded || !this.userListData?.length) {
+    return;
   }
+
+  this._api.getAllTaskData(this.eventData?.eventUUID, -2).subscribe((res: any) => {
+
+    const rejected = Array.isArray(res?.data) ? res.data : [];
+
+    const existingIds = new Set(this.rejectTaskData.map(t => t.taskId));
+
+    let newRecords = 0;
+
+    rejected.forEach(item => {
+
+      const taskId = item?.taskId;
+
+      // ❌ Skip if already closed by user
+      if (this.dismissedRejectedIds.has(taskId)) {
+        return;
+      }
+
+      // ❌ Skip if already exists
+      if (existingIds.has(taskId)) {
+        return;
+      }
+
+      const task = {
+        taskId,
+        taskerId: item?.taskerId,
+        userName:
+          this.getUserNameByTaskerId(item.taskerId) !== 'Unknown User'
+            ? this.getUserNameByTaskerId(item.taskerId)
+            : item.custName,
+        taskStatus: -1,
+        source: 'api'
+      };
+
+      this.rejectTaskData = [...this.rejectTaskData, task];
+      existingIds.add(taskId);
+      newRecords++;
+
+    });
+
+    // 🔔 only for NEW tasks
+    if (newRecords > 0) {
+      this.playNotificationSound();
+    }
+
+  });
+}
 
 // rejected task list api call end
 //rejection task notification code end
@@ -1824,17 +2047,17 @@ closeRejectedList(item:any) {
     this.notificationCount = this.events.length;
   }
   getcompanyDetails(){
-    this._api.getCompanyDetails().subscribe((res:any)=>{
-      console.log(res,"company res");
-      this._logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
+    // this._api.getCompanyDetails().subscribe((res:any)=>{
+      // console.log(res,"company res");
+      // this._logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
       // this.companysettingDetailsData = res?.data;
-      this._appContext!.companySettingdata = res?.data;
-      if(this._appContext!.companySettingdata?.address == undefined){
+      this._appContext!.companySettingdata = this._appContext?.eventData;
+      if(this._appContext!.companySettingdata?.comAddr == undefined){
         this.companySettingsPopupFun();
       }
 
 
-    })
+    // })
   }
     // convert meters to user's preferred unit (M or KM)
 formatDistance(meters?: number, unit: 'KM' | 'M' = 'M'): string {
@@ -1926,7 +2149,7 @@ getaddressdetails(){
  }
  //close config address popup function triggers
  configaddressclose(ev){
-  this.getaddressdetails();
+  // this.getaddressdetails();
   // console.log(this._appContext.configAddress,"this._appContext.configAddress")
   // let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
   // this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
@@ -1950,7 +2173,7 @@ getaddressdetails(){
       dialogRef.afterClosed().subscribe((result:any) => {
         if(result?.events == 'submit'){
          this.getcompanyDetails();
-         this.getaddressdetails();
+        //  this.getaddressdetails();
          
         }
         })
@@ -2020,11 +2243,13 @@ companyaddressPopupFun(){
        'selecteRider': [null]
     });
   }
-  //rider details slide end
+  //rider details slide end 
+  //venu commented .map  using permance issue previously naveen implemented this
   updateUserLocation(location:any){
+    let loc = JSON.parse(location?.lastLoc);
     this.userListData.map((user)=>{
       if(user?.userUUID == location?.userUUID) {
-        let loc = JSON.parse(location?.lastLoc);
+       
         user!.lastLocation ??= {}; // initialize if undefined
         Object.assign(user!.lastLocation, {
           lat: loc?.lat,
@@ -2039,55 +2264,49 @@ companyaddressPopupFun(){
         user['errorSelected'] = false;
         user['isGreyOut'] = false;
         user['markerShow'] = false;
+        
         if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
          
           this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
          }
       }
-      if(this.markerCurrentUser?.userUUID === location.userUUID){
-        this.ensureInfoWindowVisible(location);
+      if(this.markerCurrentUser?.userUUID == location.userUUID){
+        this.ensureInfoWindowVisible(loc);
       }
     });
+
+    const userUUID = location?.userUUID;
+
+  // ❌ already updated → skip
+  if (this.navProcessedUsers.has(userUUID)) return;
+
+  // ❌ user not in navbar → skip
+  if (!this.navUsersList[userUUID]) return;
+
+  // ✅ mark processed
+  this.navProcessedUsers.add(userUUID);
+
+  // ✅ update ONLY ONCE
+  this.navUsersList[userUUID] = {
+    ...this.navUsersList[userUUID],
+    lastLocation: {
+      lat: loc?.lat,
+      lng: loc?.lng,
+      timestamp: location?.locTS,
+      utcTS: location?.utcTS
+    }
+  };
+
+  // 🔥 trigger UI update
+  this.navUsersList = { ...this.navUsersList };
+  
     
 }
 
-// ensureInfoWindowVisible(rider) {
-//   if (!this.map || !this.mapProjection) return;
-
-//   const bounds = this.map.getBounds();
-//   if (!bounds) return;
-//    const loc = JSON.parse(rider?.lastLoc);
-
-//   const lat = Number(loc.lat);
-//   const lng = Number(loc.lng);
-//   const riderLatLng = new google.maps.LatLng(lat, lng);
-
-//   // If marker already well inside bounds → do nothing
-//   if (bounds.contains(riderLatLng)) {
-//     return;
-//   }
-
-//   // Convert LatLng → pixel
-//   const scale = Math.pow(2, this.map.getZoom());
-//   const worldPoint = this.mapProjection.fromLatLngToPoint(riderLatLng);
-
-//   // OFFSET in pixels (info window height)
-//   const offsetY = 180; // adjust if needed
-
-//   const shiftedPoint = new google.maps.Point(
-//     worldPoint.x,
-//     worldPoint.y - offsetY / scale
-//   );
-
-//   const shiftedLatLng = this.mapProjection.fromPointToLatLng(shiftedPoint);
-
-//   this.map.panTo(shiftedLatLng);
-// }
-
 ensureInfoWindowVisible(rider: any) {
-  if (!this.map || !this.mapProjection || !rider?.lastLocation) return;
+  if (!this.map || !this.mapProjection || !rider) return;
 
-  const loc = rider.lastLocation;
+  const loc = rider;
   const lat = Number(loc.lat);
   const lng = Number(loc.lng);
 

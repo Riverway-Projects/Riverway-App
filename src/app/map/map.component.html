@@ -463,8 +463,8 @@
                   <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && i?.userInfoShow" class="profile_head "
                     style="margin-top: 0px;width:100px;">
                     <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event,i)"
-                      (keyup)="handleKeyUp($event)" type="text" class="profile_name profile_name_pos" minlength="1"
-                      maxlength="20">
+                      (keyup)="handleKeyUp($event)" type="text" class="profile_name profile_name_pos" minlength="3"
+                      maxlength="32">
                   </div>
                   <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && !i?.userInfoShow"
                     (click)="userInfoShowFun(i,ind)" class="profile_head user-name"
@@ -637,7 +637,7 @@
                     </div>
                     <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched"
                       class="email_error_message" style="color: red">
-                      <p class="mb-0">{{getErrorEmail()}}</p>
+                      <p class="mb-0 small">{{getErrorEmail()}}</p>
                     </div>
                   </div>
 
@@ -660,7 +660,7 @@
                   </div>
                   <div *ngIf="!otpForm.controls['otp'].valid && otpForm.controls['otp'].touched"
                     class="email_error_message" style="color: red">
-                    <p>{{otpmsg}}</p>
+                    <p class="small">{{otpmsg}}</p>
                   </div>
                 </form>
               </div>
@@ -692,7 +692,7 @@
                     </div>
                     <div *ngIf="!mobileForm.controls['mobile'].valid && mobileForm.controls['mobile'].touched"
                       class="mobile_error_message" style="color: red">
-                      <p class="mb-0">{{getErrorMobile()}}</p>
+                      <p class="mb-0 small">{{getErrorMobile()}}</p>
                     </div>
                     <!-- <button class="mobile_submit">save</button> -->
                   </div>
@@ -716,7 +716,7 @@
                   </div>
                   <div *ngIf="!mobileOtpForm.controls['otp'].valid && mobileOtpForm.controls['otp'].touched"
                     class="email_error_message" style="color: red">
-                    <p>{{otpmsg}}</p>
+                    <p class="small">{{otpmsg}}</p>
                   </div>
                 </form>
               </div>
@@ -830,7 +830,7 @@
                 <div class="phone_holder">
                   <span class="mobile_label re_edit_phone"></span>
                   <div>
-                    <a class="editMobile" href="javascript:void(0)">Mobile: {{i?.usermobile ? i?.usermobile:'NA'}}</a>
+                    <a class="editMobile" href="javascript:void(0)">Mobile: {{i?.phoneNumber ? i?.phoneNumber:'NA'}}</a>
                   </div>
                 </div>
 
@@ -974,7 +974,7 @@
                                   <span class="google-text">Current location</span>
                                 </div> -->
                                 <div 
-                                    class="google-item"
+                                    class="google-item py-2"
                                     (click)="!isLocationDenied && pickupCurrentLoc()"
                                     [class.disabled-currentlocation-item]="isLocationDenied"
                                   >
@@ -1454,7 +1454,7 @@
 </agm-map> -->
   <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
-  <map-navbar *ngIf="userListData?.length > 0" (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData" [mapnavloc]="currentPosition"
+  <map-navbar  (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="navUsersList" [mapnavloc]="currentPosition"
     (showAllMarkersEmit)="showAllMarkers()" (configaddressclose)="configaddressclose($event)"></map-navbar>
   <!-- <ng-template #markerContainer></ng-template> -->
   <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->

@@ -60,7 +60,7 @@
     
     <!-- table start -->
     <div class="row task-details-card assign-task-scroll">
-        <mat-card *ngFor="let item of addresslistdata;let in = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5 float-start">
+        <mat-card *ngFor="let item of _appContext?.configAddress;let in = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5 float-start">
           <mat-card-content class="row">
             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 float-start">
               <div class="row">
@@ -82,7 +82,7 @@
               <div class="col-4 col-sm-2 col-md-2 col-lg-2 col-xl-2">
                 <label class="task-label">Delete</label>
                 <div>
-                    <button  class="delete-address action-btn" (click)="deleteAddress(item,in)"><mat-icon>delete</mat-icon></button>
+                    <button [disabled]="loading"  class="delete-address action-btn" (click)="deleteAddress(item,in)"><mat-icon>delete</mat-icon></button>
                 </div>
               </div>
             </div>

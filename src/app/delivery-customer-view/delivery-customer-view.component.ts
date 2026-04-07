@@ -1162,6 +1162,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
   }
 
   getTaskData() {
+    this.showcontentfornewaddress = "";
+    this.distanceData = null;
+    this.polylinePath = null;
+    this.newmarker = null;
     let url1 = (this.pLocation as any).location.href;
     let ots1 = url1.split("=")[1];
     // console.log(url,ots,"url")
@@ -1617,6 +1621,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     this.changeAddress.addr = final;
     this.changeAddress.lat = address.geometry.location.lat();
     this.changeAddress.lon = address.geometry.location.lng();
+    this.customerAddressModel = this.changeAddress.addr;
     console.log(this.changeAddress, "this.changeAddress");
   }
   isiOS() {
