@@ -1163,9 +1163,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
   getTaskData() {
     this.showcontentfornewaddress = "";
-    this.distanceData = null;
-    this.polylinePath = null;
     this.newmarker = null;
+
     let url1 = (this.pLocation as any).location.href;
     let ots1 = url1.split("=")[1];
     // console.log(url,ots,"url")
@@ -1258,6 +1257,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
             this.data[i]?.userName != "target destination" &&
             this.customerDetails.taskStatus == 4
           ) {
+            this.distanceData = null;
+            this.polylinePath = null;
             this.showContent = true;
             this.showData = res?.task?.reason;
           } else if (
@@ -1297,9 +1298,13 @@ export class DeliveryCustomerViewComponent implements OnInit {
               }, 500);
             }
           } else if (this.customerDetails.taskStatus == 0) {
+            this.distanceData = null;
+            this.polylinePath = null;
             this.showContent = true;
             this.showData = "Awaiting acceptance";
           } else if (this.customerDetails.taskStatus == 1) {
+            this.distanceData = null;
+            this.polylinePath = null;
             this.showContent = true;
             this.taskEta = this.customerDetails?.etal
               ? this.formatTime(parseFloat(this.customerDetails?.etal))
@@ -1310,6 +1315,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 : `Your order will be leaving in ${this.taskEta}`;
             // this.headerCompanyData?.tasker?.userName;
           } else if (this.customerDetails.taskStatus == 2) {
+            this.distanceData = null;
+            this.polylinePath = null;
             this.showContent = true;
             this.showData = "Your order is delivered";
             this._event.disconnectSocketfromclient();
@@ -1320,6 +1327,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
             }
             // this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
           } else if (this.customerDetails.taskStatus == -1 || this.customerDetails.taskStatus == -2) {
+            this.distanceData = null;
+            this.polylinePath = null;
             this.showContent = true;
             this.showData = "We will assign a delivery partner shortly";
           } else {
